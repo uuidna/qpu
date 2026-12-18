@@ -4,7 +4,7 @@
 // CERN is counted apart, and may be none. It is the first rule of every workflow.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { RECEIPTS, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
-import { THEOREMS, THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
+import { HANDLE_OF_THEOREM, THEOREMS, THEOREM_BY_HANDLE, THEOREM_HANDLES, THEOREM_KEYS, UNIQUE_THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { CLAIMS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 
 type Door = { holds: boolean; theorems: readonly string[] }
@@ -90,13 +90,36 @@ export const theoremFeed = () => {
     const canonical = rows.find((r) => !r.key.startsWith('textbook_')) ?? rows[0]!
     const names = rows.map((r) => r.key)
     const onNist = names.some((n) => nist.has(n)), onCern = names.some((n) => cern.has(n))
-    return { key: canonical.key, module: canonical.module, statement: canonical.statement, proposition, aliases: names.filter((n) => n !== canonical.key),
+    return { key: canonical.key, handle: canonical.handle, module: canonical.module, statement: canonical.statement, proposition, aliases: names.filter((n) => n !== canonical.key),
       kernel: names.every((n) => kernel.has(n)), nist: onNist, cern: onCern, both: onNist && onCern }
   })
   const aliased = entries.reduce((n, e) => n + e.aliases.length, 0)
-  return { declared: THEOREMS.length, unique: entries.length, aliased, holds: entries.length + aliased === THEOREMS.length,
+  return { declared: THEOREMS.length, unique: entries.length, uniqueHandles: UNIQUE_THEOREMS.length, handleAliased: THEOREMS.length - UNIQUE_THEOREMS.length, aliased, holds: entries.length + aliased === THEOREMS.length,
     kernel: entries.filter((e) => e.kernel).length, nist: entries.filter((e) => e.nist).length, cern: entries.filter((e) => e.cern).length,
     both: entries.filter((e) => e.both).length, entries }
+}
+
+/** Unique theorem index keyed strictly by each theorem's unique 8-hex Lean statement handle, linking all aliases to one canonical kernel entry. */
+export const uniqueHandleTheoremIndex = () => {
+  const doors = verifyingDoors(), nist = new Set(doors.nist.theorems), cern = new Set(doors.cern.theorems), kernel = new Set(doors.kernel.theorems)
+  const seenHandles = new Set<string>(), collisions: string[] = []
+  const entries = UNIQUE_THEOREMS.map((u) => {
+    if (seenHandles.has(u.handle)) collisions.push(u.handle)
+    seenHandles.add(u.handle)
+    const names = [u.key, ...u.aliases]
+    const onNist = names.some((n) => nist.has(n)), onCern = names.some((n) => cern.has(n))
+    return { handle: u.handle, key: u.key, module: u.module, hex: u.hex, statement: u.statement, aliases: u.aliases, kernel: names.every((n) => kernel.has(n)), nist: onNist, cern: onCern, both: onNist && onCern, indexed: THEOREM_BY_HANDLE.get(u.handle)?.key === u.key && HANDLE_OF_THEOREM.get(u.key) === u.handle }
+  })
+  const aliased = entries.reduce((n, e) => n + e.aliases.length, 0)
+  return {
+    declared: THEOREMS.length,
+    unique: UNIQUE_THEOREMS.length,
+    handles: THEOREM_HANDLES.size,
+    aliased,
+    collisions,
+    holds: Boolean(UNIQUE_THEOREMS.length === THEOREM_HANDLES.size && UNIQUE_THEOREMS.length + aliased === THEOREMS.length && collisions.length === 0 && entries.every((e) => e.indexed)),
+    entries,
+  }
 }
 /** The theorems a text names: every word of it that is a theorem the kernel holds, or is written as the textbook names one whether the
  *  kernel holds it or not, so a name no kernel theorem answers to is met and refused like any other. */

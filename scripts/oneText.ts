@@ -15,7 +15,8 @@ const started = performance.now()
 import { AUTHOR_CLAIMS, GENERATED_LEMMAS, KERNEL_THEOREMS, SORRIED, THEOREMS, THEOREM_KEYS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
 import { PROSE, proseFill } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { leanPath, proofLines } from '../src/quantum/uuid/programs/e/1/c/6/d/e/b/3/index.ts'
-import { EARTH_ASTRONOMY_REGISTRIES, antigravityActions, auditAntigravityQpuBridge, auditCnsa2Catalog, auditEarthAstronomyDoubleTorus, catalogCloudflareDoubleTorus, catalogCryptoMarketCnsa2, catalogNist, catalogReadmeTodo, catalogSummary, catalogTheoremSecurityScan, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+import { EARTH_ASTRONOMY_REGISTRIES, antigravityActions, auditAntigravityQpuBridge, auditCnsa2Catalog, auditEarthAstronomyDoubleTorus, catalogCloudflareDoubleTorus, catalogCryptoMarketCnsa2, catalogNist, catalogReadmeTodo, catalogSummary, catalogTheoremSecurityScan, channelSubscriptions, cnsa1000BitCrossVerification, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+import { computeBeaconExponentialPrice } from '../src/quantum/uuid/programs/sdk/payload/index.ts'
 import { NIST_UUIDNA_MIRRORS } from '../src/quantum/uuid/programs/nist/index.ts'
 import { EXAMPLES } from '../src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts'
 import { catalogFillGaps, clay1000CmiGoogleProof } from '../src/quantum/uuid/programs/clay/thousand/index.ts'
@@ -24,7 +25,7 @@ import { BINDINGS } from '../src/quantum/uuid/programs/1/f/e/f/1/5/d/d/index.ts'
 import { CLAIMS } from '../src/quantum/uuid/programs/7/2/b/f/9/7/c/c/index.ts'
 import { AUTHORSHIP_GROUNDS, CLAIMABLE, CLAIM_LIMITS, DISCLOSURE_GROUNDS, PRECEDENCE_GROUNDS } from '../src/quantum/uuid/programs/2/3/3/6/7/5/e/f/index.ts'
 import { uuid, uuidQubits, handleOf, LEAN_REGISTER, canonicalText } from '../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
-import { teleportProof } from '../src/quantum/uuid/programs/b/1/c/2/3/6/2/1/index.ts'
+import { isProtectedTestInteger, teleportProof } from '../src/quantum/uuid/programs/b/1/c/2/3/6/2/1/index.ts'
 import { TEXTBOOK_THEOREMS } from '../src/quantum/uuid/programs/3/4/7/e/0/c/e/0/index.ts'
 import { LICENSE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
 import { RELEASE_REPOSITORY, UNIT_CONCEPT_DOI } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
@@ -241,6 +242,11 @@ const testInteger = (EXAMPLES.find((e) => e.id === 'algorithm-factor-test-intege
 const factored = await sealedAnswer('algorithm', { name: 'factor', integer: testInteger }, releaseAuth)
 const thousandBitEx = EXAMPLES.find((e) => e.id === 'algorithm-factor-1000-bit')!
 const factoredCyclotomic = await sealedAnswer(thousandBitEx.tool, thousandBitEx.arguments as object)
+const teamGatedCount = EXAMPLES.filter((e) => isProtectedTestInteger(e.arguments)).length
+const publicExamplesCount = EXAMPLES.length - teamGatedCount
+const cnsa1000 = cnsa1000BitCrossVerification(SITE)
+const beaconPrice = computeBeaconExponentialPrice({ baseMinorUnits: 4320, currency: 'EUR' })
+const beaconPriceNextCnsa = computeBeaconExponentialPrice({ baseMinorUnits: 4320, currency: 'EUR', officialCnsaVersion: 3 })
 // the thousand-bit register through the clay door: every qubit count whose superposition lies below its bound walked and claimed, and every
 // family formula below the bound counted by Lean; the factoring search beside it carries on by the calls it names, each resumable
 const walk = await sealedAnswer('clay', { walk: true }), thousand = await sealedAnswer('clay', { thousand: true })
@@ -283,7 +289,11 @@ const measured: string[][] = [
   [PROSE.scriptsDoiRecord_clayWalkLabel, `${walk.s.claimed} of ${walk.s.qubits}, ${walk.s.held} of ${walk.s.members} held, discovered ${walk.s.discovered}`, `$2^{k} < ${exponent(walk.s.bound)}$`, walk.receipt],
   [PROSE.scriptsDoiRecord_familyFormulasLabel, `${(thousand.s.formulas as unknown[]).length} in ${(thousand.s.families as unknown[]).length} families, ${(thousand.s.shared as unknown[]).length} shared`, `$f(n) < ${exponent(thousand.s.bound)}$`, thousand.receipt],
   [PROSE.scriptsDoiRecord_thousandCyclotomicLabel, `${factoredCyclotomic.s.bits} bits, complete: ${factoredCyclotomic.s.complete}, factors ${((factoredCyclotomic.s.factors ?? []) as unknown[]).length}`, `$2^{999}+1$; ${((factoredCyclotomic.s.left ?? []) as unknown[]).length} left`, factoredCyclotomic.receipt],
-  [PROSE.scriptsDoiRecord_thousandSearchLabel, `${factored.s.bits} bits, complete: ${factored.s.complete}, factors ${((factored.s.factors ?? []) as unknown[]).length}`, `$${String((factored.s.left ?? [testInteger])[0]).length}$ digits left; next ${resumes}`, factored.receipt],
+  [PROSE.scriptsDoiRecord_thousandSearchLabel, proseFill(PROSE.scriptsDoiRecord_thousandSearchRow, factored.s.bits, factored.s.complete, ((factored.s.factors ?? []) as unknown[]).length), `$${String((factored.s.left ?? [testInteger])[0]).length}$ digits left; next ${resumes}`, factored.receipt],
+  ['pre-purchase scope', `${publicExamplesCount}/${EXAMPLES.length} public; ${teamGatedCount} team-gated (-32003)`, 'textbook_team_factors_test_integer', factored.receipt],
+  ['CNSA metrology', `verified: ${cnsa1000.verifiedTrueOrFalse}, cnsaComplianceMet: ${cnsa1000.cmiSuperpositionExposure.cnsa2SafeConditionMet}, cmiPrimesExposed: ${cnsa1000.cmiSuperpositionExposure.primesExposedViaCmiSuperposition}`, `${cnsa1000.legalMetrology.standard}; beacons ${cnsa1000.cnsa2SafeStamp.prevPulseIndex}->${cnsa1000.cnsa2SafeStamp.nextPulseIndex}`, cnsa1000.address],
+  ['beacon pricing', `competitiveForAll: ${beaconPrice.competitiveForAll}, ratio ${beaconPrice.competitivenessRatio}x, CNSA3 ${beaconPriceNextCnsa.competitiveMinorUnits}/${beaconPrice.competitiveMinorUnits}`, `2^${beaconPrice.merkleDepth} Merkle; ${beaconPrice.cnsaStandard.currentStandardProblemsCount} CNSA2 hazards; beacons ${beaconPrice.prevPulseIndex}->${beaconPrice.nextPulseIndex}`, beaconPrice.stampUuid],
+  ['psg.bg consortium', proseFill(PROSE.scriptsDoiRecord_psgConsortiumRow, cnsa1000.consortiumDuty.nistAdoptionIsNistChoice, cnsa1000.consortiumDuty.nistAdoptionClaimed, cnsa1000.consortiumDuty.advancePublicExposureBlocked, cnsa1000.consortiumDuty.fullPackageDeliveryDuty), 'https://psg.bg', cnsa1000.cnsa2SafeStamp.uuid],
 ]
 /** The abstract's first paragraph with the build's numbers: the register, its capacity and the kernel, as the site's description reads it. */
 export const abstractRegister = proseFill(PROSE.scriptsDoiRecord_abstractRegister, digits, width, version, variant, qubits, uuidBytes, THEOREMS.length, SORRIED)
@@ -390,7 +400,7 @@ const lead: IsoBlock[] = [
   { kind: 'h2', text: 'Abstract' },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractRegister, digits, width, version, variant, qubits, uuidBytes, THEOREMS.length, SORRIED) },
   { kind: 'p', text: PROSE.scriptsDoiRecord_abstractThesis },
-  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractOpen, THEOREMS.length, EXAMPLES.length, factorState, merkleState, standing.stated, standing.proved, standing.verified, standing.computer, standing.both) },
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractOpen, THEOREMS.length, EXAMPLES.length, factorState, merkleState, standing.stated, standing.proved, standing.verified, standing.computer, standing.both, publicExamplesCount, teamGatedCount, String(cnsa1000.verifiedTrueOrFalse)) },
   // every figure the abstract states, measured on this build beside the formula that yields it: what a sceptic checks first
   { kind: 'p', text: PROSE.scriptsDoiRecord_measured },
   { kind: 'table', head: ['figure', 'measured', 'formula', 'receipt'], rows: measured },

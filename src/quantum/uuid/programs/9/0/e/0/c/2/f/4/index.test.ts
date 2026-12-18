@@ -77,7 +77,7 @@ test('following a runnable lead and a wave request carry that signal', () => {
   assert.equal(followed?.wave?.signal?.heal?.next, true)
   assert.equal(followed?.wave?.signal?.heal?.sent, true)
   assert.equal(followed?.wave?.signal?.heal?.healed, true)
-  const asked = call('wave', { leads: ['willow-spec'] }).result?.structuredContent
+  const asked = call('wave', { leads: ['willow-spec'], refresh: true }).result?.structuredContent
   assert.equal(asked?.phase, 'requests')
   assert.equal(asked?.hz, 432)
   assert.equal(asked?.follow?.holds, true)

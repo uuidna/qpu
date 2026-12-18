@@ -4,6 +4,7 @@
 - License: `CC-BY-NC-ND-4.0`
 - Author ORCID: https://orcid.org/0009-0000-7312-9778
 - Toolboxes & skills: 12
+- Gate: `cheap-to-gate-expensive-to-fake` (`textbook_cheap_gates`, `SHA-384`, `Grover>=128b`)
 
 | platform | manifest |
 | --- | --- |

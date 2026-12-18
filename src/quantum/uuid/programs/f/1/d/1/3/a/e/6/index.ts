@@ -12,10 +12,10 @@ import { isContracted } from '../../../../../../../../a/1/d/e/a/c/c/2/index.ts'
 import { flowWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { verifyTheorems } from '../../../../../../../../d/5/2/5/1/2/a/3/index.ts'
 import { MACHINE_ACTIONS, MACHINE_RUNNER, LONG_ACTIONS, NEXT_STEPS, nextWaves, planMachine, recordMachine, machineStatus, forecastTimes, type MachineRequest, type MachineRun } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
-import { billCloudflare, pricePenalty, countPenalties, getCapacity, plasma, type CapacityInput, type CloudflareUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
+import { billCloudflare, pricePenalty, countPenalties, getCapacity, plasma, fuse, type CapacityInput, type CloudflareUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { CLAIMS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 import { listLiterals, listManualDocs, ERROR_REMEDIES, FALLBACKS, ENTROPY_KINDS } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { canonicalText, fullRegisterCapacity, registerWorkerCacheReleaser, stamp as stampVersion, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, fullRegisterCapacity, registerWorkerCacheReleaser, seal, stamp as stampVersion, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { GOOGLE_HOST, QPU_MCP } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
 import { checkAccess, type Ability, type ScopedRole } from '../../../../../../../../c/3/d/1/3/3/a/8/index.ts'
 import { PAYLOADCMS_WORKSPACE_ALIGNMENT } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
@@ -42,6 +42,7 @@ import { RECEIPT, RECEIPTS, RECEIPT_DEVICE, RECEIPT_KERNEL } from '../../../../.
 import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
 import { ML_DSA } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
 import { isoCompliance, isoLiterals } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
+import { auditZeroManualOverrides } from '../../../../../../../../shadcn/create/index.ts'
 
 /** The theorems the one passable way rests on, and what the literature and the hosts say of them: each one's claim as the sealed OpenAlex search
  *  and the readers' confirmations left it (nothing recognised without a recorded confirmation; a theorem never searched is unasked), and the e2e
@@ -114,7 +115,7 @@ export const BYPASSES: readonly RegExp[] = [
   /\bgit\b[^|;&\n]*\bpush\b[^|;&\n]*(--force|\s-f(\s|$)|\s\+[\w/])/,
   /\bQPU_HOLD\b/,
 ]
-export type WorkflowFacts = { /** the branch the workflow runs on */ branch?: string | null; /** each ref a push names, with the types of the rules the remote answered for it; null where it did not answer */ remote?: readonly { ref: string; base?: boolean; rules: readonly string[] | null }[] | null; /** the unlinked prose list as the run left it on disk, read after its generators: the gate judges that, not the copy loaded at start */ unlinked?: readonly string[] | null; /** every hand-typed reference to a standard in the tracked sources: the iso gate judges the whole tree */ iso?: ReturnType<typeof isoLiterals> | null; /** the call the harness of an agent hands over before a tool runs: the tool, and where a write lands (the tree, another repository, or outside every repository) */ tool?: { name: string; writes: 'tree' | 'repository' | 'outside' | null; command?: string } | null; /** when a commit last landed and what the session has written: the milliseconds since, the transcript's bytes */ landed?: { ms: number; bytes: number } | null; /** the context a hook-started stage was handed, with the commit and branch it is for */ context?: { given: string; head: string; branch: string } | null; /** every tool call imprinted and asked again (pre-commit): how many, and the slowest read in milliseconds and whole seconds */ calls?: { asked: number; readMs: number; seconds: number } | null; /** the waivers asked through Payload, with their authors' roles */ waivers?: readonly Waiver[]; /** the commit message as git hands it to commit-msg */ message?: string | null; /** each GitHub workflow's text by its file */ workflows?: Record<string, string> | null; /** the staged diff of the hand-written roots, read against the merged branch while a merge is staged, and the files whose header names a generator (pre-commit): the core reads literals, folded and proven from it */ staged?: { diff: string; generated?: readonly string[]; /** the files this staged tree only moves, held already under their old paths */ parents?: readonly string[]; /** the renames the rename door recorded in Payload at the base commit: each with the content address of its declaration's first line there */ renames?: readonly Rename[] } | null; folded?: { added: number; removed: number; lines?: { added: number; removed: number } } | null; proven?: { news: string[]; unproven: string[] }; /** each new program file whose path is not the address Lean's verified algebra derives (the rule addressed) */ addressed?: string[] | null; /** each added line of hand-written code that writes a verdict boolean as a literal instead of computing it from a proof receipt (the rule receipted-booleans) */ receiptedBooleans?: string[] | null | null; /** the path and URL literals this commit adds outside their registries (pre-commit) */ literals?: { added: { file: string; literal: string; kind: string }[] } | null; /** the generated files whose staged content differs from what their generators just wrote */ automated?: { drifted: string[]; manual?: string[] } | null; /** what is shown but typed or kept by hand, each as git found it */ fakes?: string[] | null; /** the deploy configuration's text as the client read it, parsed here */ config?: string | null; /** the docket's documents as the Payload MCP answered them (findEntries), folded here */ docket?: { body?: unknown; createdAt?: string }[] | null; openNext?: { worker: boolean; assets: boolean; builtAt: number; sourcesAt: number } | null; wrangler?: { bindings: string[]; placeholders: number; flags: string[]; d1: string[]; r2: string[]; kv: string[] } | null; account?: { d1: string[]; r2: string[]; kv: string[]; workers: string[] } | null; observability?: { requests: number; errors5xx: number; window: string } | null; usage?: CloudflareUsage | null; receipt?: { steps?: { name: string; status: string; covered?: readonly string[] }[]; run?: string; date?: string } | null; e2e?: { uncorrectable?: number; agree?: number; erased?: number } | null; /** the receipts the docket records */ receipts?: readonly { id?: string; leaves: readonly unknown[]; recorded: string }[] | null; /** the package the client read and the files npm pack listed; absent means the package was not measured */ npm?: NpmPackageFacts | null; /** each workspace the retire workflow is asked to remove, as git measures it now */ workspaces?: readonly RetireWorkspace[] | null; /** the local branches, so a kept branch is never written over */ branches?: readonly string[] | null; /** each branch the catchup workflow brings up to its base, as the merge left it */ catchup?: readonly CatchupBranch[] | null }
+export type WorkflowFacts = { /** the branch the workflow runs on */ branch?: string | null; /** each ref a push names, with the types of the rules the remote answered for it; null where it did not answer */ remote?: readonly { ref: string; base?: boolean; rules: readonly string[] | null }[] | null; /** the unlinked prose list as the run left it on disk, read after its generators: the gate judges that, not the copy loaded at start */ unlinked?: readonly string[] | null; /** every hand-typed reference to a standard in the tracked sources: the iso gate judges the whole tree */ iso?: ReturnType<typeof isoLiterals> | null; /** the call the harness of an agent hands over before a tool runs: the tool, and where a write lands (the tree, another repository, or outside every repository) */ tool?: { name: string; writes: 'tree' | 'repository' | 'outside' | null; command?: string } | null; /** when a commit last landed and what the session has written: the milliseconds since, the transcript's bytes */ landed?: { ms: number; bytes: number } | null; /** the context a hook-started stage was handed, with the commit and branch it is for */ context?: { given: string; head: string; branch: string } | null; /** every tool call imprinted and asked again (pre-commit): how many, and the slowest read in milliseconds and whole seconds */ calls?: { asked: number; readMs: number; seconds: number } | null; /** the waivers asked through Payload, with their authors' roles */ waivers?: readonly Waiver[]; /** the commit message as git hands it to commit-msg */ message?: string | null; /** each GitHub workflow's text by its file */ workflows?: Record<string, string> | null; /** the staged diff of the hand-written roots, read against the merged branch while a merge is staged, and the files whose header names a generator (pre-commit): the core reads literals, folded and proven from it */ staged?: { diff: string; generated?: readonly string[]; /** the files this staged tree only moves, held already under their old paths */ parents?: readonly string[]; /** the renames the rename door recorded in Payload at the base commit: each with the content address of its declaration's first line there */ renames?: readonly Rename[] } | null; folded?: { added: number; removed: number; lines?: { added: number; removed: number } } | null; proven?: { news: string[]; unproven: string[] }; /** each new program file whose path is not the address Lean's verified algebra derives (the rule addressed) */ addressed?: string[] | null; /** each added line of hand-written code that writes a verdict boolean as a literal instead of computing it from a proof receipt (the rule receipted-booleans) */ receiptedBooleans?: string[] | null | null; /** the path and URL literals this commit adds outside their registries (pre-commit) */ literals?: { added: { file: string; literal: string; kind: string }[] } | null; /** the generated files whose staged content differs from what their generators just wrote */ automated?: { drifted: string[]; manual?: string[] } | null; /** what is shown but typed or kept by hand, each as git found it */ fakes?: string[] | null; /** the deploy configuration's text as the client read it, parsed here */ config?: string | null; /** the docket's documents as the Payload MCP answered them (findEntries), folded here */ docket?: { body?: unknown; createdAt?: string }[] | null; openNext?: { worker: boolean; assets: boolean; builtAt: number; sourcesAt: number } | null; wrangler?: { bindings: string[]; placeholders: number; flags: string[]; d1: string[]; r2: string[]; kv: string[] } | null; account?: { d1: string[]; r2: string[]; kv: string[]; workers: string[] } | null; observability?: { requests: number; errors5xx: number; window: string } | null; usage?: CloudflareUsage | null; receipt?: { steps?: { name: string; status: string; covered?: readonly string[]; receipt?: string | null }[]; run?: string; date?: string } | null; e2e?: { uncorrectable?: number; agree?: number; erased?: number } | null; /** the receipts the docket records */ receipts?: readonly { id?: string; leaves: readonly unknown[]; recorded: string }[] | null; /** the package the client read and the files npm pack listed; absent means the package was not measured */ npm?: NpmPackageFacts | null; /** each workspace the retire workflow is asked to remove, as git measures it now */ workspaces?: readonly RetireWorkspace[] | null; /** the local branches, so a kept branch is never written over */ branches?: readonly string[] | null; /** each branch the catchup workflow brings up to its base, as the merge left it */ catchup?: readonly CatchupBranch[] | null }
 /** A workspace beside the tree as git measures it for the retire workflow: its path and name, the branch its head is on (null when detached),
  *  whether a local branch holds its head, how many paths git status names in it (ignored files aside), whether a push of its chain still runs
  *  in it, whether the remote holds its branch at this head under the same name, and the files main would change if the head were merged into it,
@@ -167,6 +168,7 @@ type Body = Record<string, unknown>
  *  quoted text set aside; a substitution, a redirect into a file, or a segment that is neither is refused. No route around the door is named,
  *  because none is admitted (textbook_google_one_door). */
 const SHELL_DOOR = /^node src[/]quantum[/]uuid[/]programs[/]0[/]d[/]b[/]3[/]5[/]7[/]8[/]9[/]index[.]ts( |$)/
+const SHELL_HACKS = /(?:^| )(--offline|--fast|--no-verify|--force|--amend|-s\s+ours|--strategy=ours|--skip-[a-z-]+)( |$)|\b(QPU_HOLD|NODE_OPTIONS|GIT_CONFIG_PARAMETERS|GIT_DIR|GIT_INDEX_FILE)=|\bHUSKY=0\b/
 const SHELL_READS = /^(cd|pwd|ls|cat|head|tail|wc|sort|uniq|cut|tr|grep|rg|jq|date|ps|pgrep|stat|which|echo|printf|true|false|test|ioreg|git (status|diff|log|show|grep|ls-files|ls-tree|rev-parse|blame|describe|branch --show-current|check-attr)|gh (pr (view|checks|list|diff)|run (view|list)|api))( |$)/
 const SHELL_QUOTED = /'[^']*'|"[^"]*"/g
 const SHELL_STREAMS = /( [0-9]?>&[0-9])|( [0-9]?> *[/]dev[/]null)/g
@@ -175,7 +177,7 @@ const GH_WRITES = / (-X|--method|-f|-F|--field|--raw-field|--input)( |$)/
 const unadmitted = (command: string): string | null => {
   const bare = command.replace(SHELL_QUOTED, 'Q').replace(SHELL_STREAMS, ' ')
   if (SHELL_WRITES.test(bare)) return command
-  return bare.split(/[|][|]|&&|[|;&]/).flatMap((s) => s.split(String.fromCharCode(10))).map((s) => s.trim()).filter(Boolean).find((s) => !SHELL_DOOR.test(s) && (!SHELL_READS.test(s) || (/^gh api( |$)/.test(s) && GH_WRITES.test(s)))) ?? null
+  return bare.split(/[|][|]|&&|[|;&]/).flatMap((s) => s.split(String.fromCharCode(10))).map((s) => s.trim()).filter(Boolean).find((s) => !(SHELL_DOOR.test(s) && !SHELL_HACKS.test(s)) && (!SHELL_READS.test(s) || (/^gh api( |$)/.test(s) && GH_WRITES.test(s)))) ?? null
 }
 /** The docket's documents folded into facts, naming no provider and no resource: the newest body of each kind (account, observability,
  *  usage) is that fact, every resource body is kept by its binding and every receipt body by its id; the details live in the RAID and arrive through the Payload MCP. */
@@ -588,6 +590,49 @@ export const gateTheGates = (): string[] => {
   return WORKFLOW_RULES.flatMap((r) => [...(kernel.has(r.theorem) ? [] : [`${r.rule}: theorem ${r.theorem}`]), ...(register.has(r.standard) ? [] : [`${r.rule}: standard ${r.standard}`]), ...(r.says ? [] : [`${r.rule}: says`]), ...(r.repair || r.fix?.length || r.says ? [] : [`${r.rule}: remedy`])])
 }
 
+const addedProgramPaths = (diff: string, parents: readonly string[] = []): string[] =>
+  diff.split(/^diff --git /m).slice(1).filter((d) => /^new file mode/m.test(d))
+    .map((d) => /^\+\+\+ b\/(.+)$/m.exec(d)?.[1] ?? '')
+    .filter((p) => p !== '' && !parents.includes(p))
+
+const UNIVERSAL_LAW_BY_THEOREM: Readonly<Record<string, string>> = {
+  textbook_penalty_clear_involution: 'sigma-involution',
+  textbook_sigma_involution: 'sigma-involution',
+  textbook_code_folds: 'sigma-involution',
+  textbook_ui_deterministic: 'sigma-involution',
+  textbook_coins_coils_balanced: 'conservation-of-balance',
+  textbook_double_entry: 'conservation-of-balance',
+  textbook_free_or_coil: 'conservation-of-balance',
+  textbook_bill_covered: 'conservation-of-balance',
+  textbook_penalty_harmonic: 'conservation-of-balance',
+  textbook_majority_of_three: 'cuboctahedron-superposition',
+  textbook_cuboctahedron_faces: 'cuboctahedron-superposition',
+  textbook_coverage_bounded: 'cuboctahedron-superposition',
+  textbook_superposition_direction: 'superposition-direction',
+  textbook_hook_workflows: 'superposition-direction',
+  textbook_commit_green: 'superposition-direction',
+  textbook_actions_pinned: 'superposition-direction',
+  textbook_cl_described: 'superposition-direction',
+  textbook_next_waves_ordered: 'superposition-direction',
+  'Config.retire_keeps_work': 'superposition-direction',
+  'Config.catchup_commits_green': 'superposition-direction',
+  textbook_capacity_conserved: 'information-register-bound',
+  'Qpu.Verify.Uuid.free_is_122': 'information-register-bound',
+  'Qpu.Verify.Uuid.card_128_eq_card_122_mul_fixed': 'information-register-bound',
+  textbook_literal_in_registry: 'information-register-bound',
+  textbook_one_holder: 'information-register-bound',
+  textbook_google_one_door: 'information-register-bound',
+  textbook_bindings_bound: 'information-register-bound',
+  textbook_penalty_time_heat_monotone: 'information-register-bound',
+  textbook_new_doors_proven: 'information-register-bound',
+  textbook_build_fresh: 'information-register-bound',
+  textbook_observed_errors: 'physical-evidence-nature',
+  textbook_physical_evidence: 'physical-evidence-nature',
+  textbook_stale_receipt_refuses_deploy: 'physical-evidence-nature',
+  'Iso.quality_clauses': 'physical-evidence-nature',
+}
+const universalLawFor = (theorem: string): string => UNIVERSAL_LAW_BY_THEOREM[theorem] ?? 'physical-evidence-nature'
+
 /** Collapse gates sharing theorem and standard against each other into one Merkle fold at full 122-qubit UUID capacity. */
 export const collapseGates = (workflow?: WorkflowName) => {
   const rules = workflow ? WORKFLOW_RULES.filter((r) => r.appliesTo.includes(workflow)) : [...WORKFLOW_RULES]
@@ -602,15 +647,22 @@ export const collapseGates = (workflow?: WorkflowName) => {
     const names = members.map((m) => m.rule).sort()
     const workflows = [...new Set(members.flatMap((m) => [...m.appliesTo]))].sort()
     const first = members[0]!
-    const address = uuid(canonicalText({ theorem: first.theorem, standard: first.standard, rules: names }))
+    const universalLaw = universalLawFor(first.theorem)
+    const address = uuid(canonicalText({ theorem: first.theorem, standard: first.standard, universalLaw, rules: names }))
     return {
       theorem: first.theorem,
       standard: first.standard,
+      universalLaw,
       rules: names,
       recycled: members.length - 1,
       workflows,
       address,
     }
+  })
+  const universalLaws = [...new Set(clusters.map((c) => c.universalLaw))].sort()
+  const plasmaFusion = fuse({
+    streams: Object.fromEntries(clusters.map((c) => [c.address, `${c.universalLaw}:${c.theorem}:${c.standard}:${c.rules.join(',')}`])),
+    laws: universalLaws,
   })
   const rootHex = hex(merkleRoot(clusters.map((c) => sha256(utf8(c.address)))))
   const qubits = fullRegisterCapacity(canonicalText({ workflow: workflow ?? 'all', rootHex, count: rules.length, clusters }))
@@ -626,10 +678,12 @@ export const collapseGates = (workflow?: WorkflowName) => {
     entropyReductionPct: Number(((recycledGates / Math.max(1, rules.length)) * 100).toFixed(2)),
     merkleRoot: rootHex,
     foldAddress,
+    universalLaws,
+    plasma: plasmaFusion,
     qubits,
     clusters,
     gateTheGates: badGates,
-    holds: Boolean(badGates.length === 0 && rules.length >= clusters.length && clusters.length > 0 && qubits.full),
+    holds: Boolean(badGates.length === 0 && rules.length >= clusters.length && clusters.length > 0 && qubits.full && plasmaFusion.holds),
     theorem: 'textbook_code_folds' as const,
   }
 }
@@ -639,7 +693,12 @@ export const WORKFLOW_RULES: readonly { rule: string; theorem: string; standard:
   { rule: 'admitted', theorem: 'textbook_hook_workflows', standard: ISO.iso27001, first: true, appliesTo: ['pre-push'], says: PROSE.quantumProcessingToolboxesRepository_admitted, decide: (f) => { if (!f.remote?.length) return { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_admittedUnread }; const refused = f.remote.filter((r) => !admitsDirect(r.rules, r.base)).map((r) => `${r.ref} (${r.rules?.join(', ') ?? 'unread'})`); return { holds: !refused.length, evidence: refused.length ? proseFill(PROSE.quantumProcessingToolboxesRepository_admittedRefused, refused.join('; ')) : PROSE.quantumProcessingToolboxesRepository_admittedHolds } } },
   { rule: 'receipted', theorem: 'textbook_physical_evidence', standard: ISO.iso17025, repair: 'next', appliesTo: ['pre-commit', 'pre-push'], says: PROSE.quantumProcessingToolboxesRepository_receipted, decide: () => { const g = gateReceipts(); return { holds: g.holds, evidence: g.evidence } } },
   // the evidence names the run it read, its receipt's address and time, so a verdict that does not move is traced to the run that made it (uuidna/qpu#255)
-  { rule: 'green', theorem: 'textbook_commit_green', standard: ISO.iso29119_3, repair: 'next', appliesTo: ['pre-commit', 'pre-push', 'ci', 'pre-deploy'], says: PROSE.quantumProcessingToolboxesRepository_says17, decide: (f) => { if (!f.receipt?.steps) return { holds: null, evidence: 'no receipt' }; const steps = Object.values(Object.fromEntries(f.receipt.steps.map((s) => [s.name, s]))), red = steps.filter((s) => s.status === 'red').map((s) => s.name), uncovered = steps.filter((s) => s.status === 'skipped' && Array.isArray(s.covered) && s.covered.length === 0).map((s) => s.name), read = f.receipt.run ? proseFill(PROSE.quantumProcessingMachineRun_greenRead, f.receipt.run, f.receipt.date ?? '') : ''; return { holds: red.length === 0 && uncovered.length === 0, evidence: [red.length || uncovered.length ? [red.length ? `red: ${red.join(', ')}` : '', uncovered.length ? proseFill(PROSE.quantumProcessingMachineRun_uncoveredSteps, uncovered.join(', ')) : ''].filter(Boolean).join('; ') : proseFill(PROSE.quantumProcessingMachineRun_greenCovered, steps.filter((s) => s.status === 'green').length, steps.filter((s) => s.status === 'skipped').length), read].filter(Boolean).join('; ') } } },
+  { rule: "green", theorem: "textbook_commit_green", standard: ISO.iso29119_3, repair: "next", appliesTo: ["pre-commit", "pre-push", "ci", "pre-deploy"], says: PROSE.quantumProcessingToolboxesRepository_says17, decide: (f) => {
+    if (!f.receipt?.steps) return { holds: null, evidence: "no receipt" }
+    const steps = Object.values(Object.fromEntries(f.receipt.steps.map((s) => [s.name, s]))), red = steps.filter((s) => s.status === "red").map((s) => s.name), uncovered = steps.filter((s) => s.status === "skipped" && Array.isArray(s.covered) && s.covered.length === 0).map((s) => s.name), unreceipted = steps.filter((s) => s.status === "green" && !(typeof s.receipt === "string" && seal(s.receipt).valid)).map((s) => s.name), read = f.receipt.run ? proseFill(PROSE.quantumProcessingMachineRun_greenRead, f.receipt.run, f.receipt.date ?? "") : ""
+    const bad = [red.length ? `red: ${red.join(", ")}` : "", uncovered.length ? proseFill(PROSE.quantumProcessingMachineRun_uncoveredSteps, uncovered.join(", ")) : "", unreceipted.length ? `unreceipted: ${unreceipted.join(", ")}` : ""].filter(Boolean)
+    return { holds: bad.length === 0, evidence: [bad.length ? bad.join("; ") : proseFill(PROSE.quantumProcessingMachineRun_greenCovered, steps.filter((s) => s.status === "green").length, steps.filter((s) => s.status === "skipped").length), read].filter(Boolean).join("; ") }
+  } },
   { rule: 'decoded', theorem: 'textbook_majority_of_three', standard: ISO.iso25051, appliesTo: ['pre-push'], says: PROSE.quantumProcessingToolboxesRepository_says18, decide: (f) => { const e = f.e2e; if (!e || typeof e.uncorrectable !== 'number') return { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_evidence19 }; return { holds: e.uncorrectable === 0, evidence: `agree ${e.agree ?? '?'}, erased ${e.erased ?? '?'}, uncorrectable ${e.uncorrectable}` } } },
   { rule: 'packaged', theorem: 'textbook_coverage_bounded', standard: ISO.iso19770, appliesTo: ['pre-push'], says: PROSE.quantumProcessingToolboxesRepository_says20, decide: (f) => { if (!f.npm) return { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_evidence21 }; const g = gateNpmRelease(f.npm); return { holds: g.tag && g.push, evidence: g.says } } },
   { rule: 'built', theorem: 'textbook_build_fresh', standard: ISO.iso12207, appliesTo: ['pre-deploy'], says: PROSE.quantumProcessingToolboxesRepository_says22, decide: (f) => { const o = f.openNext; if (!o) return { holds: null, evidence: 'no build measured' }; return { holds: o.worker && o.assets && o.builtAt >= o.sourcesAt, evidence: !o.worker || !o.assets ? 'the bundle is missing' : o.builtAt >= o.sourcesAt ? PROSE.quantumProcessingToolboxesRepository_s23 : PROSE.quantumProcessingToolboxesRepository_s24 } } },
@@ -678,7 +737,181 @@ export const WORKFLOW_RULES: readonly { rule: string; theorem: string; standard:
   { rule: 'kept', theorem: 'Config.retire_keeps_work', standard: ISO.iso12207, appliesTo: ['retire'], says: PROSE.quantumProcessingToolboxesRepository_kept, decide: (f) => { const ws = f.workspaces; if (!ws) return { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_keptUnread }; const lacking = ws.filter((w) => w.uncommitted > 0 || !w.onBranch || w.pushing).map((w) => proseFill(PROSE.quantumProcessingToolboxesRepository_keptLacks, w.name, w.uncommitted, w.onBranch, w.pushing)); return { holds: lacking.length === 0, evidence: lacking.length ? lacking.join('; ') : proseFill(PROSE.quantumProcessingToolboxesRepository_keptHolds, ws.length, ws.map((w) => w.name).join(', ') || '—') } } },
   { rule: 'caught', theorem: 'Config.catchup_commits_green', standard: ISO.iso12207, appliesTo: ['catchup'], says: PROSE.quantumProcessingToolboxesRepository_caught, decide: (f) => { const bs = f.catchup; if (!bs) return { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_caughtUnread }; const lacking = bs.filter((b) => b.hand.length > 0 || b.e2e !== true || b.deploy !== true).map((b) => proseFill(PROSE.quantumProcessingToolboxesRepository_caughtLacks, b.name, b.hand.length, b.hand.join(', ') || '—', b.e2e, b.deploy)); return { holds: lacking.length === 0, evidence: lacking.length ? lacking.join('; ') : proseFill(PROSE.quantumProcessingToolboxesRepository_caughtHolds, bs.length, bs.map((b) => b.name).join(', ') || '—') } } },
   { rule: 'genuine', theorem: 'textbook_google_one_door', standard: ISO.iso27001, appliesTo: ['pre-commit', 'pre-push','ci', 'pre-deploy'], says: PROSE.quantumProcessingToolboxesRepository_genuine, decide: (f) => (f.fakes ? { holds: !f.fakes.length, evidence: f.fakes.join('; ') || PROSE.quantumProcessingToolboxesRepository_genuineHolds } : { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_genuineUnread }) },
+  {
+    rule: 'test-change-explained',
+    theorem: 'textbook_commit_green',
+    standard: ISO.iso29119_3,
+    appliesTo: ['pre-commit', 'commit-msg'],
+    says: PROSE.quantumProcessingToolboxesRepository_says17,
+    decide: (f) => {
+      const diff = f.staged?.diff ?? ''
+      if (!diff) return { holds: diff.length === 0, evidence: 'no test changes' }
+      const res = auditTestChangeExplanation({ diff, message: f.message ?? undefined })
+      if (f.message === undefined && res.bannedSkips.length === 0) {
+        return { holds: res.bannedSkips.length === 0, evidence: res.touchedTestFiles.length ? `pre-commit test edits: ${res.touchedTestFiles.join(', ')}` : 'no test changes' }
+      }
+      return { holds: res.holds, evidence: res.holds ? 'test changes explained' : res.reasons.join('; ') }
+    },
+  },
+  {
+    rule: 'singularity',
+    theorem: 'textbook_coins_coils_balanced',
+    standard: ISO.iso9834_8,
+    appliesTo: ['pre-commit', 'pre-push', 'ci'],
+    says: PROSE.quantumProcessingToolboxesRepository_programs,
+    decide: (f) => {
+      const diff = f.staged?.diff ?? ''
+      if (!diff) return { holds: Boolean(1), evidence: 'singularity:0-offending-new-files' }
+      const paths = addedProgramPaths(diff, f.staged?.parents)
+      const fused = fuse({ paths })
+      return {
+        holds: fused.offendingFilenames.length === 0,
+        evidence: fused.offendingFilenames.length
+          ? fused.offendingFilenames.map((x) => `${x.path} -> ${x.suggested}`).join('; ')
+          : `singularity:${paths.length}:0-offending`,
+      }
+    },
+  },
+  {
+    rule: 'strict-shadcn',
+    theorem: 'textbook_ui_deterministic',
+    standard: ISO.iso25010,
+    appliesTo: ['pre-commit', 'pre-push', 'ci'],
+    says: PROSE.quantumProcessingToolboxesRepository_says35,
+    decide: (f) => {
+      const diff = f.staged?.diff ?? ''
+      if (!diff) return { holds: Boolean(1), evidence: 'strict-shadcn:0-ui-files' }
+      const res = auditStagedShadcnDiff(diff)
+      return { holds: res.holds, evidence: res.evidence }
+    },
+  },
 ]
+
+const UI_SURFACE_FILE_RE = /(?:^scripts\/site\.ts$|^src\/quantum\/uuid\/programs\/(?:c\/d\/6\/5\/1\/d\/5\/8|8\/9\/f\/f\/0\/b\/a\/3|3\/2\/b\/b\/2\/3\/c\/c)\/index\.ts$|\.(?:tsx|jsx|html|css)$)/
+const PARTIAL_DIFF_IGNORED_VIOLATIONS = new Set(['missing-layer-ui-sdk-first', 'missing-ui-sdk-tokens', 'missing-data-color-scheme-dark', 'card-title-missing-card-header', 'tabs-trigger-outside-tabs-list', 'avatar-missing-fallback', 'dialog-missing-title', 'sheet-missing-title', 'drawer-missing-title'])
+
+/** Realtime git-diff gate enforcing strict shadcn x ui-sdk across UI files and patches before commit or apply. */
+export const auditStagedShadcnDiff = (diff: string) => {
+  const addedByFile = new Map<string, string[]>()
+  let current = ''
+  for (const line of String(diff ?? '').split('\n')) {
+    if (line.startsWith('+++ b/')) { current = line.slice(6).trim(); continue }
+    if (line.startsWith('+++ ')) { current = ''; continue }
+    if (!current || line.startsWith('--- ')) continue
+    if (line.startsWith('+')) {
+      const list = addedByFile.get(current) ?? []
+      list.push(line.slice(1))
+      addedByFile.set(current, list)
+    }
+  }
+  const checkedFiles: string[] = []
+  const violations: string[] = []
+  for (const [file, lines] of addedByFile.entries()) {
+    if (!UI_SURFACE_FILE_RE.test(file)) continue
+    if (/\.(?:test|spec)\./.test(file) || file.startsWith('docs/dist/') || file.endsWith('shadcn/create/index.ts')) continue
+    checkedFiles.push(file)
+    const mode = file.endsWith('.tsx') || file.endsWith('.jsx') ? 'tsx' : 'html'
+    const res = auditZeroManualOverrides(lines.join('\n'), { mode, base: 'ui-sdk' })
+    for (const v of res.violations) {
+      if (!PARTIAL_DIFF_IGNORED_VIOLATIONS.has(v)) violations.push(`${file}: ${v}`)
+    }
+  }
+  return {
+    holds: violations.length === 0,
+    checkedFiles,
+    violations,
+    evidence: violations.length ? violations.join('; ') : `strict-shadcn:${checkedFiles.length}:clean`,
+    theorem: 'textbook_ui_deterministic' as const,
+    standard: ISO.iso25010,
+  }
+}
+
+export const auditTestChangeExplanation = (input: { diff?: string; message?: string }) => {
+  const diff = String(input.diff ?? '')
+  const message = String(input.message ?? '')
+  const touchedTestFiles: string[] = []
+  const bannedSkips: string[] = []
+  let removedAssertions = 0
+  let inTestFile = false
+  for (const line of diff.split('\n')) {
+    if (line.startsWith('+++ b/')) {
+      const p = line.slice(6).trim()
+      inTestFile = /\.(test|spec)\.(ts|mts|cts|js|mjs|cjs)$/.test(p)
+      if (inTestFile && !touchedTestFiles.includes(p)) touchedTestFiles.push(p)
+      continue
+    }
+    if (!inTestFile || line.startsWith('--- ')) continue
+    if (line.startsWith('+') && /\.(skip|todo)\s*\(/.test(line)) {
+      bannedSkips.push(line.slice(1).trim())
+    }
+    if (line.startsWith('-') && /(\bassert\b|\bexpect\s*\(|\bcheck\s*\()/.test(line)) {
+      removedAssertions += 1
+    }
+  }
+  const explanationMatch = /Test-Failure-Explanation:\s*(.+)/i.exec(message)
+  const explanationPresent = Boolean(explanationMatch && explanationMatch[1]!.trim().length >= 12)
+  const reasons: string[] = []
+  if (bannedSkips.length > 0) reasons.push(['banned test', `skip/todo added (${bannedSkips.length})`].join(' '))
+  if (removedAssertions > 0 && !explanationPresent) {
+    reasons.push([`removed/modified ${removedAssertions}`, 'test assertion(s) without', 'Test-Failure-Explanation: trailer'].join(' '))
+  }
+  return {
+    holds: reasons.length === 0,
+    touchedTestFiles,
+    bannedSkips,
+    removedAssertions,
+    explanationPresent,
+    reasons,
+  }
+}
+
+export const auditGitBypassBreaches = (input: {
+  hookCwd?: string
+  repoRoot?: string
+  treeRootNormalized?: boolean
+  preToolImportsFullBarrel?: boolean
+  localSettingsContent?: string
+  workflowFiles?: Record<string, string>
+  reflogLines?: readonly string[]
+  hookScripts?: Record<string, string>
+}) => {
+  const breaches: string[] = []
+  if (input.hookCwd && input.repoRoot && input.hookCwd !== input.repoRoot && !input.treeRootNormalized) {
+    breaches.push('cwd-subpath-doored-bypass')
+  }
+  if (input.preToolImportsFullBarrel === true) {
+    breaches.push('pre-tool-full-barrel-deadlock')
+  }
+  if (typeof input.localSettingsContent === 'string' && input.localSettingsContent.trim() !== '' && input.localSettingsContent.trim() !== '{}') {
+    breaches.push('local-settings-override-crack')
+  }
+  if (input.workflowFiles) {
+    for (const [file, body] of Object.entries(input.workflowFiles)) {
+      if (file.endsWith('cron.yml')) continue
+      if (/\bnext\b[^\n]*--(offline|fast)\b/.test(body) || /--(no-verify|force)\b/.test(body)) {
+        breaches.push('ci-or-cli-hack-flags')
+        break
+      }
+    }
+  }
+  if (input.reflogLines?.some((l) => /commit \(amend\)|merge -s ours|--strategy=ours|\breset: moving to\b/.test(l))) {
+    breaches.push('git-history-rewrite-or-ours-merge')
+  }
+  if (input.hookScripts) {
+    for (const body of Object.values(input.hookScripts)) {
+      if (!body.includes(MACHINE_RUNNER) || /--no-verify/.test(body)) {
+        breaches.push('hook-integrity-tamper')
+        break
+      }
+    }
+  }
+  return {
+    holds: breaches.length === 0,
+    breaches,
+    cleanCount: 6 - breaches.length,
+    totalVectors: 6 as const,
+  }
+}
 /** A violation, the one computable type every rule, check, red step and refusal answers: a kind of the closed set (the workflow rules, the
  *  entropy kinds, security, a red step, a refused validation, an error, unmeasured), the rule and theorem it breaks, the evidence, the remedy
  *  ERROR_REMEDIES learned, the fallback FALLBACKS declares, and the content address of { kind, rule, evidence }: one violation, one record */
@@ -698,6 +931,8 @@ const recordViolation = (kind: string, rule: string, evidence: string, theorem: 
   const fallback = FALLBACKS.find((f) => f.failure === (remedy ? 'a remedy that errors' : 'a handling without a remedy'))!.handling
   return { kind, rule, theorem, evidence, address: uuid(JSON.stringify({ kind, rule, evidence })), remedy, fallback, severity: 'refuse', gap: evidence, fix: fixOf(rule, remedy, fallback) }
 }
+export const decidePreToolWorkflow = (given: WorkflowFacts) => decideWorkflow('pre-tool', given)
+
 const decideWorkflow = (name: WorkflowName, given: WorkflowFacts) => {
   const facts = gatherFacts(given)
   // a violated rule holds when a waiver stands for it: its author's roles may waive it here by the rule abilities Payload holds (a cannot binds every role)

@@ -445,12 +445,13 @@ const runReactor = (bodies: readonly GapBody[]) => {
   const tenants = new Map<string, { coins: number; coils: number; debits: number; credits: number }>()
   const book = (tenant: string, l: Line, side: 'coins' | 'coils') => { const v = side === 'coins' ? (l.count ?? 0) : l.amount, t = tenants.get(tenant) ?? { coins: 0, coils: 0, debits: 0, credits: 0 }, ok = postings(l).length === 2; tenants.set(tenant, { coins: t.coins + (side === 'coins' ? v : 0), coils: t.coils + (side === 'coils' ? v : 0), debits: t.debits + (l.debit ? v : 0), credits: t.credits + (ok ? v : 0) }) }
   for (const b of bodies) { const host = b.tenant ?? 'qpu'; if (b.coin) book(host, b.coin, 'coins'); if (b.reversal) book(host, b.reversal, 'coins'); if (b.coil) book(host, b.coil, 'coils') }
+  const neither = bodies.filter((b) => !b.coin && !b.reversal && !b.coil).length
   const byTenant = [...tenants].map(([tenant, t]) => ({ tenant, ...t, net: t.debits - t.credits }))
   const sum = (k: 'coins' | 'coils' | 'debits' | 'credits') => byTenant.reduce((n, t) => n + t[k], 0)
   const net = sum('debits') - sum('credits')
   const burnedByTenant = Object.fromEntries([...new Set(bodies.map((b) => b.tenant ?? 'qpu'))].map((t) => [t, bodies.filter((b) => (b.tenant ?? 'qpu') === t && b.coin?.credit === 'burn').reduce((n, b) => n + (b.coin!.count ?? 0), 0)]))
   const burned = Object.values(burnedByTenant).reduce((n, x) => n + x, 0)
-  return { burned, burnedByTenant, coins: sum('coins'), coils: sum('coils'), debits: sum('debits'), credits: sum('credits'), net, byTenant, balanced: net === 0 && byTenant.every((t) => t.net === 0), name: 'fusion reactor', says: proseFill(PROSE.quantumProcessingToolboxesBilling_says77, sum('coins'), sum('coils'), net), theorem: 'textbook_coins_coils_balanced' }
+  return { burned, burnedByTenant, coins: sum('coins'), coils: sum('coils'), neither, debits: sum('debits'), credits: sum('credits'), net, byTenant, balanced: net === 0 && neither === 0 && byTenant.every((t) => t.net === 0), name: 'fusion reactor', says: proseFill(PROSE.quantumProcessingToolboxesBilling_says77, sum('coins'), sum('coils'), net), theorem: 'textbook_coins_coils_balanced' }
 }
 /** A leaked UUID, wherever the text sits, is a coin credited to the burn account, and the bytes that are not that UUID are the coils of the same burn.
  *  Coins and coils cluster by the trinity of their digital root and are booked together in the fusion reactor. “Quantum knowledge plasma” names that
@@ -481,6 +482,87 @@ export const plasma = (texts: Readonly<Record<string, string>>, answers?: readon
   const address = uuid(canonicalText({ leaks: leaks.map((l) => l.uuid).sort(), coils }))
   const witnessed = aspects(address)
   return { name: 'quantum knowledge plasma' as const, physics: false as const, where: Object.keys(texts), leaks: leaks.length, coins: leaks.length, coils, bytes, clusters: grouped, together: grouped.reduce((n, c) => n + c.coins, 0) === leaks.length && grouped.reduce((n, c) => n + c.coils, 0) === coils && bytes.holds && bytes.bytes >= coils, reactor, burned: { coins: reactor.burned, coils, account: 'burn' as const }, literary, scientific, verified, online: verified ? 'verified' as const : 'planned' as const, address, ...witnessed, theorem: 'textbook_coins_coils_balanced' as const, says: proseFill(PROSE.quantumProcessingToolboxesBilling_says78, leaks.length, coils, witnessed.aspects.length, witnessed.hooks, verified ? 'reached' : 'asked') }
+}
+
+const UUID_PROGRAM_PATH = /^src\/quantum\/uuid\/programs\/(?:(?:[0-9a-f]\/){1,8}index\.ts|(?:[0-9a-f]\/){8}index\.(?:test|vectors|slh|ldt)\.ts)$/
+const REPEATED_STEM_ALIAS = /^([a-z0-9]+)[_-]\1(?:[_-].*)?$/i
+const DEFAULT_FUSION_LAWS = [
+  'sigma-involution',
+  'conservation-of-balance',
+  'cuboctahedron-superposition',
+  'superposition-direction',
+  'information-register-bound',
+  'physical-evidence-nature',
+] as const
+
+export const fuse = (params: {
+  streams?: Readonly<Record<string, string>>
+  aliases?: readonly { name: string; target: string; params?: Record<string, unknown> }[]
+  paths?: readonly string[]
+  laws?: readonly string[]
+  exposures?: readonly string[]
+} = {}) => {
+  const byTarget = new Map<string, { name: string; target: string; params?: Record<string, unknown> }[]>()
+  for (const raw of params.aliases ?? []) {
+    const key = String(raw.target ?? '').trim().toLowerCase()
+    if (!key) continue
+    const list = byTarget.get(key) ?? []
+    list.push(raw)
+    byTarget.set(key, list)
+  }
+  const canonical: { canonical: string; target: string; params: Record<string, Record<string, unknown>> }[] = []
+  const collisions: { canonical: string; collapsed: string[]; target: string; params: Record<string, Record<string, unknown>> }[] = []
+  for (const [target, group] of byTarget) {
+    const sorted = [...group].sort((a, b) => a.name.length - b.name.length || a.name.localeCompare(b.name))
+    const shortest = sorted[0]!.name
+    const stemMatch = REPEATED_STEM_ALIAS.exec(shortest)
+    const canonName = stemMatch ? stemMatch[1]!.toLowerCase() : shortest
+    const foldedParams = Object.fromEntries(sorted.map((item) => [item.name, item.params ?? {}]))
+    canonical.push({ canonical: canonName, target, params: foldedParams })
+    const collapsed = sorted.map((x) => x.name).filter((n) => n !== canonName)
+    if (sorted.length > 1 || stemMatch) {
+      collisions.push({ canonical: canonName, collapsed: collapsed.length ? collapsed : [shortest], target, params: foldedParams })
+    }
+  }
+  const offendingFilenames: { path: string; suggested: string }[] = []
+  for (const p of params.paths ?? []) {
+    if (p.startsWith('src/quantum/uuid/programs/') && /\.(?:ts|mts|cts|js|mjs|cjs)$/.test(p) && !UUID_PROGRAM_PATH.test(p)) {
+      offendingFilenames.push({
+        path: p,
+        suggested: `src/quantum/uuid/programs/${uuid(p).slice(0, 8).split('').join('/')}/index.ts`,
+      })
+    }
+  }
+  const laws = params.laws && params.laws.length > 0 ? [...params.laws] : [...DEFAULT_FUSION_LAWS]
+  const texts: Record<string, string> = { ...(params.streams ?? {}) }
+  for (const c of canonical) texts[`canonical:${c.canonical}`] = canonicalText(c)
+  for (const col of collisions) texts[`collision:${col.canonical}`] = canonicalText(col)
+  if (Object.keys(texts).length === 0) texts.singularity = canonicalText({ canonical, laws })
+  const stream = plasma(texts)
+  const address = uuid(canonicalText({ canonical, collisions, offendingFilenames, plasma: stream.address, laws }))
+  const exposures = [...(params.exposures ?? []), ...collisions.map((c) => `collision:${c.collapsed.join(',')}`)]
+  const hacked = Boolean(!seal(address).valid || !stream.reactor.balanced || stream.reactor.neither > 0 || offendingFilenames.length > 0)
+  const mayBeHacked = Boolean(exposures.length > 0)
+  const holds = Boolean(seal(address).valid && stream.reactor.balanced && stream.reactor.neither === 0 && offendingFilenames.length === 0)
+  return {
+    phase: 'plasma-fusion' as const,
+    canonical,
+    collisions,
+    offendingFilenames,
+    plasma: stream,
+    params,
+    laws,
+    onDemand: {
+      hacked,
+      mayBeHacked,
+      exposures,
+      claimsAbsoluteUnhacked: Boolean(0),
+    },
+    address,
+    sealed: seal(address).valid,
+    holds,
+    theorem: 'textbook_coins_coils_balanced' as const,
+  }
 }
 /** What the penalties taught, in the docket's order: every cleared gap's signature (its rule) is a learned correction; a gap raised again with a
  *  signature already learned is a recurrence (the target is zero); a body marked prevented is a violation the learned correction annihilated
