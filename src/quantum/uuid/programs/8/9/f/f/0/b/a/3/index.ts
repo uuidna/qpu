@@ -6265,7 +6265,62 @@ const getAgencyKemKeypair = (agencyId: string): AgencyKemKeypair => { const hit 
 export const agencyContractIssuerPublicKey = (agencyId = 'qpu-certificate-agency') => { const norm = normTok(agencyId) || 'qpu-certificate-agency'; const k = getAgencyKeypair(norm); return { algorithm: 'ML-DSA-87' as const, standard: 'FIPS-204' as const, format: 'QPU-AGENCY-CONTRACT-V1' as const, agencyId: norm, keyId: k.keyId, publicKeyHex: k.publicKeyHex } }
 /** Derive a deterministic ML-DSA-87 (FIPS-204) counterparty keypair for an agent. */
 export const createAgentContractKeypair = (agentId: string, secretSalt = 'default') => { const normAgent = normTok(agentId); if (!normAgent || !AGENT_ID_RE.test(normAgent)) throw new RangeError('invalid-agent-id'); const salt = typeof secretSalt === 'string' && secretSalt.trim() ? secretSalt.trim() : 'default'; const kp = deriveContractKeypair(AGENT_KEYPAIR_CACHE, normAgent + ':' + salt, 'qpu:agent:counterparty:' + normAgent + ':' + salt); return { agentId: normAgent, algorithm: 'ML-DSA-87' as const, standard: 'FIPS-204' as const, keyId: kp.keyId, publicKeyHex: kp.publicKeyHex, secretKeyHex: kp.secretKeyHex, publicKeySha384: kp.publicKeySha384 } }
-const buildHexbitRaidStripe = (payload: unknown): HexbitRaidStripeManifest => { const raw = utf8(canonicalText(payload)); const stripeWidth = Math.max(1, Math.ceil(raw.length / 16)); const shardBufs: Uint8Array[] = Array.from({ length: 16 }, () => new Uint8Array(stripeWidth)); for (let i = 0; i < raw.length; i += 1) shardBufs[i % 16]![Math.floor(i / 16)] = raw[i]!; const parityBytes = new Uint8Array(stripeWidth); for (let s = 0; s < 16; s += 1) { const buf = shardBufs[s]!; for (let j = 0; j < stripeWidth; j += 1) parityBytes[j] = (parityBytes[j]! ^ buf[j]!) & 0xff } const shards: HexbitRaidShard[] = shardBufs.map((buf, index) => ({ hexbit: index.toString(16), index, bytesHex: hex(buf), sha384: hex(sha384(buf)) })); const tree = merkleTree({ leaves: shards.map((s) => s.sha384) }); return { shardsCount: 16, stripeWidth, payloadBytes: raw.length, shards, parityHex: hex(parityBytes), paritySha384: hex(sha384(parityBytes)), raidMerkleRoot: tree.root } }
+/** Stripe canonical payload across 16 hexbit RAID shards with XOR parity and RFC 6962 root. */
+export const buildHexbitRaidStripe = (payload: unknown): HexbitRaidStripeManifest => { const raw = utf8(canonicalText(payload)); const stripeWidth = Math.max(1, Math.ceil(raw.length / 16)); const shardBufs: Uint8Array[] = Array.from({ length: 16 }, () => new Uint8Array(stripeWidth)); for (let i = 0; i < raw.length; i += 1) shardBufs[i % 16]![Math.floor(i / 16)] = raw[i]!; const parityBytes = new Uint8Array(stripeWidth); for (let s = 0; s < 16; s += 1) { const buf = shardBufs[s]!; for (let j = 0; j < stripeWidth; j += 1) parityBytes[j] = (parityBytes[j]! ^ buf[j]!) & 0xff } const shards: HexbitRaidShard[] = shardBufs.map((buf, index) => ({ hexbit: index.toString(16), index, bytesHex: hex(buf), sha384: hex(sha384(buf)) })); const tree = merkleTree({ leaves: shards.map((s) => s.sha384) }); return { shardsCount: 16, stripeWidth, payloadBytes: raw.length, shards, parityHex: hex(parityBytes), paritySha384: hex(sha384(parityBytes)), raidMerkleRoot: tree.root } }
+/** Verify a 16-hexbit RAID stripe manifest (hashes, XOR parity, and RFC 6962 Merkle root). */
+export const verifyHexbitRaidStripe = (manifest: HexbitRaidStripeManifest | null | undefined): { valid: boolean; shardsVerified: number; raidMerkleRoot: string | null } => {
+  if (!manifest || manifest.shardsCount !== 16 || !Array.isArray(manifest.shards) || manifest.shards.length !== 16 || typeof manifest.stripeWidth !== 'number' || manifest.stripeWidth < 1) return { valid: Boolean(0), shardsVerified: 0, raidMerkleRoot: null }
+  const parityBuf = new Uint8Array(manifest.stripeWidth)
+  let shardsVerified = 0
+  for (let i = 0; i < 16; i += 1) {
+    const s = manifest.shards[i]
+    if (!s || s.index !== i || s.hexbit !== i.toString(16)) continue
+    const buf = safeUnhex(s.bytesHex)
+    if (!buf || buf.length !== manifest.stripeWidth) continue
+    if (hex(sha384(buf)) !== s.sha384) continue
+    for (let j = 0; j < manifest.stripeWidth; j += 1) parityBuf[j] = (parityBuf[j]! ^ buf[j]!) & 0xff
+    shardsVerified += 1
+  }
+  const parityOk = Boolean(shardsVerified === 16 && hex(parityBuf) === manifest.parityHex && hex(sha384(parityBuf)) === manifest.paritySha384)
+  const tree = merkleTree({ leaves: manifest.shards.map((s) => s.sha384) })
+  const rootOk = Boolean(tree.root === manifest.raidMerkleRoot)
+  const ok = Boolean(parityOk && rootOk)
+  return { valid: ok, shardsVerified, raidMerkleRoot: ok ? manifest.raidMerkleRoot : null }
+}
+export type HexbitRaidHarmonicSuperposition = { readonly hexbitCount: 16; readonly entriesCount: number; readonly verifiedEntriesCount: number; readonly totalShardsVerified: number; readonly allShardsVerified: boolean; readonly exactHexbitDerived: boolean; readonly matchedClaim: boolean; readonly hexbitColumnRoots: readonly string[]; readonly globalRaidMerkleRoot: string | null; readonly witnessesSuperpositionRoot: string | null; readonly superpositionUuid: string | null; readonly holds: boolean; readonly reason: string; readonly theorem: 'textbook_coins_coils_balanced' }
+/** Derive the unique harmonic superposition across all 16-hexbit RAID entries. */
+export const computeHexbitRaidHarmonicSuperposition = (entries: readonly { id: string; hexbitRaid?: HexbitRaidStripeManifest | null }[], opts?: { claimedSuperpositionUuid?: string; fault?: 'skip-hexbit' | 'tamper-shard' | 'fake-guess' }): HexbitRaidHarmonicSuperposition => {
+  const fault = opts?.fault
+  if (entries.length === 0 || fault === 'skip-hexbit') return { hexbitCount: 16, entriesCount: entries.length, verifiedEntriesCount: 0, totalShardsVerified: 0, allShardsVerified: Boolean(0), exactHexbitDerived: Boolean(0), matchedClaim: Boolean(0), hexbitColumnRoots: [], globalRaidMerkleRoot: null, witnessesSuperpositionRoot: null, superpositionUuid: null, holds: Boolean(0), reason: entries.length === 0 ? 'empty-raid-entries' : 'hexbit-skipped-refused', theorem: 'textbook_coins_coils_balanced' }
+  const sorted = [...entries].sort((a, b) => a.id.toLowerCase().localeCompare(b.id.toLowerCase()))
+  const manifests: (HexbitRaidStripeManifest | null)[] = []
+  let verifiedEntriesCount = 0, totalShardsVerified = 0, allAdmitted = Boolean(1), allWitnessesExact = Boolean(1)
+  const witnessRoots: string[] = []
+  for (let idx = 0; idx < sorted.length; idx += 1) {
+    const e = sorted[idx]!
+    if (!admitHandle(e.id).admitted) allAdmitted = Boolean(0)
+    const baseManifest = e.hexbitRaid ?? null
+    const m = fault === 'tamper-shard' && idx === 0 && baseManifest ? { ...baseManifest, shards: baseManifest.shards.map((s, si) => (si === 0 ? { ...s, bytesHex: flipTailByte(s.bytesHex) } : s)) } : baseManifest
+    manifests.push(m)
+    const v = verifyHexbitRaidStripe(m)
+    totalShardsVerified += v.shardsVerified
+    if (v.valid) verifiedEntriesCount += 1
+    const wc = checkWitnesses(e.id)
+    if (!wc.exact || wc.witnesses.length !== 14) allWitnessesExact = Boolean(0)
+    witnessRoots.push(merkleTree({ leaves: wc.witnesses.map((w) => w.uuid) }).root)
+  }
+  const hexbitColumnRoots: string[] = Array.from({ length: 16 }, (_, h) => merkleTree({ leaves: sorted.map((_, idx) => manifests[idx]?.shards[h]?.sha384 ?? 'missing-' + idx + '-' + h) }).root)
+  const globalRaidMerkleRoot = merkleTree({ leaves: hexbitColumnRoots }).root
+  const witnessesSuperpositionRoot = merkleTree({ leaves: witnessRoots }).root
+  const derivedUuid = uuid(canonicalText({ phase: 'hexbit-raid-harmonic-superposition', ids: sorted.map((e) => e.id), hexbitColumnRoots, globalRaidMerkleRoot, witnessesSuperpositionRoot }))
+  const allShardsVerified = Boolean(verifiedEntriesCount === sorted.length && totalShardsVerified === sorted.length * 16 && allAdmitted && allWitnessesExact)
+  const hasClaim = typeof opts?.claimedSuperpositionUuid === 'string' && opts.claimedSuperpositionUuid.trim().length > 0
+  const effectiveClaim = fault === 'fake-guess' ? '00000000-0000-4000-8000-000000000000' : (hasClaim ? opts!.claimedSuperpositionUuid!.trim().toLowerCase() : null)
+  const matchedClaim = Boolean(effectiveClaim === null ? Boolean(1) : effectiveClaim === derivedUuid.toLowerCase())
+  const holds = Boolean(allShardsVerified && seal(derivedUuid).valid && matchedClaim && fault !== 'tamper-shard' && fault !== 'fake-guess')
+  const reason = !allAdmitted ? 'unadmitted-raid-entry' : !allShardsVerified ? 'hexbit-raid-shard-tampered' : (!matchedClaim || fault === 'fake-guess') ? 'fake-superposition-guess-refused' : 'exact-hexbit-raid-superposition'
+  return { hexbitCount: 16, entriesCount: sorted.length, verifiedEntriesCount, totalShardsVerified, allShardsVerified, exactHexbitDerived: Boolean(allShardsVerified && fault !== 'tamper-shard'), matchedClaim, hexbitColumnRoots, globalRaidMerkleRoot, witnessesSuperpositionRoot, superpositionUuid: matchedClaim && allShardsVerified ? derivedUuid : null, holds, reason, theorem: 'textbook_coins_coils_balanced' }
+}
 const refuseSignedContract = (reason: string, violations: readonly string[]): SignedAgencyRoleContract => ({ phase: 'agency-role-contract', signed: Boolean(0), encrypted10D: Boolean(0), plaintextClaimsStripped: Boolean(1), raidPersisted: Boolean(0), sealed: Boolean(0), reason, contractUuid: null, bindingUuid: null, handle: null, sku: null, color: null, envelope10D: null, agencyKeyId: null, agencyPublicKeyHex: null, agencySignatureHex: null, agentKeyId: null, agentPublicKeyHex: null, agentSignatureHex: null, witnessUuids: [], hexbitRaid: null, raidEntry: null, violations })
 const verifyMldsa87Safe = (sig: Uint8Array | null, msg: Uint8Array, pub: Uint8Array | null): boolean => { if (!sig || !pub) return Boolean(0); try { return Boolean(ML_DSA_87.verify(sig, msg, pub)) } catch { return Boolean(0) } }
 const encryptContract10DInUuid = (p: { claims: AgencyRoleContractClaims; bindingUuid: string; agencyId: string; jurisdiction: string; witnessesHash: string }) => { const cad10d = buildQuantumOsCadModel(p.bindingUuid); const agencyKem = getAgencyKemKeypair(p.agencyId); const encSeed = sha256(utf8(canonicalText({ bindingUuid: p.bindingUuid, agencyId: p.agencyId, jurisdiction: p.jurisdiction, witnessesHash: p.witnessesHash, mode: 'contract-10d-kem' }))); const encap = ML_KEM_1024.encapsulate(agencyKem.publicKey, encSeed); let cur: Uint8Array = utf8(canonicalText(p.claims)); const dimensionLayers: Contract10DLayerReceipt[] = []; for (let d = 1; d <= 10; d += 1) { const ds = cad10d.dimensionSpecs[d - 1]!, mDs = cad10d.dimensionSpecs[ds.sigmaMirrorDim]!; const k = shake256(new Uint8Array([...encap.sharedSecret, ...utf8('10d-key:' + p.bindingUuid + ':' + d + ':' + ds.uuid + ':' + mDs.uuid)]), 32); const iv = shake256(new Uint8Array([...encap.sharedSecret, ...utf8('10d-iv:' + p.bindingUuid + ':' + d + ':' + ds.handle + ':' + mDs.handle)]), 12); const aad = utf8(canonicalText({ bindingUuid: p.bindingUuid, dim: d, dimUuid: ds.uuid, mirrorDim: ds.sigmaMirrorDim, mirrorUuid: mDs.uuid, agencyId: p.agencyId, jurisdiction: p.jurisdiction, theorem: ds.theorem, witnessesHash: p.witnessesHash })); const enc = aes256gcmEncrypt(k, iv, cur, aad); zeroizeBytes(k); zeroizeBytes(iv); dimensionLayers.push({ dim: d, dimUuid: ds.uuid, mirrorDim: ds.sigmaMirrorDim, mirrorUuid: mDs.uuid, theorem: ds.theorem, tagSha384: hex(sha384(enc.tag)), ciphertextSha384: hex(sha384(enc.ciphertext)), aadSha384: hex(sha384(aad)) }); cur = new Uint8Array([...enc.tag, ...enc.ciphertext]) } const kemCipherTextHex = hex(encap.cipherText), ciphertext10DHex = hex(cur), ciphertext10DSha384 = hex(sha384(cur)); zeroizeBytes(encap.sharedSecret); zeroizeBytes(encSeed); return { kemKeyId: agencyKem.keyId, kemCipherTextHex, ciphertext10DHex, ciphertext10DSha384, dimensionLayers } }

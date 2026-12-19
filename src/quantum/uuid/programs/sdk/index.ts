@@ -25,7 +25,7 @@ import { SHADCN_DESIGN } from '../3/3/f/b/b/6/0/1/index.ts'
 import { HOST_SHADCN_SITES, auditZeroManualOverrides, deriveNaturalHostBrand, observeHostBehavior, renderDesignTemplate, resolveDesignTemplate, resolveHostShadcnCreate, simulateCreateAgent } from '../shadcn/create/index.ts'
 import { OFFICIAL_PAYLOAD_WEBSITE_BLOCKS, OFFICIAL_PAYLOAD_WEBSITE_GLOBALS, PAYLOAD_UI_COMPLETE_ELEMENTS, SHADCN_FOR_PAYLOAD_UI_GAPS_ONLY, renderPayloadWebsiteBlock } from '../shadcn/create/index.ts'
 import { QPU_LOGO_DIMENSIONS, auditAndPurgeCodebaseCad, buildQuantumOsCadModel, enforceStrictCadSvg, purgeNonCadSvgs, representCodeAsStrictCad, verifyCadDimension, verifyComplete10DCad, type Cad10DFault, type CadDimensionEntity } from '../8/9/f/f/0/b/a/3/index.ts'
-import { CODEMOD_AGENCY_JURISDICTIONS, CODEMOD_AGENCY_ROLES, admitHandle, advanceWitnessColorFlow, agencyContractIssuerPublicKey, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, createAgentContractKeypair, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToGlagoliticSpeech, handleToSkuProduct, hueForDimension10D, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, type AgencyContractVerificationFault, type AgencyContractVerificationResult, type AgencyJurisdictionPolicy, type AgencyRoleContractClaims, type CodemodAgencyRole, type Contract10DLayerReceipt, type Contract10DUuidEnvelope, type HandleAdmissionReason, type HandleAdmissionResult, type HandleColor, type HandleSkuProduct, type HexbitRaidShard, type HexbitRaidStripeManifest, type ProductCertificationFault, type SignedAgencyRoleContract, type StrictProductCodemodeResult, type WitnessColorFace, type WordOntologyClassification } from '../8/9/f/f/0/b/a/3/index.ts'
+import { CODEMOD_AGENCY_JURISDICTIONS, CODEMOD_AGENCY_ROLES, admitHandle, advanceWitnessColorFlow, agencyContractIssuerPublicKey, buildHexbitRaidStripe, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, computeHexbitRaidHarmonicSuperposition, createAgentContractKeypair, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToGlagoliticSpeech, handleToSkuProduct, hueForDimension10D, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, verifyHexbitRaidStripe, type AgencyContractVerificationFault, type AgencyContractVerificationResult, type AgencyJurisdictionPolicy, type AgencyRoleContractClaims, type CodemodAgencyRole, type Contract10DLayerReceipt, type Contract10DUuidEnvelope, type HandleAdmissionReason, type HandleAdmissionResult, type HandleColor, type HandleSkuProduct, type HexbitRaidHarmonicSuperposition, type HexbitRaidShard, type HexbitRaidStripeManifest, type ProductCertificationFault, type SignedAgencyRoleContract, type StrictProductCodemodeResult, type WitnessColorFace, type WordOntologyClassification } from '../8/9/f/f/0/b/a/3/index.ts'
 import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '../gqai/index.ts'
 import { catalogFillGaps, clay1000CmiGoogleProof, clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp, assessExternalLinkCompleteness, type ExternalUxAnchorSpec } from '../seo/index.ts'
@@ -97,9 +97,11 @@ import {
   buildThoughtProduct,
   saveThoughtsAsProducts,
   createAndSaveThoughtProduct,
+  verifyThoughtProduct10DNist,
   type RealtimeThoughtInput,
   type RealtimeThoughtEntry,
   type RealtimeThoughtProduct,
+  type ThoughtProduct10DNistProof,
   runEnterpriseAiAssist,
   MEANINGFUL_PROGRAM_BINDINGS,
   collapseFilenameEntropy,
@@ -997,9 +999,15 @@ export {
   buildThoughtProduct,
   saveThoughtsAsProducts,
   createAndSaveThoughtProduct,
+  verifyThoughtProduct10DNist,
+  buildHexbitRaidStripe,
+  verifyHexbitRaidStripe,
+  computeHexbitRaidHarmonicSuperposition,
   type RealtimeThoughtInput,
   type RealtimeThoughtEntry,
   type RealtimeThoughtProduct,
+  type ThoughtProduct10DNistProof,
+  type HexbitRaidHarmonicSuperposition,
   runEnterpriseAiAssist,
   MEANINGFUL_PROGRAM_BINDINGS,
   collapseFilenameEntropy,
@@ -1510,7 +1518,7 @@ export const sdkProductRoutes = (): VitePressRouteDoc<CatalogRouteParams>[] => (
 
 const SDK_COLLECTION_SET: ReadonlySet<string> = new Set(SDK_COLLECTIONS)
 const SDK_GLOBAL_SET: ReadonlySet<string> = new Set(SDK_GLOBALS)
-const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-QPU-Role', 'X-QPU-Backend-Origin', 'X-QPU-Frontend-Origin', 'X-QPU-Backend-Fallback', 'X-QPU-Shadcn-Gate', 'X-QPU-Payload-UI-Shadcn', 'X-QPU-Nested-Slug', 'X-QPU-Answers-Count', 'X-QPU-Seo-Meaning', 'X-QPU-GH-CF', 'X-QPU-Perspective', 'X-QPU-Entropy-Bill', 'X-QPU-Sanity-MCP', 'X-QPU-Context-Compact', 'X-QPU-Extra-Tokens', 'X-QPU-Surrounding-Superpositions', 'X-QPU-Site-Automation', 'X-QPU-Internal-Links', 'X-QPU-Next-Programs', 'X-QPU-Next-Variants', 'X-QPU-Next-Primes', 'X-QPU-Next-Face', 'X-QPU-Next-Params-UUID', 'X-QPU-Next-SLO', 'X-QPU-Next-Improvements', 'X-QPU-Next-Cache-Hit', 'X-QPU-Speedup', 'X-QPU-Uuid-Space-Sealed', 'X-QPU-RAM-UUID-Products', 'X-QPU-RAM-UUID-Resident', 'X-QPU-RAM-UUID-Bytes', 'X-QPU-Dialect', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'X-QPU-Open-Graph', 'X-QPU-Battery-Anim', 'X-QPU-CAD-SVG', 'X-QPU-CAD-10D-Dimensions', 'X-QPU-CAD-10D-Verified', 'X-QPU-Payload-Website', 'X-QPU-Challenge-Order', 'X-QPU-Commercial-Contract', 'X-QPU-Monetisation-Origin', 'X-QPU-Technical-Origin', 'X-QPU-External-Coverage', 'X-QPU-Timeout-Forensics', 'X-QPU-Forensic-Witnesses', 'X-QPU-Coordinated-Release-Sync', 'X-QPU-Unreal-CAD', 'X-QPU-DOI-Standard', 'X-QPU-CF-Stress', 'X-QPU-Shared-Thoughts', 'X-QPU-Thought-Products', 'X-QPU-Handle-Color', 'X-QPU-Handle-SKU', 'X-QPU-Handle-Glagolitic', 'X-QPU-Handle-Spoken', 'X-QPU-Codemode-Products-Only', 'X-QPU-Agency-Contract', 'X-QPU-Agency-Jurisdiction', 'X-QPU-Hexbit-RAID', 'X-QPU-Contract-10D', 'Link', 'ETag'].join(', ')
+const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-QPU-Role', 'X-QPU-Backend-Origin', 'X-QPU-Frontend-Origin', 'X-QPU-Backend-Fallback', 'X-QPU-Shadcn-Gate', 'X-QPU-Payload-UI-Shadcn', 'X-QPU-Nested-Slug', 'X-QPU-Answers-Count', 'X-QPU-Seo-Meaning', 'X-QPU-GH-CF', 'X-QPU-Perspective', 'X-QPU-Entropy-Bill', 'X-QPU-Sanity-MCP', 'X-QPU-Context-Compact', 'X-QPU-Extra-Tokens', 'X-QPU-Surrounding-Superpositions', 'X-QPU-Site-Automation', 'X-QPU-Internal-Links', 'X-QPU-Next-Programs', 'X-QPU-Next-Variants', 'X-QPU-Next-Primes', 'X-QPU-Next-Face', 'X-QPU-Next-Params-UUID', 'X-QPU-Next-SLO', 'X-QPU-Next-Improvements', 'X-QPU-Next-Cache-Hit', 'X-QPU-Speedup', 'X-QPU-Uuid-Space-Sealed', 'X-QPU-RAM-UUID-Products', 'X-QPU-RAM-UUID-Resident', 'X-QPU-RAM-UUID-Bytes', 'X-QPU-Dialect', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'X-QPU-Open-Graph', 'X-QPU-Battery-Anim', 'X-QPU-CAD-SVG', 'X-QPU-CAD-10D-Dimensions', 'X-QPU-CAD-10D-Verified', 'X-QPU-Payload-Website', 'X-QPU-Challenge-Order', 'X-QPU-Commercial-Contract', 'X-QPU-Monetisation-Origin', 'X-QPU-Technical-Origin', 'X-QPU-External-Coverage', 'X-QPU-Timeout-Forensics', 'X-QPU-Forensic-Witnesses', 'X-QPU-Coordinated-Release-Sync', 'X-QPU-Unreal-CAD', 'X-QPU-DOI-Standard', 'X-QPU-CF-Stress', 'X-QPU-Shared-Thoughts', 'X-QPU-Thought-Products', 'X-QPU-Thought-10D-NIST', 'X-QPU-Raid-Superposition', 'X-QPU-Handle-Color', 'X-QPU-Handle-SKU', 'X-QPU-Handle-Glagolitic', 'X-QPU-Handle-Spoken', 'X-QPU-Codemode-Products-Only', 'X-QPU-Agency-Contract', 'X-QPU-Agency-Jurisdiction', 'X-QPU-Hexbit-RAID', 'X-QPU-Contract-10D', 'Link', 'ETag'].join(', ')
 const payloadUiShadcnTag = (clean: boolean) => (clean ? 'natural-extension' : 'rejected-outside-payload-ui')
 const respondHandleGlagolitic = (input: string, opts: { locale: string; dialect: string; fallbackDialect: string; octant?: string; speedFactor?: number; role: string; routeTag: string; noStore: boolean; clockReceipt: unknown }) => {
   const hRes = speakHandleGlagolitic(input, { locale: opts.locale, dialect: opts.dialect, octant: opts.octant, speedFactor: opts.speedFactor })
@@ -5997,9 +6005,16 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           const actorInfo = resolveSdkActor(request, env, url.hostname)
           const docs = listSavedThoughtProducts()
           const qfsOk = Boolean(verifyQfsStoreIntegrity(SDK_QFS_STORE).holds)
-          const out = withSdkSecurityHeaders(jsonResponse({ phase: 'thought-products', collection: 'products', totalDocs: docs.length, docs, qfsIntegrity: qfsOk, holds: qfsOk }, 200), { role: actorInfo.role, routeTag: url.pathname + '?view=thought-products', noStore: Boolean(1) })
+          const guessParam = url.searchParams.get('guess')?.trim() || undefined
+          const sup = docs.length > 0 ? computeHexbitRaidHarmonicSuperposition(docs, guessParam ? { claimedSuperpositionUuid: guessParam } : undefined) : null
+          const all10DNist = Boolean(docs.every((d) => d.cad10dNist?.holds && d.cad10dNist?.workingCount === 10))
+          const status = guessParam && (!sup || !sup.matchedClaim) ? 403 : 200
+          const holds = Boolean(qfsOk && all10DNist && (docs.length === 0 || sup?.holds))
+          const out = withSdkSecurityHeaders(jsonResponse({ phase: 'thought-products', collection: 'products', totalDocs: docs.length, docs, qfsIntegrity: qfsOk, all10DNistVerified: all10DNist, harmonicSuperposition: sup, holds }, status), { role: actorInfo.role, routeTag: url.pathname + '?view=thought-products', noStore: Boolean(1) })
           const h = new Headers(out.headers)
           h.set('x-qpu-thought-products', `${docs.length}:products`)
+          h.set('x-qpu-thought-10d-nist', all10DNist ? '10d-nist-verified' : 'unverified')
+          if (sup?.superpositionUuid) h.set('x-qpu-raid-superposition', sup.superpositionUuid)
           return new Response(out.body, { status: out.status, headers: h })
         }
         if (second === 'catalog' && viewParam === 'external-coverage-benchmark') {
@@ -6581,6 +6596,21 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
               ))
             }
           }
+          if (head === 'products' && !second && (body.kind === 'thought-product' || typeof body.text === 'string' || typeof body.summary === 'string')) {
+            const pText = typeof body.text === 'string' ? body.text : (typeof body.summary === 'string' ? body.summary : (typeof body.title === 'string' ? body.title : ''))
+            const created = createAndSaveThoughtProduct({ actor: actorInfo.actor, text: pText, docId: typeof body.docId === 'string' ? body.docId : 'products', field: typeof body.field === 'string' ? body.field : 'thought', dim: typeof body.dim === 'number' ? body.dim : undefined, lamportClock: typeof body.lamportClock === 'number' ? body.lamportClock : undefined, origin, store: SDK_QFS_STORE })
+            if (!created.holds || !created.product) {
+              return withSdkSecurityHeaders(jsonResponse({ error: 'thought-product-rejected', holds: Boolean(0), quantumClock: clockReceipt }, 400), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+            }
+            SDK_TAG_CACHE.revalidateTag('collection:products')
+            const sup = computeHexbitRaidHarmonicSuperposition(listSavedThoughtProducts())
+            const pOut = withSdkSecurityHeaders(jsonResponse({ ...created, harmonicSuperposition: sup, qfsIntegrity: verifyQfsStoreIntegrity(SDK_QFS_STORE).holds, quantumClock: clockReceipt }, 201), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+            const pHdrs = new Headers(pOut.headers)
+            pHdrs.set('x-qpu-thought-products', '1:products')
+            pHdrs.set('x-qpu-thought-10d-nist', '10d-nist-verified')
+            if (sup.superpositionUuid) pHdrs.set('x-qpu-raid-superposition', sup.superpositionUuid)
+            return new Response(pOut.body, { status: pOut.status, headers: pHdrs })
+          }
           const hookOut = executeViaContextHooks({
             collection: head,
             operation: second ? 'update' : 'create',
@@ -6757,10 +6787,30 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
               origin,
             })
           : null
+        const chatThoughtProducts: RealtimeThoughtProduct[] = []
+        if (cb.prompt && cb.prompt.trim()) {
+          const pSaved = createAndSaveThoughtProduct({ actor: actorInfo.actor || 'chat', text: cb.prompt.trim(), docId: 'chat', field: 'prompt', lamportClock: 1, origin, store: SDK_QFS_STORE })
+          if (pSaved.product) chatThoughtProducts.push(pSaved.product)
+        }
+        const chatTurns = 'turns' in chatOut && Array.isArray(chatOut.turns) ? chatOut.turns : ('sampleTurns' in chatOut && Array.isArray(chatOut.sampleTurns) ? chatOut.sampleTurns : [])
+        for (let ti = 0; ti < chatTurns.length; ti += 1) {
+          const tr = chatTurns[ti] as { speaker?: string; plaintext?: string; topic?: string; turnIndex?: number }
+          const tText = (typeof tr.plaintext === 'string' && tr.plaintext.trim()) ? tr.plaintext.trim() : (typeof tr.topic === 'string' ? tr.topic.trim() : '')
+          if (!tText) continue
+          const tSaved = createAndSaveThoughtProduct({ actor: tr.speaker || 'qpu', text: tText, docId: 'chat', field: 'turn', lamportClock: (typeof tr.turnIndex === 'number' ? tr.turnIndex : ti) + 2, origin, store: SDK_QFS_STORE })
+          if (tSaved.product) chatThoughtProducts.push(tSaved.product)
+        }
+        if (chatThoughtProducts.length > 0) SDK_TAG_CACHE.revalidateTag('collection:products')
+        const chatSup = chatThoughtProducts.length > 0 ? computeHexbitRaidHarmonicSuperposition(listSavedThoughtProducts()) : null
+        const chatAll10DNist = Boolean(chatThoughtProducts.every((p) => p.cad10dNist.holds && p.cad10dNist.workingCount === 10 && verifyHexbitRaidStripe(p.hexbitRaid).valid))
         const chatRes = withSdkSecurityHeaders(
           jsonResponse({
             ...chatOut,
             torus: torusState,
+            thoughtProducts: chatThoughtProducts,
+            thoughtsSavedAsProductsCount: chatThoughtProducts.length,
+            thoughts10DNistVerified: chatAll10DNist,
+            harmonicSuperposition: chatSup,
             ...(chatAgencyReports ? { agencyReports: chatAgencyReports } : {}),
             walletAccounting: walletDebit ?? {
               tokensUsed: chatOut.turnsCount,
@@ -6777,6 +6827,9 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
         chatHdrs.set('x-qpu-og-blocks', 'monograph-og,relations-og')
         chatHdrs.set('x-qpu-vuln-fixes-cached', String(chatFixes.length))
         chatHdrs.set('x-qpu-agency-human-verify-emails', String(chatAgencyReports?.humanVerificationEmailsCount ?? 0))
+        chatHdrs.set('x-qpu-thought-products', `${chatThoughtProducts.length}:products`)
+        chatHdrs.set('x-qpu-thought-10d-nist', chatAll10DNist ? '10d-nist-verified' : 'unverified')
+        if (chatSup?.superpositionUuid) chatHdrs.set('x-qpu-raid-superposition', chatSup.superpositionUuid)
         return new Response(chatRes.body, { status: chatRes.status, headers: chatHdrs })
       }
       if (url.pathname === '/api/wallets') {
@@ -7415,6 +7468,8 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           const mpResp = jsonResponse({ ...merged, quantumClock: clockReceipt })
           mpResp.headers.set('x-qpu-shared-thoughts', `${merged.thoughtsSavedCount}:${handleOf(merged.receipt)}`)
           mpResp.headers.set('x-qpu-thought-products', `${merged.thoughtsSavedAsProductsCount}:${merged.thoughtsPersistedAsProducts ? 'products' : 'none'}`)
+          mpResp.headers.set('x-qpu-thought-10d-nist', merged.thoughts10DNistVerified ? '10d-nist-verified' : 'unverified')
+          if (merged.harmonicSuperposition?.superpositionUuid) mpResp.headers.set('x-qpu-raid-superposition', merged.harmonicSuperposition.superpositionUuid)
           if (merged.thoughtsPersistedAsProducts) SDK_TAG_CACHE.revalidateTag('collection:products')
           return withSdkSecurityHeaders(mpResp, { role: actorInfo.role, routeTag: url.pathname, noStore: true })
         } catch (err) {

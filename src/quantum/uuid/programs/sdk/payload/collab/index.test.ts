@@ -16,6 +16,7 @@ import {
   buildThoughtProduct,
   createAndSaveThoughtProduct,
   saveThoughtsAsProducts,
+  verifyThoughtProduct10DNist,
   normalizeInternalLexicalLinks,
   normalizeLexicalEditorState,
   buildCnsaComplianceStamp,
@@ -44,7 +45,7 @@ import {
   verifyQfsStoreIntegrity,
 } from '../runtime/index.ts'
 import { seconds, stamp } from '../../../clock/index.ts'
-import { admitHandle } from '../../../8/9/f/f/0/b/a/3/index.ts'
+import { admitHandle, computeHexbitRaidHarmonicSuperposition, verifyHexbitRaidStripe } from '../../../8/9/f/f/0/b/a/3/index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: fused Payload search and QPU self-chat enforce Where, tenant, draft, and private RBAC while coordinating cache hits, theorem roles, and Lexical AST output. */
 test('fused Payload search and QPU self-chat enforce Where, tenant, draft, and private RBAC while coordinating cache hits, theorem roles, and Lexical AST output', () => {
@@ -965,4 +966,49 @@ test('All realtime and standalone thoughts are saved as sealed Payload products 
   const empty = createAndSaveThoughtProduct({ actor: 'carol', text: '<b></b>', store })
   assert.equal(empty.holds, false)
   assert.equal(empty.product, null)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: thought products carry 10D NIST proof and 16-hexbit RAID harmonic superposition and refuse tampered or guessed claims. */
+test('thought products carry 10D NIST proof and 16-hexbit RAID harmonic superposition and refuse tampered or guessed claims', () => {
+  const store = createQfsInMemoryStore()
+  const res = mergeCollabMultiplayerEdit({
+    docId: 'doc-10d-hexbit',
+    base: {},
+    store,
+    thoughts: [
+      { actor: 'alice', field: 'thought', text: 'Primal 10D NIST hexbit thought', lamportClock: 1, dim: 2 },
+      { actor: 'bob', field: 'thought', text: 'Dual RAID superposition witness', lamportClock: 2, dim: 9 },
+    ],
+  })
+  assert.equal(res.thoughts10DNistVerified, true)
+  assert.ok(res.harmonicSuperposition)
+  assert.equal(res.harmonicSuperposition.holds, true)
+  assert.equal(res.harmonicSuperposition.exactHexbitDerived, true)
+  assert.equal(res.harmonicSuperposition.hexbitCount, 16)
+  assert.equal(res.harmonicSuperposition.allShardsVerified, true)
+  for (const tp of res.thoughtProducts) {
+    assert.equal(tp.cad10dNist.holds, true)
+    assert.equal(tp.cad10dNist.workingCount, 10)
+    assert.equal(tp.cad10dNist.cnsaCompliant, true)
+    assert.equal(tp.cad10dNist.acvpOkSources, 559)
+    assert.equal(tp.cad10dNist.acvpInvalidPinsCount, 0)
+    assert.equal(tp.cad10dNist.nistAuthority, 'https://www.nist.gov')
+    assert.equal(tp.cad10dNist.remoteNistAttested, false)
+    assert.equal(tp.hexbitRaid.shardsCount, 16)
+    assert.equal(verifyHexbitRaidStripe(tp.hexbitRaid).valid, true)
+  }
+  assert.equal(verifyThoughtProduct10DNist(res.thoughtProducts[0]!.id, { dim: 5, kind: 'tamper-dim-uuid' }).holds, false)
+  assert.equal(buildThoughtProduct(res.sharedThoughts[0]!, '', { dim: 3, kind: 'corrupt-step-header' }), null)
+  const exact = computeHexbitRaidHarmonicSuperposition(res.thoughtProducts, { claimedSuperpositionUuid: res.harmonicSuperposition.superpositionUuid! })
+  assert.equal(exact.holds, true)
+  assert.equal(exact.matchedClaim, true)
+  assert.equal(computeHexbitRaidHarmonicSuperposition(res.thoughtProducts, { fault: 'skip-hexbit' }).holds, false)
+  assert.equal(computeHexbitRaidHarmonicSuperposition(res.thoughtProducts, { fault: 'tamper-shard' }).holds, false)
+  const fakeFault = computeHexbitRaidHarmonicSuperposition(res.thoughtProducts, { fault: 'fake-guess' })
+  assert.equal(fakeFault.holds, false)
+  assert.equal(fakeFault.reason, 'fake-superposition-guess-refused')
+  const wrongGuess = computeHexbitRaidHarmonicSuperposition(res.thoughtProducts, { claimedSuperpositionUuid: '00000000-0000-4000-8000-000000000000' })
+  assert.equal(wrongGuess.holds, false)
+  assert.equal(wrongGuess.matchedClaim, false)
+  assert.equal(wrongGuess.reason, 'fake-superposition-guess-refused')
 })

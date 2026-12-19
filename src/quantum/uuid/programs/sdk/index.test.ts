@@ -2882,3 +2882,55 @@ test('/api/enterprise/multiplayer saves thoughts as products retrievable via /ap
   assert.equal(viewJson.qfsIntegrity, true)
   assert.ok(viewJson.docs.some((d) => d.id === tp.id))
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: POST /api/chat and POST /api/products create 10D NIST + 16-hexbit RAID products and refuse unauth, empty, and fake superposition guesses. */
+test('POST /api/chat and POST /api/products create 10D NIST + 16-hexbit RAID products and refuse unauth, empty, and fake superposition guesses', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const tok = 'thought-products-admin-token-02'
+  const env = { QPU_ADMIN_TOKEN: tok, QPU_ADMIN_ACTOR: 'alice' }
+  const unauth = await serveSdk(new Request(`${origin}/api/products`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ text: 'Blocked unauth thought' }),
+  }), env)
+  assert.equal(unauth.status, 403)
+  const empty = await serveSdk(new Request(`${origin}/api/products`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${tok}` },
+    body: JSON.stringify({ text: '<b></b>' }),
+  }), env)
+  assert.equal(empty.status, 400)
+  const created = await serveSdk(new Request(`${origin}/api/products`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${tok}` },
+    body: JSON.stringify({ text: 'Direct HTTP 10D NIST product', dim: 7 }),
+  }), env)
+  assert.equal(created.status, 201)
+  assert.equal(created.headers.get('x-qpu-thought-10d-nist'), '10d-nist-verified')
+  assert.ok(created.headers.get('x-qpu-raid-superposition'))
+  const cJson = await created.json() as { holds: boolean; product: { id: string; handle: string; cad10dNist: { holds: boolean; workingCount: number; remoteNistAttested: boolean }; hexbitRaid: { shardsCount: number } }; harmonicSuperposition: { holds: boolean; superpositionUuid: string } }
+  assert.equal(cJson.holds, true)
+  assert.equal(cJson.product.cad10dNist.holds, true)
+  assert.equal(cJson.product.cad10dNist.workingCount, 10)
+  assert.equal(cJson.product.cad10dNist.remoteNistAttested, false)
+  assert.equal(cJson.product.hexbitRaid.shardsCount, 16)
+  assert.equal(cJson.harmonicSuperposition.holds, true)
+  const byId = await serveSdk(new Request(`${origin}/api/products/${cJson.product.id}`), env)
+  assert.equal(byId.status, 200)
+  const byHandle = await serveSdk(new Request(`${origin}/api/products/${cJson.product.handle}`), env)
+  assert.equal(byHandle.status, 200)
+  const chat = await serveSdk(new Request(`${origin}/api/chat`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${tok}` },
+    body: JSON.stringify({ prompt: 'post-quantum fips 203 thought product', turns: 2, deterministic: true }),
+  }), env)
+  assert.equal(chat.status, 200)
+  assert.equal(chat.headers.get('x-qpu-thought-10d-nist'), '10d-nist-verified')
+  assert.ok(chat.headers.get('x-qpu-raid-superposition'))
+  const chatJson = await chat.json() as { thoughtsSavedAsProductsCount: number; thoughts10DNistVerified: boolean; harmonicSuperposition: { holds: boolean } }
+  assert.ok(chatJson.thoughtsSavedAsProductsCount >= 1)
+  assert.equal(chatJson.thoughts10DNistVerified, true)
+  assert.equal(chatJson.harmonicSuperposition.holds, true)
+  const badGuess = await serveSdk(new Request(`${origin}/api/globals/catalog?view=thought-products&guess=00000000-0000-4000-8000-000000000000`), env)
+  assert.equal(badGuess.status, 403)
+})
