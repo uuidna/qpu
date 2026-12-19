@@ -16,7 +16,8 @@ import {
   runPayloadCodemodPlan,
   validateMigratedPayloadConfig,
 } from './index.ts'
-import { createRuntimePayloadRequest } from '../runtime/index.ts'
+import { createQfsInMemoryStore, createRuntimePayloadRequest } from '../runtime/index.ts'
+import { signAgencyRoleContract } from '../../../8/9/f/f/0/b/a/3/index.ts'
 import { seconds, stamp } from '../../../clock/index.ts'
 import type { PayloadRequest } from '../../../../../../../adapters/payload/index.ts'
 
@@ -307,7 +308,24 @@ test('generateV4MigrationPlan uses payload/migrations calculateVersionLocaleStat
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: runPayloadCodemodPlan binds quantum clock stamp/seconds/tick, rejects untrusted client clock overrides, and preserves strict Worker entrypoint isolation. */
 test('runPayloadCodemodPlan binds quantum clock stamp/seconds/tick, rejects untrusted client clock overrides, and preserves strict Worker entrypoint isolation', async () => {
   const trustedMs = 1_750_000_000_000
+  const unsignedPlan = await runPayloadCodemodPlan({
+    collections: [{ slug: 'notes', fields: [{ name: 'title', type: 'text' }] }],
+    trustedNowMs: trustedMs,
+  })
+  assert.equal(unsignedPlan.holds, false)
+  assert.equal(unsignedPlan.roleGranted, false)
+  assert.equal(unsignedPlan.raidVerified, false)
+  const raidStore = createQfsInMemoryStore()
+  const signedContract = signAgencyRoleContract({ agencyId: 'nist', agentId: 'codemod-agent', role: 'verifier', jurisdiction: 'us', raidStore })
+  assert.equal(signedContract.signed, true)
+  assert.equal(signedContract.raidPersisted, true)
   const plan = await runPayloadCodemodPlan({
+    store: raidStore,
+    agencyContract: signedContract,
+    agencyId: 'nist',
+    agentId: 'codemod-agent',
+    requestedRole: 'verifier',
+    operatingJurisdiction: 'us',
     config: {
       admin: { autoLogin: true },
       collections: [{ slug: 'notes', fields: [{ name: 'title', type: 'text' }] }],
@@ -319,11 +337,20 @@ test('runPayloadCodemodPlan binds quantum clock stamp/seconds/tick, rejects untr
   })
 
   assert.equal(plan.holds, true)
+  assert.equal(plan.roleGranted, true)
+  assert.equal(plan.withinJurisdiction, true)
+  assert.equal(plan.raidVerified, true)
   assert.equal(plan.sealed, true)
   assert.equal(plan.clockStamp, stamp(trustedMs))
   assert.equal(plan.nowSeconds, seconds(trustedMs))
   assert.deepEqual(plan.rejectedClockOverrides, ['nowMs', 'nowSeconds', 'issuedAt', 'expiresAt'])
   assert.ok(plan.elapsedMs >= 0)
+  const outJurPlan = await runPayloadCodemodPlan({ store: raidStore, agencyContract: signedContract, operatingJurisdiction: 'eu', trustedNowMs: trustedMs })
+  assert.equal(outJurPlan.holds, false)
+  assert.equal(outJurPlan.withinJurisdiction, false)
+  const raidBypassPlan = await runPayloadCodemodPlan({ agencyContract: signedContract, operatingJurisdiction: 'us', trustedNowMs: trustedMs })
+  assert.equal(raidBypassPlan.holds, false)
+  assert.equal(raidBypassPlan.raidVerified, false)
 
   await assert.rejects(
     () => runPayloadCodemodPlan({ trustedNowMs: -1 }),

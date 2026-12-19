@@ -25,7 +25,7 @@ import { SHADCN_DESIGN } from '../3/3/f/b/b/6/0/1/index.ts'
 import { HOST_SHADCN_SITES, auditZeroManualOverrides, deriveNaturalHostBrand, observeHostBehavior, renderDesignTemplate, resolveDesignTemplate, resolveHostShadcnCreate, simulateCreateAgent } from '../shadcn/create/index.ts'
 import { OFFICIAL_PAYLOAD_WEBSITE_BLOCKS, OFFICIAL_PAYLOAD_WEBSITE_GLOBALS, PAYLOAD_UI_COMPLETE_ELEMENTS, SHADCN_FOR_PAYLOAD_UI_GAPS_ONLY, renderPayloadWebsiteBlock } from '../shadcn/create/index.ts'
 import { QPU_LOGO_DIMENSIONS, auditAndPurgeCodebaseCad, buildQuantumOsCadModel, enforceStrictCadSvg, purgeNonCadSvgs, representCodeAsStrictCad, verifyCadDimension, verifyComplete10DCad, type Cad10DFault, type CadDimensionEntity } from '../8/9/f/f/0/b/a/3/index.ts'
-import { admitHandle, advanceWitnessColorFlow, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToSkuProduct, hueForDimension10D, streamWitnessColorFlow, type HandleAdmissionReason, type HandleAdmissionResult, type HandleColor, type HandleSkuProduct, type ProductCertificationFault, type StrictProductCodemodeResult, type WitnessColorFace, type WordOntologyClassification } from '../8/9/f/f/0/b/a/3/index.ts'
+import { CODEMOD_AGENCY_JURISDICTIONS, CODEMOD_AGENCY_ROLES, admitHandle, advanceWitnessColorFlow, agencyContractIssuerPublicKey, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, createAgentContractKeypair, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToSkuProduct, hueForDimension10D, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, type AgencyContractVerificationFault, type AgencyContractVerificationResult, type AgencyJurisdictionPolicy, type AgencyRoleContractClaims, type CodemodAgencyRole, type HandleAdmissionReason, type HandleAdmissionResult, type HandleColor, type HandleSkuProduct, type HexbitRaidShard, type HexbitRaidStripeManifest, type ProductCertificationFault, type SignedAgencyRoleContract, type StrictProductCodemodeResult, type WitnessColorFace, type WordOntologyClassification } from '../8/9/f/f/0/b/a/3/index.ts'
 import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '../gqai/index.ts'
 import { catalogFillGaps, clay1000CmiGoogleProof, clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp, assessExternalLinkCompleteness, type ExternalUxAnchorSpec } from '../seo/index.ts'
@@ -957,6 +957,12 @@ export {
   classifyWordOntology,
   certifyProductEfficiencyAndCompliance,
   evaluateStrictProductCodemode,
+  CODEMOD_AGENCY_ROLES,
+  CODEMOD_AGENCY_JURISDICTIONS,
+  agencyContractIssuerPublicKey,
+  createAgentContractKeypair,
+  signAgencyRoleContract,
+  verifyAgencyRoleContract,
   type HandleAdmissionReason,
   type HandleAdmissionResult,
   type HandleColor,
@@ -965,6 +971,14 @@ export {
   type WordOntologyClassification,
   type ProductCertificationFault,
   type StrictProductCodemodeResult,
+  type CodemodAgencyRole,
+  type AgencyJurisdictionPolicy,
+  type HexbitRaidShard,
+  type HexbitRaidStripeManifest,
+  type AgencyRoleContractClaims,
+  type SignedAgencyRoleContract,
+  type AgencyContractVerificationFault,
+  type AgencyContractVerificationResult,
   type RealtimeThoughtInput,
   type RealtimeThoughtEntry,
   runEnterpriseAiAssist,
@@ -1474,7 +1488,7 @@ export const sdkProductRoutes = (): VitePressRouteDoc<CatalogRouteParams>[] => (
 
 const SDK_COLLECTION_SET: ReadonlySet<string> = new Set(SDK_COLLECTIONS)
 const SDK_GLOBAL_SET: ReadonlySet<string> = new Set(SDK_GLOBALS)
-const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-QPU-Role', 'X-QPU-Backend-Origin', 'X-QPU-Frontend-Origin', 'X-QPU-Backend-Fallback', 'X-QPU-Shadcn-Gate', 'X-QPU-Payload-UI-Shadcn', 'X-QPU-Nested-Slug', 'X-QPU-Answers-Count', 'X-QPU-Seo-Meaning', 'X-QPU-GH-CF', 'X-QPU-Perspective', 'X-QPU-Entropy-Bill', 'X-QPU-Sanity-MCP', 'X-QPU-Context-Compact', 'X-QPU-Extra-Tokens', 'X-QPU-Surrounding-Superpositions', 'X-QPU-Site-Automation', 'X-QPU-Internal-Links', 'X-QPU-Next-Programs', 'X-QPU-Next-Variants', 'X-QPU-Next-Primes', 'X-QPU-Next-Face', 'X-QPU-Next-Params-UUID', 'X-QPU-Next-SLO', 'X-QPU-Next-Improvements', 'X-QPU-Next-Cache-Hit', 'X-QPU-Speedup', 'X-QPU-Uuid-Space-Sealed', 'X-QPU-RAM-UUID-Products', 'X-QPU-RAM-UUID-Resident', 'X-QPU-RAM-UUID-Bytes', 'X-QPU-Dialect', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'X-QPU-Open-Graph', 'X-QPU-Battery-Anim', 'X-QPU-CAD-SVG', 'X-QPU-CAD-10D-Dimensions', 'X-QPU-CAD-10D-Verified', 'X-QPU-Payload-Website', 'X-QPU-Challenge-Order', 'X-QPU-Commercial-Contract', 'X-QPU-Monetisation-Origin', 'X-QPU-Technical-Origin', 'X-QPU-External-Coverage', 'X-QPU-Timeout-Forensics', 'X-QPU-Forensic-Witnesses', 'X-QPU-Coordinated-Release-Sync', 'X-QPU-Unreal-CAD', 'X-QPU-DOI-Standard', 'X-QPU-CF-Stress', 'X-QPU-Shared-Thoughts', 'X-QPU-Handle-Color', 'X-QPU-Handle-SKU', 'X-QPU-Codemode-Products-Only', 'Link', 'ETag'].join(', ')
+const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-QPU-Role', 'X-QPU-Backend-Origin', 'X-QPU-Frontend-Origin', 'X-QPU-Backend-Fallback', 'X-QPU-Shadcn-Gate', 'X-QPU-Payload-UI-Shadcn', 'X-QPU-Nested-Slug', 'X-QPU-Answers-Count', 'X-QPU-Seo-Meaning', 'X-QPU-GH-CF', 'X-QPU-Perspective', 'X-QPU-Entropy-Bill', 'X-QPU-Sanity-MCP', 'X-QPU-Context-Compact', 'X-QPU-Extra-Tokens', 'X-QPU-Surrounding-Superpositions', 'X-QPU-Site-Automation', 'X-QPU-Internal-Links', 'X-QPU-Next-Programs', 'X-QPU-Next-Variants', 'X-QPU-Next-Primes', 'X-QPU-Next-Face', 'X-QPU-Next-Params-UUID', 'X-QPU-Next-SLO', 'X-QPU-Next-Improvements', 'X-QPU-Next-Cache-Hit', 'X-QPU-Speedup', 'X-QPU-Uuid-Space-Sealed', 'X-QPU-RAM-UUID-Products', 'X-QPU-RAM-UUID-Resident', 'X-QPU-RAM-UUID-Bytes', 'X-QPU-Dialect', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'X-QPU-Open-Graph', 'X-QPU-Battery-Anim', 'X-QPU-CAD-SVG', 'X-QPU-CAD-10D-Dimensions', 'X-QPU-CAD-10D-Verified', 'X-QPU-Payload-Website', 'X-QPU-Challenge-Order', 'X-QPU-Commercial-Contract', 'X-QPU-Monetisation-Origin', 'X-QPU-Technical-Origin', 'X-QPU-External-Coverage', 'X-QPU-Timeout-Forensics', 'X-QPU-Forensic-Witnesses', 'X-QPU-Coordinated-Release-Sync', 'X-QPU-Unreal-CAD', 'X-QPU-DOI-Standard', 'X-QPU-CF-Stress', 'X-QPU-Shared-Thoughts', 'X-QPU-Handle-Color', 'X-QPU-Handle-SKU', 'X-QPU-Codemode-Products-Only', 'X-QPU-Agency-Contract', 'X-QPU-Agency-Jurisdiction', 'X-QPU-Hexbit-RAID', 'Link', 'ETag'].join(', ')
 const payloadUiShadcnTag = (clean: boolean) => (clean ? 'natural-extension' : 'rejected-outside-payload-ui')
 const parseNextObservability = (raw: Record<string, unknown>): NextObservabilityInput | undefined => {
   const rawObs = raw.observability
@@ -1533,17 +1547,20 @@ const defaultSealedRootUuid = (): string => (seal(LICENSE.address).valid ? LICEN
 const applyCodemodeHeaders = (res: Response, codemode: StrictProductCodemodeResult): Response => {
   const h = new Headers(res.headers)
   h.set('x-qpu-codemode-products-only', codemode.holds ? 'strict' : 'refused')
+  h.set('x-qpu-agency-contract', codemode.contractSigned ? 'signed' : 'unsigned-refused')
+  h.set('x-qpu-agency-jurisdiction', codemode.agencyContract.agencyId && codemode.agencyContract.operatingJurisdiction ? codemode.agencyContract.agencyId + ':' + codemode.agencyContract.operatingJurisdiction : 'none')
+  h.set('x-qpu-hexbit-raid', codemode.raidVerified ? 'verified' : 'unverified')
   const firstCert = codemode.certifiedProducts[0]
   if (firstCert?.color) h.set('x-qpu-handle-color', firstCert.color.hex8)
   if (firstCert?.sku) h.set('x-qpu-handle-sku', firstCert.sku)
   return new Response(res.body, { status: res.status, headers: h })
 }
-const runStrictCodemodeForRequest = (opts: { words: readonly string[]; handles: readonly string[]; strictProductsOnly: boolean; fault?: ProductCertificationFault; op: 'read' | 'update'; actorInfo: ReturnType<typeof resolveSdkActor>; origin: string; routeTag: string; clockReceipt: ReturnType<typeof stripUntrustedClockOverrides>['clockReceipt'] }) => {
+const runStrictCodemodeForRequest = (opts: { words: readonly string[]; handles: readonly string[]; strictProductsOnly: boolean; fault?: ProductCertificationFault; agencyContract?: SignedAgencyRoleContract | string | null; agencyId?: string; agentId?: string; requestedRole?: string; operatingJurisdiction?: string; contractFault?: AgencyContractVerificationFault; requireAgencyContract?: boolean; op: 'read' | 'update'; actorInfo: ReturnType<typeof resolveSdkActor>; origin: string; routeTag: string; clockReceipt: ReturnType<typeof stripUntrustedClockOverrides>['clockReceipt'] }) => {
   const wordOntologies = opts.words.map((w) => classifyWordOntology(w))
   const contextModels = wordOntologies
     .filter((o) => o.experienceAs === 'model')
     .map((m) => executeViaContextHooks({ collection: 'products', category: m.contextCategory, operation: opts.op, doc: { id: m.singularForm, model: m.singularForm, collection: 'products' }, context: { modelWord: m.singularForm, strictProductsOnly: opts.strictProductsOnly, payloadContextModel: Boolean(1) }, user: opts.actorInfo.user ? (opts.actorInfo.user as Record<string, unknown>) : undefined, origin: opts.origin }))
-  const productCodemode = evaluateStrictProductCodemode({ words: opts.words, handles: opts.handles, strictProductsOnly: opts.strictProductsOnly, origin: opts.origin, contextHooksExecuted: contextModels.length === 0 ? Boolean(1) : contextModels.every((cm) => cm.holds), fault: opts.fault })
+  const productCodemode = evaluateStrictProductCodemode({ words: opts.words, handles: opts.handles, strictProductsOnly: opts.strictProductsOnly, origin: opts.origin, contextHooksExecuted: contextModels.length === 0 ? Boolean(1) : contextModels.every((cm) => cm.holds), fault: opts.fault, agencyContract: opts.agencyContract, agencyId: opts.agencyId, agentId: opts.agentId, requestedRole: opts.requestedRole, operatingJurisdiction: opts.operatingJurisdiction, contractFault: opts.contractFault, requireAgencyContract: opts.requireAgencyContract, raidStore: SDK_QFS_STORE })
   const out = withSdkSecurityHeaders(
     jsonResponse({
       phase: 'payload-codemod-v3-v4',
@@ -1554,6 +1571,11 @@ const runStrictCodemodeForRequest = (opts: { words: readonly string[]; handles: 
       wordOntologies,
       contextModels,
       certifiedProducts: productCodemode.certifiedProducts,
+      contractSigned: productCodemode.contractSigned,
+      raidVerified: productCodemode.raidVerified,
+      withinJurisdiction: productCodemode.withinJurisdiction,
+      roleGranted: productCodemode.roleGranted,
+      agencyContract: productCodemode.agencyContract,
       productCodemode,
       quantumClock: opts.clockReceipt,
       transforms: ['collections-v4', 'plugins-v4', 'imports-v4', 'config-v4', 'products-only'],
@@ -4303,6 +4325,7 @@ const requireSdkGate = async (opts: {
   readonly path?: string
   readonly previewUrl?: string
   readonly customPayload?: unknown
+  readonly maxPayloadBytes?: number
 }): Promise<SdkGateResult> => {
   const { actorInfo, rawBody, body, clockReceipt, url, origin } = opts
   const overrideAttempt = rawBody.overrideAccess === true || rawBody.skipProseGate === true
@@ -4364,7 +4387,7 @@ const requireSdkGate = async (opts: {
         : isRedirectRouteBody && !redirectRouteSuspicious
           ? { ...body, from: undefined, to: undefined, redirectSpec: serializedRedirectInput }
           : body),
-  })
+  }, opts.maxPayloadBytes ? { maxPayloadBytes: opts.maxPayloadBytes } : undefined)
 
   let posture: ReturnType<typeof evaluateAdminUiSecurityPosture> | null = null
   if (opts.checkAdminPosture) {
@@ -6239,7 +6262,14 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
         const handles = qHandle ? [qHandle] : [defaultSealedRootUuid()]
         const strictProductsOnly = Boolean(url.searchParams.get('strictProductsOnly') !== 'false')
         const fault = (url.searchParams.get('fault') ?? undefined) as ProductCertificationFault | undefined
-        return runStrictCodemodeForRequest({ words, handles, strictProductsOnly, fault, op: 'read', actorInfo, origin, routeTag: url.pathname, clockReceipt }).response
+        const agencyId = url.searchParams.get('agency') ?? url.searchParams.get('agencyId') ?? undefined
+        const agentId = url.searchParams.get('agentId') ?? undefined
+        const requestedRole = url.searchParams.get('role') ?? url.searchParams.get('requestedRole') ?? undefined
+        const operatingJurisdiction = url.searchParams.get('jurisdiction') ?? url.searchParams.get('operatingJurisdiction') ?? undefined
+        const contractRef = url.searchParams.get('contractUuid') ?? url.searchParams.get('contract') ?? undefined
+        const contractFault = (url.searchParams.get('contractFault') ?? undefined) as AgencyContractVerificationFault | undefined
+        const requireAgencyContract = Boolean(agencyId !== undefined || agentId !== undefined || requestedRole !== undefined || operatingJurisdiction !== undefined || contractRef !== undefined || contractFault !== undefined)
+        return runStrictCodemodeForRequest({ words, handles, strictProductsOnly, fault, agencyContract: contractRef, agencyId, agentId, requestedRole, operatingJurisdiction, contractFault, requireAgencyContract, op: 'read', actorInfo, origin, routeTag: url.pathname, clockReceipt }).response
       }
       if (head === 'search' && !second) {
         const actorInfo = resolveSdkActor(request, env, url.hostname)
@@ -7026,7 +7056,8 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
         )
       }
       if (url.pathname === '/api/codemod') {
-        const op = body.apply === true ? 'update' : 'read'
+        const isSignAction = body.action === 'sign-contract'
+        const op = body.apply === true || isSignAction ? 'update' : 'read'
         const gate = await requireSdkGate({
           request,
           url,
@@ -7040,13 +7071,43 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           collection: 'products',
           path: typeof body.targetDir === 'string' ? body.targetDir : undefined,
           requireAuth: op === 'update',
+          maxPayloadBytes: body.agencyContract !== undefined ? 262144 : undefined,
         })
         if (!gate.allowed) return gate.response
+        if (isSignAction) {
+          const signed = signAgencyRoleContract({
+            agencyId: typeof body.agencyId === 'string' ? body.agencyId : typeof body.agency === 'string' ? body.agency : '',
+            agentId: typeof body.agentId === 'string' && body.agentId.trim() ? body.agentId : actorInfo.actor,
+            role: typeof body.role === 'string' ? body.role : typeof body.requestedRole === 'string' ? body.requestedRole : '',
+            jurisdiction: typeof body.jurisdiction === 'string' ? body.jurisdiction : typeof body.operatingJurisdiction === 'string' ? body.operatingJurisdiction : '',
+            productHandle: typeof body.productHandle === 'string' ? body.productHandle : typeof body.handle === 'string' ? body.handle : undefined,
+            origin,
+            agentSecretKeyHex: typeof body.agentSecretKeyHex === 'string' ? body.agentSecretKeyHex : undefined,
+            agentPublicKeyHex: typeof body.agentPublicKeyHex === 'string' ? body.agentPublicKeyHex : undefined,
+            agentSignatureHex: typeof body.agentSignatureHex === 'string' ? body.agentSignatureHex : undefined,
+            agentSecretSalt: typeof body.agentSecretSalt === 'string' ? body.agentSecretSalt : undefined,
+            raidStore: SDK_QFS_STORE,
+          })
+          const ok = Boolean(signed.signed && signed.raidPersisted && signed.sealed)
+          const out = withSdkSecurityHeaders(jsonResponse({ ...signed, qfsIntegrity: verifyQfsStoreIntegrity(SDK_QFS_STORE), quantumClock: clockReceipt }, ok ? 201 : 403), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+          const hdrs = new Headers(out.headers)
+          hdrs.set('x-qpu-agency-contract', ok ? 'signed' : 'unsigned-refused')
+          hdrs.set('x-qpu-hexbit-raid', signed.raidPersisted ? 'verified' : 'unverified')
+          hdrs.set('x-qpu-agency-jurisdiction', signed.claims ? signed.claims.agencyId + ':' + signed.claims.jurisdiction : 'none')
+          return new Response(out.body, { status: out.status, headers: hdrs })
+        }
         const bodyWords = Array.isArray(body.words) ? body.words.map((x) => String(x)).filter(Boolean) : typeof body.word === 'string' && body.word.trim() ? [body.word.trim()] : ['product', 'products']
         const bodyHandles = Array.isArray(body.handles) ? body.handles.map((x) => String(x)).filter(Boolean) : typeof body.handle === 'string' && body.handle.trim() ? [body.handle.trim()] : typeof body.uuid === 'string' && body.uuid.trim() ? [body.uuid.trim()] : [defaultSealedRootUuid()]
         const strictProductsOnly = Boolean(body.strictProductsOnly !== false)
         const bodyFault = (typeof body.fault === 'string' ? body.fault : undefined) as ProductCertificationFault | undefined
-        const cm = runStrictCodemodeForRequest({ words: bodyWords, handles: bodyHandles, strictProductsOnly, fault: bodyFault, op, actorInfo, origin, routeTag: url.pathname, clockReceipt })
+        const agencyContract = (body.agencyContract !== undefined ? body.agencyContract : typeof body.contractUuid === 'string' ? body.contractUuid : undefined) as SignedAgencyRoleContract | string | null | undefined
+        const agencyId = typeof body.agencyId === 'string' ? body.agencyId : typeof body.agency === 'string' ? body.agency : undefined
+        const agentId = typeof body.agentId === 'string' ? body.agentId : undefined
+        const requestedRole = typeof body.role === 'string' ? body.role : typeof body.requestedRole === 'string' ? body.requestedRole : undefined
+        const operatingJurisdiction = typeof body.operatingJurisdiction === 'string' ? body.operatingJurisdiction : typeof body.jurisdiction === 'string' ? body.jurisdiction : undefined
+        const contractFault = (typeof body.contractFault === 'string' ? body.contractFault : undefined) as AgencyContractVerificationFault | undefined
+        const requireAgencyContract = Boolean(body.apply === true || agencyContract !== undefined || agencyId !== undefined || agentId !== undefined || requestedRole !== undefined || operatingJurisdiction !== undefined || contractFault !== undefined)
+        const cm = runStrictCodemodeForRequest({ words: bodyWords, handles: bodyHandles, strictProductsOnly, fault: bodyFault, agencyContract, agencyId, agentId, requestedRole, operatingJurisdiction, contractFault, requireAgencyContract, op, actorInfo, origin, routeTag: url.pathname, clockReceipt })
         if (!cm.productCodemode.holds || isWorkerdRuntime() || body.apply !== true) return cm.response
         const codemodSpecifier = ['./payload/codemod', 'index.ts'].join('/')
         const codemodMod = await import(/* @vite-ignore */ codemodSpecifier) as {
@@ -7059,6 +7120,13 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
             words: bodyWords,
             productHandles: bodyHandles,
             fault: bodyFault,
+            store: SDK_QFS_STORE,
+            agencyContract,
+            agencyId,
+            agentId,
+            requestedRole,
+            operatingJurisdiction,
+            contractFault,
             trustedNowMs: clockReceipt.nowMs,
             clientInput: rawBody,
           })

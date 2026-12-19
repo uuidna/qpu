@@ -4,7 +4,8 @@ import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { cadInspectStep } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
-import { QPU_LOGO_DIMENSIONS, admitHandle, buildQuantumOsCadModel, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToSkuProduct, qpuCoreLogoSvg, streamWitnessColorFlow, verifyCadDimension, verifyComplete10DCad } from './index.ts'
+import { createQfsInMemoryStore, verifyQfsStoreIntegrity } from '../../../../../../../../sdk/payload/runtime/index.ts'
+import { QPU_LOGO_DIMENSIONS, admitHandle, buildQuantumOsCadModel, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, createAgentContractKeypair, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToSkuProduct, qpuCoreLogoSvg, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, verifyCadDimension, verifyComplete10DCad } from './index.ts'
 
 const THEOREM_SET = new Set(THEOREMS.map((t) => t.key))
 
@@ -198,5 +199,62 @@ test('Singular words map to Payload Context models, plurals map to products coll
   assert.equal(cm.holds, true)
   assert.equal(cm.models.length, 1)
   assert.equal(cm.collections.length, 1)
+  assert.equal(cm.roleGranted, false)
   assert.equal(evaluateStrictProductCodemode({ strictProductsOnly: false }).holds, false)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: codemode enforces dual ML-DSA-87 agency contracts persisted on 16-hexbit RAID and refuses unsigned, tampered, RAID-bypass, or outside-jurisdiction operations. */
+test('codemode enforces dual ML-DSA-87 agency contracts persisted on 16-hexbit RAID and refuses unsigned, tampered, RAID-bypass, or outside-jurisdiction operations', () => {
+  const store = createQfsInMemoryStore()
+  const otherStore = createQfsInMemoryStore()
+  const agentKp = createAgentContractKeypair('agent-nist-01', 'salt-a')
+  const signed = signAgencyRoleContract({ agencyId: 'nist', agentId: 'agent-nist-01', role: 'verifier', jurisdiction: 'us', agentPublicKeyHex: agentKp.publicKeyHex, agentSecretKeyHex: agentKp.secretKeyHex, raidStore: store })
+  assert.equal(signed.signed, true)
+  assert.equal(signed.raidPersisted, true)
+  assert.equal(signed.sealed, true)
+  assert.equal(signed.hexbitRaid?.shards.length, 16)
+  assert.equal(signed.witnessUuids.length, 14)
+  assert.equal(verifyQfsStoreIntegrity(store).holds, true)
+  const ok = verifyAgencyRoleContract({ contract: signed, agencyId: 'nist', agentId: 'agent-nist-01', requestedRole: 'verifier', operatingJurisdiction: 'us', raidStore: store })
+  assert.equal(ok.holds, true)
+  assert.equal(ok.contractSigned, true)
+  assert.equal(ok.raidVerified, true)
+  assert.equal(ok.withinJurisdiction, true)
+  assert.equal(ok.roleGranted, true)
+  assert.equal(ok.grantedRole, 'verifier')
+  const okByUuid = verifyAgencyRoleContract({ contract: signed.contractUuid, agencyId: 'nist', agentId: 'agent-nist-01', requestedRole: 'verifier', operatingJurisdiction: 'us', raidStore: store })
+  assert.equal(okByUuid.roleGranted, true)
+  const cmOk = evaluateStrictProductCodemode({ agencyContract: signed, agencyId: 'nist', agentId: 'agent-nist-01', requestedRole: 'verifier', operatingJurisdiction: 'us', raidStore: store, requireAgencyContract: true })
+  assert.equal(cmOk.holds, true)
+  assert.equal(cmOk.roleGranted, true)
+  assert.equal(cmOk.raidVerified, true)
+  assert.equal(cmOk.withinJurisdiction, true)
+  assert.equal(signAgencyRoleContract({ agencyId: 'nist', agentId: 'agent-nist-01', role: 'verifier', jurisdiction: 'eu', raidStore: store }).reason, 'outside-agency-jurisdiction')
+  assert.equal(signAgencyRoleContract({ agencyId: 'nist', agentId: 'agent-nist-01', role: 'verifier', jurisdiction: 'global', raidStore: store }).reason, 'outside-agency-jurisdiction')
+  assert.equal(signAgencyRoleContract({ agencyId: 'enisa', agentId: 'agent-eu-01', role: 'verifier', jurisdiction: 'us', raidStore: store }).reason, 'outside-agency-jurisdiction')
+  assert.equal(signAgencyRoleContract({ agencyId: 'rogue-agency', agentId: 'agent-x', role: 'verifier', jurisdiction: 'us', raidStore: store }).reason, 'unknown-agency')
+  assert.equal(signAgencyRoleContract({ agencyId: 'nist', agentId: 'agent-nist-01', role: 'responder', jurisdiction: 'us', raidStore: store }).reason, 'role-not-permitted-in-agency')
+  const noContract = evaluateStrictProductCodemode({ requireAgencyContract: true, agencyId: 'nist', requestedRole: 'verifier', operatingJurisdiction: 'us', raidStore: store })
+  assert.equal(noContract.holds, false)
+  assert.equal(noContract.roleGranted, false)
+  assert.ok(noContract.violations.includes('unsigned-agency-contract'))
+  const outJur = verifyAgencyRoleContract({ contract: signed, agencyId: 'nist', agentId: 'agent-nist-01', requestedRole: 'verifier', operatingJurisdiction: 'eu', raidStore: store })
+  assert.equal(outJur.withinJurisdiction, false)
+  assert.equal(outJur.roleGranted, false)
+  const raidBypass = verifyAgencyRoleContract({ contract: signed, agencyId: 'nist', agentId: 'agent-nist-01', requestedRole: 'verifier', operatingJurisdiction: 'us', raidStore: otherStore })
+  assert.equal(raidBypass.raidVerified, false)
+  assert.equal(raidBypass.roleGranted, false)
+  assert.ok(raidBypass.violations.includes('contract-not-in-hexbit-raid'))
+  for (const fault of ['unsigned-contract', 'tampered-agency-signature', 'tampered-agent-signature', 'outside-jurisdiction', 'unknown-agency', 'role-mismatch', 'agent-mismatch', 'bypass-hexbit-raid', 'tampered-raid-shard', 'tampered-raid-store'] as const) {
+    const bad = verifyAgencyRoleContract({ contract: signed, agencyId: 'nist', agentId: 'agent-nist-01', requestedRole: 'verifier', operatingJurisdiction: 'us', raidStore: store, fault })
+    assert.equal(bad.holds, false, fault)
+    assert.equal(bad.roleGranted, false, fault)
+  }
+  const tamperedStore = createQfsInMemoryStore()
+  const tsSigned = signAgencyRoleContract({ agencyId: 'nist', agentId: 'agent-t', role: 'auditor', jurisdiction: 'us', raidStore: tamperedStore })
+  tamperedStore.collections.get('products')!.set(tsSigned.contractUuid!, { ...(tamperedStore.collections.get('products')!.get(tsSigned.contractUuid!)!), tampered: true })
+  const tamperedCheck = verifyAgencyRoleContract({ contract: tsSigned, agencyId: 'nist', agentId: 'agent-t', requestedRole: 'auditor', operatingJurisdiction: 'us', raidStore: tamperedStore })
+  assert.equal(tamperedCheck.raidVerified, false)
+  assert.equal(tamperedCheck.roleGranted, false)
+  assert.ok(tamperedCheck.violations.includes('hexbit-raid-integrity-failed'))
 })

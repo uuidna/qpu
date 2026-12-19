@@ -1038,39 +1038,96 @@ test('serveSdk and serveMcp cover wallets, template install, hardware dispatch, 
   }))
   assert.equal(unauthCodemod.status, 403)
 
-  const authCodemod = await serveSdk(new Request(`${origin}/api/codemod`, {
+  const unsignedApply = await serveSdk(new Request(`${origin}/api/codemod`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
     body: JSON.stringify({ apply: true, nowMs: 1 }),
   }), adminEnv)
+  assert.equal(unsignedApply.status, 403)
+  assert.equal(unsignedApply.headers.get('x-qpu-agency-contract'), 'unsigned-refused')
+  assert.equal(unsignedApply.headers.get('x-qpu-hexbit-raid'), 'unverified')
+  const unsignedApplyJson = await unsignedApply.json() as { holds: boolean; roleGranted: boolean; raidVerified: boolean; contractSigned: boolean }
+  assert.deepEqual([unsignedApplyJson.holds, unsignedApplyJson.roleGranted, unsignedApplyJson.raidVerified, unsignedApplyJson.contractSigned], [false, false, false, false])
+  const signBadJur = await serveSdk(new Request(`${origin}/api/codemod`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ action: 'sign-contract', agencyId: 'nist', agentId: 'ci-agent', role: 'verifier', jurisdiction: 'eu' }),
+  }), adminEnv)
+  assert.equal(signBadJur.status, 403)
+  const signRes = await serveSdk(new Request(`${origin}/api/codemod`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ action: 'sign-contract', agencyId: 'nist', agentId: 'ci-agent', role: 'verifier', jurisdiction: 'us' }),
+  }), adminEnv)
+  assert.equal(signRes.status, 201)
+  assert.equal(signRes.headers.get('x-qpu-agency-contract'), 'signed')
+  assert.equal(signRes.headers.get('x-qpu-hexbit-raid'), 'verified')
+  assert.equal(signRes.headers.get('x-qpu-agency-jurisdiction'), 'nist:us')
+  const signedContract = await signRes.json() as { signed: boolean; raidPersisted: boolean; sealed: boolean; contractUuid: string; hexbitRaid: { shards: unknown[] }; qfsIntegrity: { holds: boolean } }
+  assert.equal(signedContract.signed, true)
+  assert.equal(signedContract.raidPersisted, true)
+  assert.equal(signedContract.sealed, true)
+  assert.equal(signedContract.hexbitRaid.shards.length, 16)
+  assert.equal(signedContract.qfsIntegrity.holds, true)
+  const outJurApply = await serveSdk(new Request(`${origin}/api/codemod`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ apply: true, agencyContract: signedContract, operatingJurisdiction: 'eu' }),
+  }), adminEnv)
+  assert.equal(outJurApply.status, 403)
+  const bypassRaidApply = await serveSdk(new Request(`${origin}/api/codemod`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ apply: true, agencyContract: signedContract, operatingJurisdiction: 'us', contractFault: 'bypass-hexbit-raid' }),
+  }), adminEnv)
+  assert.equal(bypassRaidApply.status, 403)
+  assert.equal(bypassRaidApply.headers.get('x-qpu-hexbit-raid'), 'unverified')
+  const authCodemod = await serveSdk(new Request(`${origin}/api/codemod`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ apply: true, nowMs: 1, agencyContract: signedContract, operatingJurisdiction: 'us' }),
+  }), adminEnv)
   assert.equal(authCodemod.status, 200)
   assert.equal(authCodemod.headers.get('cache-control'), 'no-store')
   assert.equal(authCodemod.headers.get('x-qpu-codemode-products-only'), 'strict')
-  const cmJson = await authCodemod.json() as { holds: boolean; rejectedClockOverrides: string[] }
+  assert.equal(authCodemod.headers.get('x-qpu-agency-contract'), 'signed')
+  assert.equal(authCodemod.headers.get('x-qpu-hexbit-raid'), 'verified')
+  assert.equal(authCodemod.headers.get('x-qpu-agency-jurisdiction'), 'nist:us')
+  const cmJson = await authCodemod.json() as { holds: boolean; roleGranted: boolean; withinJurisdiction: boolean; raidVerified: boolean; rejectedClockOverrides: string[] }
   assert.equal(cmJson.holds, true)
+  assert.equal(cmJson.roleGranted, true)
+  assert.equal(cmJson.withinJurisdiction, true)
+  assert.equal(cmJson.raidVerified, true)
   assert.deepEqual(cmJson.rejectedClockOverrides, ['nowMs'])
   const bypassHandle = await serveSdk(new Request(`${origin}/api/codemod`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
-    body: JSON.stringify({ apply: true, handle: 'deadbeef' }),
+    body: JSON.stringify({ apply: true, handle: 'deadbeef', agencyContract: signedContract, operatingJurisdiction: 'us' }),
   }), adminEnv)
   assert.equal(bypassHandle.status, 403)
   assert.equal(bypassHandle.headers.get('x-qpu-codemode-products-only'), 'refused')
   const bypassNonStrict = await serveSdk(new Request(`${origin}/api/codemod`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
-    body: JSON.stringify({ apply: true, strictProductsOnly: false }),
+    body: JSON.stringify({ apply: true, strictProductsOnly: false, agencyContract: signedContract, operatingJurisdiction: 'us' }),
   }), adminEnv)
   assert.equal(bypassNonStrict.status, 403)
   assert.equal(bypassNonStrict.headers.get('x-qpu-codemode-products-only'), 'refused')
   const thApply = await serveSdk(new Request(`${origin}/api/codemod`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
-    body: JSON.stringify({ apply: true, handle: 'ddcdead7', words: ['theorem', 'theorems'] }),
+    body: JSON.stringify({ apply: true, handle: 'ddcdead7', words: ['theorem', 'theorems'], agencyContract: signedContract, operatingJurisdiction: 'us' }),
   }), adminEnv)
   assert.equal(thApply.status, 200)
   assert.equal(thApply.headers.get('x-qpu-handle-sku'), 'QPU-DDCDEAD7')
   assert.equal((await thApply.json() as { holds: boolean }).holds, true)
+  const getNoContract = await serveSdk(new Request(`${origin}/api/codemod?agency=nist&role=verifier&jurisdiction=us`))
+  assert.equal(getNoContract.status, 403)
+  const getWithContract = await serveSdk(new Request(`${origin}/api/codemod?agency=nist&role=verifier&jurisdiction=us&contractUuid=${encodeURIComponent(signedContract.contractUuid)}`))
+  assert.equal(getWithContract.status, 200)
+  assert.equal((await getWithContract.json() as { roleGranted: boolean; raidVerified: boolean }).roleGranted, true)
+  const getOutJur = await serveSdk(new Request(`${origin}/api/codemod?agency=nist&role=verifier&jurisdiction=eu&contractUuid=${encodeURIComponent(signedContract.contractUuid)}`))
+  assert.equal(getOutJur.status, 403)
 
   // 10. Mcp-Protocol-Version CORS header exposed by serveMcp
   const mcpOptions = await serveMcp(new Request(`${origin}/api/mcp`, { method: 'OPTIONS' }), {})

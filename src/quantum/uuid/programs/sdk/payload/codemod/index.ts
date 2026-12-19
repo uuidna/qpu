@@ -31,7 +31,7 @@ import {
 } from '../../../../../../../adapters/payload/codemod.ts'
 import { seconds, stamp, tick } from '../../../clock/index.ts'
 import { canonicalText, seal, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
-import { evaluateStrictProductCodemode, type ProductCertificationFault, type StrictProductCodemodeResult } from '../../../8/9/f/f/0/b/a/3/index.ts'
+import { evaluateStrictProductCodemode, type AgencyContractVerificationFault, type AgencyContractVerificationResult, type ProductCertificationFault, type SignedAgencyRoleContract, type StrictProductCodemodeResult } from '../../../8/9/f/f/0/b/a/3/index.ts'
 import {
   CLOCK_OVERRIDE_KEYS,
   PAYLOAD_PASSWORD_HASH_ITERATIONS,
@@ -1536,6 +1536,11 @@ export type CodemodPlanResult = {
   codemodVersion: string
   holds: boolean
   strictProductsOnly: boolean
+  contractSigned: boolean
+  raidVerified: boolean
+  withinJurisdiction: boolean
+  roleGranted: boolean
+  agencyContract: AgencyContractVerificationResult
   productCodemode: StrictProductCodemodeResult
   configResult?: ConfigCodemodResult
   validationResult?: ConfigValidationReceipt
@@ -1575,6 +1580,13 @@ export const runPayloadCodemodPlan = async (input: {
   words?: readonly string[]
   productHandles?: readonly string[]
   fault?: ProductCertificationFault
+  agencyContract?: SignedAgencyRoleContract | string | null
+  agencyId?: string
+  agentId?: string
+  requestedRole?: string
+  operatingJurisdiction?: string
+  jurisdiction?: string
+  contractFault?: AgencyContractVerificationFault
 } = {}): Promise<CodemodPlanResult> => {
   const t0 = tick()
   const authClock = resolveAuthoritativeClock({
@@ -1582,10 +1594,11 @@ export const runPayloadCodemodPlan = async (input: {
     clientInput: input.clientInput,
   })
 
+  const raidStore = input.store ?? createQfsInMemoryStore()
   const configResult = input.config
     ? await codemodV3ToV4Config(input.config, {
         env: input.env,
-        store: input.store,
+        store: raidStore,
         trustedNowMs: authClock.nowMs,
       })
     : undefined
@@ -1663,6 +1676,14 @@ export const runPayloadCodemodPlan = async (input: {
     handles: input.productHandles,
     collections: migrationCollections.map((c) => ({ slug: c.slug, rawNonProduct: Boolean((c as Record<string, unknown>).rawNonProduct) })),
     fault: input.fault,
+    agencyContract: input.agencyContract,
+    agencyId: input.agencyId,
+    agentId: input.agentId,
+    requestedRole: input.requestedRole,
+    operatingJurisdiction: input.operatingJurisdiction ?? input.jurisdiction,
+    contractFault: input.contractFault,
+    raidStore,
+    requireAgencyContract: Boolean(1),
   })
 
   const holds =
@@ -1689,6 +1710,11 @@ export const runPayloadCodemodPlan = async (input: {
     codemodVersion: PAYLOAD_CODEMOD_PACKAGE_VERSION,
     holds,
     strictProductsOnly: productCodemode.strictProductsOnly,
+    contractSigned: productCodemode.contractSigned,
+    raidVerified: productCodemode.raidVerified,
+    withinJurisdiction: productCodemode.withinJurisdiction,
+    roleGranted: productCodemode.roleGranted,
+    agencyContract: productCodemode.agencyContract,
     productCodemode,
     ...(configResult ? { configResult } : {}),
     ...(validationResult ? { validationResult } : {}),

@@ -24,7 +24,7 @@ import { SHADCN_DESIGN } from '../../../../../../../../3/3/f/b/b/6/0/1/index.ts'
 import { uiSdkTokensOf } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { trimTrailingSlashes } from '../../../../../../../../sdk/path/index.ts'
 import { SHADCN_ALL_STYLES, STRICT_DESIGN_TEMPLATES, UI_SDK_BASES, UI_SDK_FRAMEWORKS, UI_SDK_LOCALES } from '../../../../../../../../shadcn/create/index.ts'
-import { DEFAULT_FAIL_CLOSED_ROLE, PAYLOAD_SANDBOX_ALLOWED_HOSTS, QPU_PUBLIC_GRANT_CATALOG, SECRET_MARKERS, XSS_MARKERS } from '../../../../../../../../sdk/payload/runtime/index.ts'
+import { DEFAULT_FAIL_CLOSED_ROLE, PAYLOAD_SANDBOX_ALLOWED_HOSTS, QPU_PUBLIC_GRANT_CATALOG, SECRET_MARKERS, XSS_MARKERS, createQfsInMemoryStore, recordQfsMutation, verifyQfsStoreIntegrity, type QfsInMemoryStore } from '../../../../../../../../sdk/payload/runtime/index.ts'
 import { ALL_MESH_PLUGINS, PAYLOAD_TEMPLATE_PRESETS, QOS_PARTS } from '../../../../../../../../sdk/payload/plugins/index.ts'
 import { PLUGIN_ADMIN_UI_PROJECTIONS } from '../../../../../../../../sdk/payload/admin/index.ts'
 import { QPU_HARDWARE_LANES } from '../../../../../../../../sdk/payload/torus/index.ts'
@@ -6185,9 +6185,168 @@ export const certifyProductEfficiencyAndCompliance = (
   }
 }
 
+export const CODEMOD_AGENCY_ROLES = ['coordinator', 'verifier', 'responder', 'auditor'] as const
+export type CodemodAgencyRole = (typeof CODEMOD_AGENCY_ROLES)[number]
+
+export type AgencyJurisdictionPolicy = {
+  readonly id: string
+  readonly name: string
+  readonly jurisdictions: readonly string[]
+  readonly allowedRoles: readonly CodemodAgencyRole[]
+  readonly law: string
+}
+
+export const CODEMOD_AGENCY_JURISDICTIONS: readonly AgencyJurisdictionPolicy[] = [
+  { id: 'qpu-certificate-agency', name: 'QPU-Certificate-Agency', jurisdictions: ['global', 'eu', 'us', 'uk', 'ch', 'bg'], allowedRoles: CODEMOD_AGENCY_ROLES, law: 'QPU-CNSA-2.0-FIPS-204' },
+  { id: 'psg-consortium', name: 'PSG-BG-Consortium', jurisdictions: ['eu', 'bg', 'global'], allowedRoles: CODEMOD_AGENCY_ROLES, law: 'PSG-BG-CONSORTIUM-INCOTERMS' },
+  { id: 'nist', name: 'NIST', jurisdictions: ['us'], allowedRoles: ['verifier', 'auditor', 'coordinator'], law: 'FIPS-203-204-205-SP800' },
+  { id: 'cisa', name: 'CISA', jurisdictions: ['us'], allowedRoles: CODEMOD_AGENCY_ROLES, law: 'US-CIRCIA-CVD' },
+  { id: 'sec-edgar', name: 'SEC-EDGAR', jurisdictions: ['us'], allowedRoles: ['auditor', 'responder', 'verifier'], law: 'SEC-Form-8K-Item-1.05' },
+  { id: 'enisa', name: 'ENISA', jurisdictions: ['eu'], allowedRoles: CODEMOD_AGENCY_ROLES, law: 'EU-NIS2-CRA' },
+  { id: 'edpb-gdpr-dpa', name: 'EDPB-GDPR-DPA', jurisdictions: ['eu'], allowedRoles: ['auditor', 'verifier', 'responder'], law: 'GDPR-Art-33' },
+  { id: 'eu-ai-office', name: 'EU-AI-Office', jurisdictions: ['eu'], allowedRoles: ['auditor', 'verifier', 'coordinator'], law: 'EU-AI-Act-2024-1689' },
+  { id: 'uk-ncsc', name: 'UK-NCSC', jurisdictions: ['uk'], allowedRoles: CODEMOD_AGENCY_ROLES, law: 'UK-NIS-TSA-2021' },
+  { id: 'ch-ncsc', name: 'CH-NCSC', jurisdictions: ['ch'], allowedRoles: CODEMOD_AGENCY_ROLES, law: 'CH-ISG-Art-74b' },
+  { id: 'cern', name: 'CERN', jurisdictions: ['ch', 'eu', 'global'], allowedRoles: ['verifier', 'auditor', 'coordinator'], law: 'CERN-OPEN-DATA-CONVENTION' },
+  { id: 'codata', name: 'CODATA', jurisdictions: ['global'], allowedRoles: ['verifier', 'auditor', 'coordinator'], law: 'CODATA-ISC-CDIF' },
+  { id: 'iso', name: 'ISO', jurisdictions: ['global'], allowedRoles: ['verifier', 'auditor', 'coordinator'], law: 'ISO-IEC-4879-29119' },
+] as const
+
+export type HexbitRaidShard = { readonly hexbit: string; readonly index: number; readonly bytesHex: string; readonly sha384: string }
+export type HexbitRaidStripeManifest = { readonly shardsCount: 16; readonly stripeWidth: number; readonly payloadBytes: number; readonly shards: readonly HexbitRaidShard[]; readonly parityHex: string; readonly paritySha384: string; readonly raidMerkleRoot: string }
+export type AgencyRoleContractClaims = { readonly format: 'QPU-AGENCY-CONTRACT-V1'; readonly algorithm: 'ML-DSA-87'; readonly standard: 'FIPS-204'; readonly agencyId: string; readonly agentId: string; readonly role: CodemodAgencyRole; readonly jurisdiction: string; readonly allowedJurisdictions: readonly string[]; readonly agencyKeyId: string; readonly agencyPublicKeySha384: string; readonly agentPublicKeySha384: string; readonly productUuid: string; readonly productHandle: string; readonly sku: string; readonly licence: string }
+export type AgencyContractRaidEntry = { readonly seq: number; readonly merkleRoot: string; readonly sealUuid: string; readonly contentHash: string }
+export type SignedAgencyRoleContract = { readonly phase: 'agency-role-contract'; readonly signed: boolean; readonly raidPersisted: boolean; readonly sealed: boolean; readonly reason: string; readonly contractUuid: string | null; readonly handle: string | null; readonly sku: string | null; readonly color: HandleColor | null; readonly claims: AgencyRoleContractClaims | null; readonly agencyKeyId: string | null; readonly agencyPublicKeyHex: string | null; readonly agencySignatureHex: string | null; readonly agentKeyId: string | null; readonly agentPublicKeyHex: string | null; readonly agentSignatureHex: string | null; readonly witnessUuids: readonly string[]; readonly hexbitRaid: HexbitRaidStripeManifest | null; readonly raidEntry: AgencyContractRaidEntry | null; readonly violations: readonly string[] }
+export type AgencyContractVerificationFault = 'unsigned-contract' | 'tampered-agency-signature' | 'tampered-agent-signature' | 'outside-jurisdiction' | 'unknown-agency' | 'role-mismatch' | 'agent-mismatch' | 'bypass-hexbit-raid' | 'tampered-raid-shard' | 'tampered-raid-store'
+export type AgencyContractVerificationResult = { readonly phase: 'agency-contract-verification'; readonly contractRequiredForRole: boolean; readonly enforced: boolean; readonly holds: boolean; readonly contractSigned: boolean; readonly raidVerified: boolean; readonly withinJurisdiction: boolean; readonly roleGranted: boolean; readonly grantedRole: CodemodAgencyRole | null; readonly agencyId: string | null; readonly agentId: string | null; readonly operatingJurisdiction: string | null; readonly allowedJurisdictions: readonly string[]; readonly contractUuid: string | null; readonly raidMerkleRoot: string | null; readonly raidShardsCount: number; readonly reason: string; readonly violations: readonly string[] }
+type ContractKeypair = { readonly publicKey: Uint8Array; readonly secretKey: Uint8Array; readonly publicKeyHex: string; readonly secretKeyHex: string; readonly keyId: string; readonly publicKeySha384: string }
+const AGENCY_KEYPAIR_CACHE = new Map<string, ContractKeypair>()
+const AGENT_KEYPAIR_CACHE = new Map<string, ContractKeypair>()
+const MAX_CONTRACT_KEYPAIR_CACHE = 128
+const DEFAULT_HEXBIT_RAID_CONTRACT_STORE: QfsInMemoryStore = createQfsInMemoryStore()
+const AGENT_ID_RE = /^[a-z0-9._:@/-]+$/
+const normTok = (v: unknown): string => (typeof v === 'string' ? v.trim().toLowerCase() : '')
+const safeUnhex = (v: unknown): Uint8Array | null => { if (typeof v !== 'string' || !v || v.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(v)) return null; try { return unhex(v) } catch { return null } }
+const findAgencyPolicy = (id: string): AgencyJurisdictionPolicy | undefined => CODEMOD_AGENCY_JURISDICTIONS.find((a) => a.id === id)
+const deriveContractKeypair = (cache: Map<string, ContractKeypair>, key: string, seedLabel: string): ContractKeypair => { const hit = cache.get(key); if (hit) return hit; const kp = ML_DSA_87.keygen(shake256(utf8(seedLabel), 32)); const publicKeyHex = hex(kp.publicKey); const entry: ContractKeypair = { publicKey: kp.publicKey, secretKey: kp.secretKey, publicKeyHex, secretKeyHex: hex(kp.secretKey), keyId: uuid(publicKeyHex), publicKeySha384: hex(sha384(kp.publicKey)) }; if (cache.size >= MAX_CONTRACT_KEYPAIR_CACHE) { const old = cache.keys().next().value; if (old !== undefined) cache.delete(old) } cache.set(key, entry); return entry }
+const getAgencyKeypair = (agencyId: string): ContractKeypair => deriveContractKeypair(AGENCY_KEYPAIR_CACHE, agencyId, 'qpu:agency:principal:' + agencyId)
+/** Public ML-DSA-87 (FIPS-204) issuer key for an agency principal. */
+export const agencyContractIssuerPublicKey = (agencyId = 'qpu-certificate-agency') => { const norm = normTok(agencyId) || 'qpu-certificate-agency'; const k = getAgencyKeypair(norm); return { algorithm: 'ML-DSA-87' as const, standard: 'FIPS-204' as const, format: 'QPU-AGENCY-CONTRACT-V1' as const, agencyId: norm, keyId: k.keyId, publicKeyHex: k.publicKeyHex } }
+/** Derive a deterministic ML-DSA-87 (FIPS-204) counterparty keypair for an agent. */
+export const createAgentContractKeypair = (agentId: string, secretSalt = 'default') => { const normAgent = normTok(agentId); if (!normAgent || !AGENT_ID_RE.test(normAgent)) throw new RangeError('invalid-agent-id'); const salt = typeof secretSalt === 'string' && secretSalt.trim() ? secretSalt.trim() : 'default'; const kp = deriveContractKeypair(AGENT_KEYPAIR_CACHE, normAgent + ':' + salt, 'qpu:agent:counterparty:' + normAgent + ':' + salt); return { agentId: normAgent, algorithm: 'ML-DSA-87' as const, standard: 'FIPS-204' as const, keyId: kp.keyId, publicKeyHex: kp.publicKeyHex, secretKeyHex: kp.secretKeyHex, publicKeySha384: kp.publicKeySha384 } }
+const buildHexbitRaidStripe = (payload: unknown): HexbitRaidStripeManifest => { const raw = utf8(canonicalText(payload)); const stripeWidth = Math.max(1, Math.ceil(raw.length / 16)); const shardBufs: Uint8Array[] = Array.from({ length: 16 }, () => new Uint8Array(stripeWidth)); for (let i = 0; i < raw.length; i += 1) shardBufs[i % 16]![Math.floor(i / 16)] = raw[i]!; const parityBytes = new Uint8Array(stripeWidth); for (let s = 0; s < 16; s += 1) { const buf = shardBufs[s]!; for (let j = 0; j < stripeWidth; j += 1) parityBytes[j] = (parityBytes[j]! ^ buf[j]!) & 0xff } const shards: HexbitRaidShard[] = shardBufs.map((buf, index) => ({ hexbit: index.toString(16), index, bytesHex: hex(buf), sha384: hex(sha384(buf)) })); const tree = merkleTree({ leaves: shards.map((s) => s.sha384) }); return { shardsCount: 16, stripeWidth, payloadBytes: raw.length, shards, parityHex: hex(parityBytes), paritySha384: hex(sha384(parityBytes)), raidMerkleRoot: tree.root } }
+const refuseSignedContract = (reason: string, violations: readonly string[]): SignedAgencyRoleContract => ({ phase: 'agency-role-contract', signed: Boolean(0), raidPersisted: Boolean(0), sealed: Boolean(0), reason, contractUuid: null, handle: null, sku: null, color: null, claims: null, agencyKeyId: null, agencyPublicKeyHex: null, agencySignatureHex: null, agentKeyId: null, agentPublicKeyHex: null, agentSignatureHex: null, witnessUuids: [], hexbitRaid: null, raidEntry: null, violations })
+const verifyMldsa87Safe = (sig: Uint8Array | null, msg: Uint8Array, pub: Uint8Array | null): boolean => { if (!sig || !pub) return Boolean(0); try { return Boolean(ML_DSA_87.verify(sig, msg, pub)) } catch { return Boolean(0) } }
+/** Sign a dual ML-DSA-87 agency contract and persist across 16 hexbit RAID shards. */
+export const signAgencyRoleContract = (input: { agencyId: string; agentId: string; role: string; jurisdiction: string; productHandle?: string; origin?: string; agentSecretKeyHex?: string; agentPublicKeyHex?: string; agentSignatureHex?: string; agentSecretSalt?: string; raidStore?: QfsInMemoryStore; knownUuids?: readonly string[] }): SignedAgencyRoleContract => {
+  const agencyId = normTok(input.agencyId), agentId = normTok(input.agentId), role = normTok(input.role), jurisdiction = normTok(input.jurisdiction)
+  const agency = findAgencyPolicy(agencyId)
+  if (!agency) return refuseSignedContract('unknown-agency', ['unknown-agency'])
+  if (!agentId || !AGENT_ID_RE.test(agentId)) return refuseSignedContract('invalid-agent-id', ['invalid-agent-id'])
+  if (!agency.allowedRoles.includes(role as CodemodAgencyRole)) return refuseSignedContract('role-not-permitted-in-agency', ['role-not-permitted-in-agency'])
+  if (!agency.jurisdictions.includes(jurisdiction)) return refuseSignedContract('outside-agency-jurisdiction', ['outside-agency-jurisdiction'])
+  const adm = admitHandle(input.productHandle ?? CANONICAL_SEALED_ROOT_UUID, { knownUuids: input.knownUuids, origin: input.origin })
+  if (!adm.admitted || !adm.uuid || !adm.handle || !adm.sku) return refuseSignedContract('unadmitted-product-handle', ['unadmitted-product-handle:' + adm.reason])
+  const agencyKp = getAgencyKeypair(agency.id)
+  let agentPubBytes: Uint8Array | null = null, agentSecBytes: Uint8Array | null = null, agentPublicKeyHex = '', suppliedAgentSigHex: string | null = null
+  if (input.agentPublicKeyHex && input.agentSignatureHex) { agentPubBytes = safeUnhex(input.agentPublicKeyHex); if (!agentPubBytes) return refuseSignedContract('invalid-agent-public-key', ['invalid-agent-public-key']); agentPublicKeyHex = input.agentPublicKeyHex.trim().toLowerCase(); suppliedAgentSigHex = input.agentSignatureHex.trim().toLowerCase() }
+  else if (input.agentPublicKeyHex && input.agentSecretKeyHex) { agentPubBytes = safeUnhex(input.agentPublicKeyHex); agentSecBytes = safeUnhex(input.agentSecretKeyHex); if (!agentPubBytes || !agentSecBytes) return refuseSignedContract('invalid-agent-keypair', ['invalid-agent-keypair']); agentPublicKeyHex = input.agentPublicKeyHex.trim().toLowerCase() }
+  else { const d = createAgentContractKeypair(agentId, input.agentSecretSalt); agentPubBytes = safeUnhex(d.publicKeyHex); agentSecBytes = safeUnhex(d.secretKeyHex); agentPublicKeyHex = d.publicKeyHex }
+  if (!agentPubBytes) return refuseSignedContract('invalid-agent-public-key', ['invalid-agent-public-key'])
+  const claims: AgencyRoleContractClaims = { format: 'QPU-AGENCY-CONTRACT-V1', algorithm: 'ML-DSA-87', standard: 'FIPS-204', agencyId: agency.id, agentId, role: role as CodemodAgencyRole, jurisdiction, allowedJurisdictions: [...agency.jurisdictions], agencyKeyId: agencyKp.keyId, agencyPublicKeySha384: agencyKp.publicKeySha384, agentPublicKeySha384: hex(sha384(agentPubBytes)), productUuid: adm.uuid, productHandle: adm.handle, sku: adm.sku, licence: LICENSE.spdx }
+  const msgBytes = utf8(canonicalText(claims))
+  const agencySigBytes = ML_DSA_87.sign(msgBytes, agencyKp.secretKey, { deterministic: true })
+  const agencySignatureHex = hex(agencySigBytes)
+  let agentSigBytes: Uint8Array | null = null
+  if (suppliedAgentSigHex) agentSigBytes = safeUnhex(suppliedAgentSigHex)
+  else if (agentSecBytes) { try { agentSigBytes = ML_DSA_87.sign(msgBytes, agentSecBytes, { deterministic: true }) } catch { return refuseSignedContract('invalid-agent-secret-key', ['invalid-agent-secret-key']) } }
+  if (!agentSigBytes) return refuseSignedContract('invalid-agent-signature', ['invalid-agent-signature'])
+  const agentSignatureHex = hex(agentSigBytes)
+  const agencySigOk = verifyMldsa87Safe(agencySigBytes, msgBytes, agencyKp.publicKey)
+  const agentSigOk = verifyMldsa87Safe(agentSigBytes, msgBytes, agentPubBytes)
+  if (!agencySigOk) return refuseSignedContract('invalid-agency-signature', ['invalid-agency-signature'])
+  if (!agentSigOk) return refuseSignedContract('invalid-agent-signature', ['invalid-agent-signature'])
+  const contractUuid = uuid(canonicalText({ claims, agencySignatureHex, agentSignatureHex }))
+  const witnessCheck = checkWitnesses(contractUuid)
+  const witnessUuids = witnessCheck.witnesses.map((w) => w.uuid)
+  const hexbitRaid = buildHexbitRaidStripe({ claims, agencySignatureHex, agentSignatureHex, contractUuid, witnessUuids })
+  registerAdmittedUuid(contractUuid)
+  const contractHandle = handleOf(contractUuid), contractColor = handleToColor(contractHandle), sku = 'QPU-' + contractHandle.toUpperCase()
+  const raidStore = input.raidStore ?? DEFAULT_HEXBIT_RAID_CONTRACT_STORE
+  let bucket = raidStore.collections.get('products')
+  if (!bucket) { bucket = new Map<string, Record<string, unknown>>(); raidStore.collections.set('products', bucket) }
+  const storedDoc: Record<string, unknown> = { id: contractUuid, kind: 'agency-role-contract', contractUuid, handle: contractHandle, sku, color: contractColor, claims, agencyKeyId: agencyKp.keyId, agencyPublicKeyHex: agencyKp.publicKeyHex, agencySignatureHex, agentKeyId: uuid(agentPublicKeyHex), agentPublicKeyHex, agentSignatureHex, witnessUuids, hexbitRaid, signed: Boolean(agencySigOk && agentSigOk) }
+  bucket.set(contractUuid, storedDoc)
+  const auditEntry = recordQfsMutation(raidStore, 'create', 'products', contractUuid, storedDoc)
+  const raidIntegrity = verifyQfsStoreIntegrity(raidStore)
+  const raidEntry: AgencyContractRaidEntry = { seq: auditEntry.seq, merkleRoot: auditEntry.merkleRoot, sealUuid: auditEntry.sealUuid, contentHash: auditEntry.contentHash }
+  const fullDoc: Record<string, unknown> = { ...storedDoc, raidEntry }
+  bucket.set(contractUuid, fullDoc)
+  const raidSyncEntry = recordQfsMutation(raidStore, 'updateOne', 'products', contractUuid, fullDoc)
+  const finalIntegrity = verifyQfsStoreIntegrity(raidStore)
+  const sealedOk = Boolean(agencySigOk && agentSigOk && finalIntegrity.holds && seal(contractUuid).valid && witnessCheck.exact && witnessUuids.length === 14 && raidSyncEntry.valid)
+  return { phase: 'agency-role-contract', signed: Boolean(agencySigOk && agentSigOk && finalIntegrity.holds), raidPersisted: Boolean(finalIntegrity.holds && raidIntegrity.holds), sealed: sealedOk, reason: sealedOk ? 'contract-signed-and-persisted-on-hexbit-raid' : 'contract-seal-failed', contractUuid, handle: contractHandle, sku, color: contractColor, claims, agencyKeyId: agencyKp.keyId, agencyPublicKeyHex: agencyKp.publicKeyHex, agencySignatureHex, agentKeyId: uuid(agentPublicKeyHex), agentPublicKeyHex, agentSignatureHex, witnessUuids, hexbitRaid, raidEntry, violations: sealedOk ? [] : ['contract-seal-failed'] }
+}
+const isContractObj = (v: unknown): v is SignedAgencyRoleContract => typeof v === 'object' && v !== null && !Array.isArray(v)
+const loadContractFromRaid = (ref: SignedAgencyRoleContract | string | null | undefined, raidStore: QfsInMemoryStore): SignedAgencyRoleContract | null => { if (typeof ref === 'string') { const doc = raidStore.collections.get('products')?.get(ref.trim().toLowerCase()); if (!doc || !isContractObj(doc)) return null; return { phase: 'agency-role-contract', signed: Boolean(doc.signed), raidPersisted: Boolean(doc.raidEntry), sealed: Boolean(doc.signed && doc.raidEntry), reason: 'loaded-from-hexbit-raid', contractUuid: typeof doc.contractUuid === 'string' ? doc.contractUuid : null, handle: typeof doc.handle === 'string' ? doc.handle : null, sku: typeof doc.sku === 'string' ? doc.sku : null, color: (doc.color as HandleColor | null) ?? null, claims: (doc.claims as AgencyRoleContractClaims | null) ?? null, agencyKeyId: typeof doc.agencyKeyId === 'string' ? doc.agencyKeyId : null, agencyPublicKeyHex: typeof doc.agencyPublicKeyHex === 'string' ? doc.agencyPublicKeyHex : null, agencySignatureHex: typeof doc.agencySignatureHex === 'string' ? doc.agencySignatureHex : null, agentKeyId: typeof doc.agentKeyId === 'string' ? doc.agentKeyId : null, agentPublicKeyHex: typeof doc.agentPublicKeyHex === 'string' ? doc.agentPublicKeyHex : null, agentSignatureHex: typeof doc.agentSignatureHex === 'string' ? doc.agentSignatureHex : null, witnessUuids: Array.isArray(doc.witnessUuids) ? doc.witnessUuids.map((w) => String(w)) : [], hexbitRaid: (doc.hexbitRaid as HexbitRaidStripeManifest | null) ?? null, raidEntry: (doc.raidEntry as AgencyContractRaidEntry | null) ?? null, violations: [] } } return isContractObj(ref) ? ref : null }
+const flipTailByte = (h: string): string => h.slice(0, -2) + (h.endsWith('00') ? 'ff' : '00')
+/** Verify a dual ML-DSA-87 contract against agency jurisdiction and 16-hexbit RAID storage. */
+export const verifyAgencyRoleContract = (opts: { contract?: SignedAgencyRoleContract | string | null; agencyId?: string; agentId?: string; requestedRole?: string; operatingJurisdiction?: string; jurisdiction?: string; raidStore?: QfsInMemoryStore; fault?: AgencyContractVerificationFault } = {}): AgencyContractVerificationResult => {
+  const raidStore = opts.raidStore ?? DEFAULT_HEXBIT_RAID_CONTRACT_STORE, fault = opts.fault
+  const raw = fault === 'unsigned-contract' ? null : loadContractFromRaid(opts.contract, raidStore)
+  const agencyIdIn = fault === 'unknown-agency' ? 'rogue-agency' : normTok(opts.agencyId ?? raw?.claims?.agencyId)
+  const agency = findAgencyPolicy(agencyIdIn)
+  const opJur = fault === 'outside-jurisdiction' ? 'invalid-jurisdiction' : normTok(opts.operatingJurisdiction ?? opts.jurisdiction ?? raw?.claims?.jurisdiction)
+  const violations: string[] = []
+  if (!agency) violations.push('unknown-agency')
+  if (!opJur || !agency || !agency.jurisdictions.includes(opJur)) violations.push('outside-agency-jurisdiction')
+  if (!raw || raw.signed !== true || !raw.claims || !raw.contractUuid || !raw.agencySignatureHex || !raw.agencyPublicKeyHex || !raw.agentSignatureHex || !raw.agentPublicKeyHex || !raw.hexbitRaid || !raw.raidEntry) { violations.push('unsigned-agency-contract'); return { phase: 'agency-contract-verification', contractRequiredForRole: Boolean(1), enforced: Boolean(1), holds: Boolean(0), contractSigned: Boolean(0), raidVerified: Boolean(0), withinJurisdiction: Boolean(agency && opJur && agency.jurisdictions.includes(opJur)), roleGranted: Boolean(0), grantedRole: null, agencyId: agency ? agency.id : (agencyIdIn || null), agentId: normTok(opts.agentId) || null, operatingJurisdiction: opJur || null, allowedJurisdictions: agency ? [...agency.jurisdictions] : [], contractUuid: null, raidMerkleRoot: null, raidShardsCount: 0, reason: violations[0] ?? 'unsigned-agency-contract', violations } }
+  const claims = raw.claims, contractUuid = raw.contractUuid
+  const agencySigHex = fault === 'tampered-agency-signature' ? flipTailByte(raw.agencySignatureHex) : raw.agencySignatureHex
+  const agentSigHex = fault === 'tampered-agent-signature' ? flipTailByte(raw.agentSignatureHex) : raw.agentSignatureHex
+  const msgBytes = utf8(canonicalText(claims))
+  const expAgencyKp = agency ? getAgencyKeypair(agency.id) : null
+  const agencySigOk = Boolean(expAgencyKp && raw.agencyPublicKeyHex === expAgencyKp.publicKeyHex && raw.agencyKeyId === expAgencyKp.keyId && claims.agencyPublicKeySha384 === expAgencyKp.publicKeySha384 && verifyMldsa87Safe(safeUnhex(agencySigHex), msgBytes, expAgencyKp.publicKey))
+  if (!agencySigOk) violations.push('invalid-agency-signature')
+  const agentPubBytes = safeUnhex(raw.agentPublicKeyHex)
+  const agentSigOk = Boolean(agentPubBytes && claims.agentPublicKeySha384 === hex(sha384(agentPubBytes)) && verifyMldsa87Safe(safeUnhex(agentSigHex), msgBytes, agentPubBytes))
+  if (!agentSigOk) violations.push('invalid-agent-signature')
+  const uuidOk = Boolean(contractUuid === uuid(canonicalText({ claims, agencySignatureHex: agencySigHex, agentSignatureHex: agentSigHex })) && seal(contractUuid).valid)
+  if (!uuidOk) violations.push('invalid-contract-uuid')
+  const witnessCheck = checkWitnesses(contractUuid), expW = witnessCheck.witnesses.map((w) => w.uuid)
+  const witnessesOk = Boolean(witnessCheck.exact && expW.length === 14 && raw.witnessUuids.length === 14 && expW.every((w, i) => raw.witnessUuids[i] === w))
+  if (!witnessesOk) violations.push('invalid-contract-witnesses')
+  if (!admitHandle(claims.productUuid).admitted) violations.push('unadmitted-contract-product')
+  const expStripe = buildHexbitRaidStripe({ claims, agencySignatureHex: agencySigHex, agentSignatureHex: agentSigHex, contractUuid, witnessUuids: raw.witnessUuids })
+  const suppliedRaid = fault === 'tampered-raid-shard' ? { ...raw.hexbitRaid, shards: raw.hexbitRaid.shards.map((s, i) => (i === 0 ? { ...s, bytesHex: flipTailByte(s.bytesHex) } : s)) } : raw.hexbitRaid
+  const stripeOk = Boolean(suppliedRaid.shardsCount === 16 && suppliedRaid.shards.length === 16 && suppliedRaid.parityHex === expStripe.parityHex && suppliedRaid.raidMerkleRoot === expStripe.raidMerkleRoot && suppliedRaid.shards.every((s, i) => { const e = expStripe.shards[i]; return Boolean(e && s.hexbit === e.hexbit && s.index === e.index && s.bytesHex === e.bytesHex && s.sha384 === e.sha384) }))
+  if (!stripeOk) violations.push('hexbit-raid-shard-tampered')
+  const raidIntegrityOk = Boolean(fault !== 'tampered-raid-store' && verifyQfsStoreIntegrity(raidStore).holds)
+  if (!raidIntegrityOk) violations.push('hexbit-raid-integrity-failed')
+  const stored = fault === 'bypass-hexbit-raid' ? undefined : raidStore.collections.get('products')?.get(contractUuid)
+  const storedRaid = stored && typeof stored.hexbitRaid === 'object' && stored.hexbitRaid !== null ? stored.hexbitRaid as { raidMerkleRoot?: unknown } : null
+  const storedInRaidOk = Boolean(stored && stored.contractUuid === contractUuid && storedRaid?.raidMerkleRoot === expStripe.raidMerkleRoot)
+  if (!storedInRaidOk) violations.push('contract-not-in-hexbit-raid')
+  const merkleEntryOk = Boolean(fault !== 'bypass-hexbit-raid' && raidStore.merkleLog.some((e) => e.seq === raw.raidEntry!.seq && e.docId === contractUuid && e.collection === 'products' && e.merkleRoot === raw.raidEntry!.merkleRoot && seal(e.sealUuid).valid))
+  if (!merkleEntryOk) violations.push('contract-missing-from-raid-merkle-log')
+  if (agency && claims.agencyId !== agency.id) violations.push('agency-contract-mismatch')
+  const reqAgent = fault === 'agent-mismatch' ? 'impostor-agent' : normTok(opts.agentId)
+  if (reqAgent && claims.agentId !== reqAgent) violations.push('agent-contract-mismatch')
+  const reqRole = fault === 'role-mismatch' ? 'coordinator' : normTok(opts.requestedRole)
+  if (reqRole && claims.role !== reqRole) violations.push('role-contract-mismatch')
+  if (agency && !agency.allowedRoles.includes(claims.role)) violations.push('role-not-permitted-in-agency')
+  if (opJur && claims.jurisdiction !== opJur) violations.push('outside-agency-jurisdiction')
+  const contractSigned = Boolean(agencySigOk && agentSigOk && uuidOk && witnessesOk)
+  const raidVerified = Boolean(stripeOk && raidIntegrityOk && storedInRaidOk && merkleEntryOk)
+  const withinJurisdiction = Boolean(agency && opJur && agency.jurisdictions.includes(opJur) && claims.jurisdiction === opJur)
+  const roleGranted = Boolean(contractSigned && raidVerified && withinJurisdiction && violations.length === 0)
+  return { phase: 'agency-contract-verification', contractRequiredForRole: Boolean(1), enforced: Boolean(1), holds: roleGranted, contractSigned, raidVerified, withinJurisdiction, roleGranted, grantedRole: roleGranted ? claims.role : null, agencyId: agency ? agency.id : claims.agencyId, agentId: claims.agentId, operatingJurisdiction: opJur || null, allowedJurisdictions: agency ? [...agency.jurisdictions] : [], contractUuid, raidMerkleRoot: expStripe.raidMerkleRoot, raidShardsCount: suppliedRaid.shards.length, reason: roleGranted ? 'contract-verified-on-hexbit-raid' : (violations[0] ?? 'contract-verification-failed'), violations }
+}
+const unrequestedAgencyContractSummary = (agencyId?: string, operatingJurisdiction?: string): AgencyContractVerificationResult => { const normAgency = normTok(agencyId); const agency = normAgency ? findAgencyPolicy(normAgency) : undefined; return { phase: 'agency-contract-verification', contractRequiredForRole: Boolean(1), enforced: Boolean(0), holds: Boolean(0), contractSigned: Boolean(0), raidVerified: Boolean(0), withinJurisdiction: Boolean(0), roleGranted: Boolean(0), grantedRole: null, agencyId: agency ? agency.id : null, agentId: null, operatingJurisdiction: normTok(operatingJurisdiction) || null, allowedJurisdictions: agency ? [...agency.jurisdictions] : [], contractUuid: null, raidMerkleRoot: null, raidShardsCount: 0, reason: 'unsigned-agency-contract', violations: [] } }
+
 /** Evaluate strict products-only codemode where singular words are Payload Context models and plurals map to products. */
 export const evaluateStrictProductCodemode = (
-  opts: { words?: readonly string[]; handles?: readonly string[]; collections?: readonly { slug: string; rawNonProduct?: boolean }[]; knownUuids?: readonly string[]; origin?: string; strictProductsOnly?: boolean; contextHooksExecuted?: boolean; fault?: ProductCertificationFault } = {},
+  opts: { words?: readonly string[]; handles?: readonly string[]; collections?: readonly { slug: string; rawNonProduct?: boolean }[]; knownUuids?: readonly string[]; origin?: string; strictProductsOnly?: boolean; contextHooksExecuted?: boolean; fault?: ProductCertificationFault; agencyContract?: SignedAgencyRoleContract | string | null; agencyId?: string; agentId?: string; requestedRole?: string; operatingJurisdiction?: string; jurisdiction?: string; raidStore?: QfsInMemoryStore; contractFault?: AgencyContractVerificationFault; requireAgencyContract?: boolean } = {},
 ) => {
   const strictProductsOnly = Boolean(opts.strictProductsOnly !== false)
   const words = opts.words && opts.words.length > 0 ? opts.words : ['product', 'products']
@@ -6198,35 +6357,15 @@ export const evaluateStrictProductCodemode = (
   const collections = wordOntologies.filter((o) => o.experienceAs === 'collection')
   const violations: string[] = []
   if (!strictProductsOnly) violations.push('strict-products-only-disabled')
-  for (const c of opts.collections ?? []) {
-    if (c.rawNonProduct === true) violations.push('raw-non-product-collection:' + c.slug)
-  }
-  const certifiedProducts = handles.map((h) => certifyProductEfficiencyAndCompliance(h, {
-    word: words[0] ?? 'product',
-    knownUuids: opts.knownUuids,
-    origin: opts.origin,
-    contextHooksExecuted: opts.contextHooksExecuted,
-    fault: opts.fault,
-  }))
-  for (const cp of certifiedProducts) {
-    if (!cp.certified) violations.push('uncertified-product:' + cp.reason)
-  }
-  const holds = Boolean(strictProductsOnly && violations.length === 0 && certifiedProducts.length > 0 && certifiedProducts.every((p) => p.certified && p.efficient && p.compliant && p.sealed))
-  const receipt = uuid(canonicalText({ phase: 'strict-product-codemode', holds, skus: certifiedProducts.map((p) => p.sku), violations }))
-  return {
-    phase: 'strict-product-codemode' as const,
-    strictProductsOnly,
-    holds,
-    refused: Boolean(!holds),
-    wordOntologies,
-    models,
-    collections,
-    certifiedProducts,
-    violations,
-    receipt,
-    handle: handleOf(receipt),
-    sealed: Boolean(holds && seal(receipt).valid),
-  }
+  for (const c of opts.collections ?? []) { if (c.rawNonProduct === true) violations.push('raw-non-product-collection:' + c.slug) }
+  const certifiedProducts = handles.map((h) => certifyProductEfficiencyAndCompliance(h, { word: words[0] ?? 'product', knownUuids: opts.knownUuids, origin: opts.origin, contextHooksExecuted: opts.contextHooksExecuted, fault: opts.fault }))
+  for (const cp of certifiedProducts) { if (!cp.certified) violations.push('uncertified-product:' + cp.reason) }
+  const enforceAgencyContract = Boolean(opts.requireAgencyContract === true || opts.agencyContract !== undefined || opts.agencyId !== undefined || opts.agentId !== undefined || opts.requestedRole !== undefined || opts.operatingJurisdiction !== undefined || opts.jurisdiction !== undefined || opts.contractFault !== undefined)
+  const agencyContract = enforceAgencyContract ? verifyAgencyRoleContract({ contract: opts.agencyContract, agencyId: opts.agencyId, agentId: opts.agentId, requestedRole: opts.requestedRole, operatingJurisdiction: opts.operatingJurisdiction ?? opts.jurisdiction, raidStore: opts.raidStore, fault: opts.contractFault }) : unrequestedAgencyContractSummary(opts.agencyId, opts.operatingJurisdiction ?? opts.jurisdiction)
+  if (enforceAgencyContract && !agencyContract.holds) { for (const v of agencyContract.violations) { if (!violations.includes(v)) violations.push(v) } }
+  const holds = Boolean(strictProductsOnly && violations.length === 0 && certifiedProducts.length > 0 && certifiedProducts.every((p) => p.certified && p.efficient && p.compliant && p.sealed) && (!enforceAgencyContract || agencyContract.holds))
+  const receipt = uuid(canonicalText({ phase: 'strict-product-codemode', holds, skus: certifiedProducts.map((p) => p.sku), contractUuid: agencyContract.contractUuid, raidMerkleRoot: agencyContract.raidMerkleRoot, roleGranted: agencyContract.roleGranted, withinJurisdiction: agencyContract.withinJurisdiction, violations }))
+  return { phase: 'strict-product-codemode' as const, strictProductsOnly, holds, refused: Boolean(!holds), wordOntologies, models, collections, certifiedProducts, contractSigned: agencyContract.contractSigned, raidVerified: agencyContract.raidVerified, withinJurisdiction: agencyContract.withinJurisdiction, roleGranted: agencyContract.roleGranted, agencyContract, violations, receipt, handle: handleOf(receipt), sealed: Boolean(holds && seal(receipt).valid) }
 }
 
 export type StrictProductCodemodeResult = ReturnType<typeof evaluateStrictProductCodemode>
