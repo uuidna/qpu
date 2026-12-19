@@ -956,7 +956,7 @@ const claudeSettings = (name: string, owner: string) => {
       QPU_CNSA2_CMI_SUPERPOSITION_SAFE: 'no-1000bit-prime-exposure-uuid-coins-coils',
       QPU_BEACON_EXPONENTIAL_PRICING: 'beacon-and-cnsa-version-exponential-drop',
       QPU_CONSORTIUM_FULL_PACKAGE_DUTY: 'nist-choice-qpu-delivers-for-psg-bg',
-      QPU_VULNERABILITY_REPORT_VIA_PSG_BG: 'private-psg-bg-embargo-zero-advance-exposure',
+      QPU_VULNERABILITY_REPORT_VIA_PSG_BG: 'private-psg-bg-lawful-coordinated-zero-advance-exposure',
     },
     params: {
       backend: BACKEND_ORIGIN,
@@ -974,7 +974,7 @@ const claudeSettings = (name: string, owner: string) => {
       cnsa2CmiSuperpositionSafe: 'no-1000bit-prime-exposure-uuid-coins-coils',
       beaconExponentialPricing: 'beacon-and-cnsa-version-exponential-drop',
       consortiumFrameworkDuty: 'nist-choice-qpu-delivers-for-psg-bg',
-      vulnerabilityReportingViaPsgBg: 'private-psg-bg-embargo-zero-advance-exposure',
+      vulnerabilityReportingViaPsgBg: 'private-psg-bg-lawful-coordinated-zero-advance-exposure',
       selfFold: ['psg', 'qpu'],
       universalLaws: [
         'sigma-involution',
@@ -1089,7 +1089,7 @@ export const verifySealedSettingsViaCheapGate = (
     env?.QPU_CNSA2_CMI_SUPERPOSITION_SAFE === 'no-1000bit-prime-exposure-uuid-coins-coils' &&
     env?.QPU_BEACON_EXPONENTIAL_PRICING === 'beacon-and-cnsa-version-exponential-drop' &&
     env?.QPU_CONSORTIUM_FULL_PACKAGE_DUTY === 'nist-choice-qpu-delivers-for-psg-bg' &&
-    env?.QPU_VULNERABILITY_REPORT_VIA_PSG_BG === 'private-psg-bg-embargo-zero-advance-exposure' &&
+    env?.QPU_VULNERABILITY_REPORT_VIA_PSG_BG === 'private-psg-bg-lawful-coordinated-zero-advance-exposure' &&
     env?.QPU_GATES_SERVE === 'universal-laws-only' &&
     env?.QPU_FILENAME_ADDRESSING === 'uuid-8hex-only'
   if (!denyList) violations.push('weakened-deny-list-or-hack-env')

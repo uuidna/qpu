@@ -683,3 +683,34 @@ test('Cloudflare Mailbox DO, Prover DO Container, Email Routing/Sending, and QFS
   assert.equal(verifyQfsStoreIntegrity(qfs).holds, true)
   assert.equal(createQpuPayloadEmailAdapter()({ payload: {} as never }).name, 'qpu-payload-email')
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: site builder wires real 10D CAD graphics for all theorem and Lake/Lean products and Worker serves valid CAD SVG and STEP AP242. */
+test('site builder wires real 10D CAD graphics for all theorem and Lake/Lean products and Worker serves valid CAD SVG and STEP AP242', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { enforceStrictCadSvg } = await import('../../../../../../../../8/9/f/f/0/b/a/3/index.ts')
+  const { sdkProductRoutes } = await import('../../../../../../../../sdk/index.ts')
+  const site = readFileSync('scripts/site.ts', 'utf8')
+  for (const needle of [
+    'renderProductCadCardHtml',
+    'qpuCoreLogoSvg',
+    'buildQuantumOsCadModel',
+    'data-qpu-all-products-cad="true"',
+    'data-qpu-lake-products-cad="true"',
+    'api/lake-products/index.json',
+    'non-cad-svg-in-html:',
+    'lake-manifest.json',
+    'lakefile.lean',
+  ]) assert.ok(site.includes(needle), `missing site CAD wiring: ${needle}`)
+  const firstProduct = sdkProductRoutes()[0]!
+  const svgRes = await worker.fetch(new Request(`https://qpu.uuidna.com/api/globals/catalog?view=cad-og&format=svg&uuid=${encodeURIComponent(firstProduct.params.product)}`), env(page))
+  carries(svgRes, 'cad-og-svg')
+  assert.equal(svgRes.status, 200)
+  assert.match(svgRes.headers.get('content-type') ?? '', /^image\/svg\+xml/i)
+  const svgBody = await svgRes.text()
+  assert.equal(enforceStrictCadSvg(svgBody).holds, true)
+  const stepRes = await worker.fetch(new Request(`https://qpu.uuidna.com/api/globals/catalog?view=cad-og&format=step&uuid=${encodeURIComponent(firstProduct.params.product)}`), env(page))
+  carries(stepRes, 'cad-og-step')
+  assert.equal(stepRes.status, 200)
+  const stepBody = await stepRes.text()
+  assert.ok(stepBody.includes('ISO-10303-21') && stepBody.includes('AP242'))
+})

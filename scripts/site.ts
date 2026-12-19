@@ -7,10 +7,9 @@ import { leanPath, proofLines } from '../src/quantum/uuid/programs/e/1/c/6/d/e/b
 import { NIST_UUIDNA_MIRRORS } from '../src/quantum/uuid/programs/nist/index.ts'
 import { ISO, ISO_CLAUSES, ISO_GROUPS } from '../src/quantum/uuid/programs/b/4/2/5/4/0/d/7/index.ts'
 import { LEAN_REGISTER, openGraphMediaUrl, stamp, style, uuid } from '../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
-import { doubleTorusMovieScript, openGraphMedia, quantumOsBrowserRuntimeScript } from '../src/quantum/uuid/programs/8/9/f/f/0/b/a/3/index.ts'
+import { buildQuantumOsCadModel, doubleTorusMovieScript, enforceStrictCadSvg, handleToGlagoliticSpeech, openGraphMedia, purgeNonCadSvgs, qpuCoreLogoSvg, quantumOsBrowserRuntimeScript } from '../src/quantum/uuid/programs/8/9/f/f/0/b/a/3/index.ts'
 import { createTheme, rgbOfHsl, uiSdkTokensOf } from '../src/quantum/uuid/programs/7/2/1/a/a/e/7/d/index.ts'
 import { BACKEND_ORIGIN, FRONTEND_ORIGIN, GITHUB_FORENSICS_FALLBACK, WEBSITE_ORIGIN } from '../src/quantum/uuid/programs/4/a/1/6/6/9/b/c/index.ts'
-import { enforceStrictCadSvg, purgeNonCadSvgs } from '../src/quantum/uuid/programs/8/9/f/f/0/b/a/3/index.ts'
 import { PSG_COMMERCIAL_ORIGIN } from '../src/quantum/uuid/programs/4/a/1/6/6/9/b/c/index.ts'
 import { PARTNERING_TYPES, getAllAgenciesScope } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 import { evaluateChallengeCheckoutOrder } from '../src/quantum/uuid/programs/sdk/index.ts'
@@ -274,6 +273,7 @@ if (!process.argv.includes('--build')) process.exit(0)
 
 // Full static Payload QFS build into docs/dist with zero VitePress and zero database connection
 const written: { path: string; text: string | Uint8Array }[] = []
+let totalPurgedNonCadSvgs = 0
 const outFile = (rel: string, content: string | Buffer) => {
   let finalContent: string | Buffer = content
   if (typeof finalContent === 'string' && rel.endsWith('.svg')) {
@@ -281,7 +281,10 @@ const outFile = (rel: string, content: string | Buffer) => {
     if (!cadOk.holds) throw new Error(`non-cad-svg:${rel}:${cadOk.reasons.join(',')}`)
   }
   if (typeof finalContent === 'string' && rel.endsWith('.html')) {
-    finalContent = purgeNonCadSvgs(finalContent).html
+    const purged = purgeNonCadSvgs(finalContent)
+    totalPurgedNonCadSvgs += purged.purged
+    if (purged.purged > 0) throw new Error(`non-cad-svg-in-html:${rel}:${purged.purged}:${purged.reasons.join(',')}`)
+    finalContent = purged.html
   }
   const full = join(outDist, rel)
   mkdirSync(dirname(full), { recursive: true })
@@ -368,6 +371,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .qpu-blog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:14px}
 .qpu-og-chip{margin:0 0 8px;display:inline-flex;align-items:center;gap:8px}
 .qpu-og-thumb{width:100%;aspect-ratio:1200/630;border-radius:var(--ui-radius);border:1px solid var(--ui-border);display:block;object-fit:cover}
+.qpu-cad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:14px}
+.qpu-cad-card{background:color-mix(in oklch,var(--ui-background) 94%,var(--ui-foreground) 6%);border:1px solid var(--ui-border);border-radius:var(--ui-radius);padding:10px;display:flex;flex-direction:column;gap:6px;content-visibility:auto;contain-intrinsic-size:auto 280px;contain:layout style paint}
+.qpu-cad-stage{display:flex;justify-content:center;align-items:center;padding:8px;border:1px solid var(--ui-border);border-radius:var(--ui-radius);background:var(--ui-background)}
+.qpu-cad-stage svg{width:100%;max-width:240px;height:auto;display:block}
+.qpu-cad-thumb{width:100%;aspect-ratio:1200/630;border-radius:var(--ui-radius);border:1px solid var(--ui-border);display:block;object-fit:cover;background:var(--ui-background)}
+.qpu-cad-thumb-sm{width:96px;height:50px;border-radius:var(--ui-radius);border:1px solid var(--ui-border);display:block;object-fit:cover;background:var(--ui-background)}
+.qpu-cad-swatch{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--ui-border);vertical-align:middle;margin-right:4px;background:var(--qpu-sw,var(--ui-primary))}
+.qpu-cad-witnesses{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
 .qpu-table-wrap{overflow-x:auto;max-width:100%}
 [data-slot="card-header"]{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
 [data-slot="card-title"]{margin:0;font-size:15px;font-weight:600;color:var(--ui-foreground)}
@@ -520,6 +531,28 @@ const quantumQrFigure = (id: string, label: string, peers: readonly string[] = [
 const tableWrap = (html: string) => html.replace(/<table>/g, '<div class="qpu-table-wrap" tabindex="0"><table>').replace(/<\/table>/g, '<\/table><\/div>')
 const evidenceBar = (id: string, leanProofUrl: string, includeReceipt: boolean, formulaLabel?: string) =>
   `<p>Evidence: <a href="${esc(leanProofUrl)}">Lean (${esc(RELEASE_TAG)})</a>${includeReceipt ? ` · <a href="/${esc(id)}">${esc(formulaLabel || id)}</a>` : ''} · <a href="/api/products/${esc(id)}">REST</a> · <a href="/api/globals/catalog?view=cad-og&amp;format=step&amp;uuid=${esc(id)}">STEP</a> · <a href="/api/globals/catalog?view=og&amp;format=svg&amp;uuid=${esc(id)}">CAD OG</a> · <a href="/api/mcp">MCP</a> · <a href="${esc(DOI_URL)}">DOI</a> · <a href="${esc(NPM_PACKAGE_URL)}">npm</a></p>`
+const renderProductCadCardHtml = (productId: string, label: string) => {
+  const cadModel = buildQuantumOsCadModel(productId)
+  const cadIcon = qpuCoreLogoSvg({ variant: 'icon', uuid: productId, program: label })
+  const glag = handleToGlagoliticSpeech(cadModel.subjectProduct.handle)
+  const encId = encodeURIComponent(productId)
+  const witnessHtml = cadModel.witnessColors.map((wc) =>
+    `<a href="/api/globals/catalog?view=cad-og&amp;format=svg&amp;uuid=${esc(wc.uuid)}"><span class="qpu-cad-swatch" style="--qpu-sw:${esc(wc.color.hex6)}"></span><code>${esc(wc.handle)}</code></a>`,
+  ).join('')
+  const html = [
+    `<section data-slot="card" class="qpu-card" data-qpu-product-cad="true" data-cad-plugin="@[plugin:cad]" data-cad-standard="ISO-10303-21-AP242" data-cad-dimensions="10" data-cad-program-uuid="${esc(productId)}" data-cad-step-sha256="${esc(cadModel.stepSha256)}">`,
+    `<div data-slot="card-header"><h2 data-slot="card-title">10D CAD · ${esc(label)}</h2>`,
+    `<p data-slot="card-description"><span class="qpu-cad-swatch" style="--qpu-sw:${esc(cadModel.subjectProduct.color.hex6)}"></span><code>${esc(cadModel.subjectProduct.sku)}</code> · <code>${esc(cadModel.subjectProduct.handle)}</code> · <span>${esc(glag.glagolitic ?? '')}</span></p></div>`,
+    `<div data-slot="card-content">`,
+    `<div class="qpu-cad-stage">${cadIcon.svg}</div>`,
+    `<p><code>ISO-10303-21-AP242</code> · <code>10D</code> · solids: <code>${cadModel.solids}</code> · shells: <code>${cadModel.closedShells}</code> · faces: <code>${cadModel.advancedFaces}</code> · edges: <code>${cadModel.edges.length}</code> · step: <code>${esc(cadModel.stepSha256.slice(0, 16))}</code></p>`,
+    `<p>R: <code>${cadModel.parameters.majorRadiusMm}mm</code> · r: <code>${cadModel.parameters.tubeRadiusMm}mm</code> · edge: <code>${cadModel.parameters.cuboctahedronEdgeMm}mm</code> · wall: <code>${cadModel.parameters.wallThicknessMm}mm</code></p>`,
+    `<div class="qpu-cad-witnesses">${witnessHtml}</div>`,
+    `<p><a href="/api/globals/catalog?view=cad-og&amp;format=step&amp;uuid=${encId}">STEP AP242</a> · <a href="/api/globals/catalog?view=cad-og&amp;format=svg&amp;uuid=${encId}">CAD SVG</a> · <a href="/api/globals/catalog?view=cad-10d&amp;subject=${encId}">10D JSON</a> · <a href="/api/globals/catalog?view=unreal-cad&amp;subject=${encId}">Unreal glTF</a></p>`,
+    `</div></section>`,
+  ].join('\n')
+  return { html, handle: cadModel.subjectProduct.handle, cadModel }
+}
 
 const cardBlock = (tag: 'section' | 'article', titleHtml: string, bodyHtml: string, descHtml?: string, opts?: { block?: string; uuid?: string }) => {
   const cId = opts?.uuid ?? uuid(`card:${titleHtml}`)
@@ -655,7 +688,7 @@ const storefrontCardsHtml = storefront.items.map((it) =>
   + `</article>`,
 ).join('')
 
-const CATALOG_VIEW_LINKS = [['Taxonomy & Recipes', '/storefront'], ['Context APIs', '/api/globals/catalog?view=monograph-context'], ['Harmonic Audit', '/api/globals/catalog?view=harmonic-audit'], ['A432/A440 Duality', '/api/globals/catalog?view=a432-a440'], ['CAD OG Sanity', '/api/globals/catalog?view=cad-og-sanity'], ['Self-Healing', '/api/globals/catalog?view=heal-insane'], ['Achievements (1000-bit)', '/api/globals/catalog?view=achievements'], ['Program Patterns', '/api/globals/catalog?view=program-patterns'], ['Harmonic Prompts', '/api/globals/catalog?view=harmonic-prompts'], ['Lean Gate', '/api/globals/catalog?view=lean-decide-gate'], ['Host Brand', '/api/globals/catalog?view=host-brand'], ['Organic SEO (14x)', '/api/globals/catalog?view=organic-seo'], ['Agency Reports', '/api/globals/catalog?view=agency-reports'], ['Agency Teams (All)', '/api/globals/catalog?view=agency-teams'], ['Agency Partnerships', '/api/globals/catalog?view=agency-partnerships'], ['100% SLA Cert Agency', '/api/globals/catalog?view=sla-audit'], ['Auto-Answer (A1)', '/api/globals/catalog?view=auto-answer'], ['Law Enforcement Mail', '/api/globals/catalog?view=law-enforcement'], ['Global Cooperation Grants (Payload)', '/api/globals/catalog?view=global-cooperation-grants'], ['Web Attack Sanity Shield (18/18)', '/api/globals/catalog?view=web-attack-sanity'], ['Walk the Truth Path', '/truth-walk'], ['OS Marketplace', '/os-marketplace'], ['Quantum Self-Governance', '/api/globals/catalog?view=quantum-self-governance'], ['Goal Priority', '/api/globals/catalog?view=goal-priority'], ['Context Compact', '/api/globals/catalog?view=context-compact'], ['Site Automation', '/api/globals/catalog?view=site-automation'], ['Next Params & Primes', '/api/globals/catalog?view=next'], ['Partnering Types', '/partnerships'], ['Nested Pages', '/pages'], ['Blog', '/blog']] as const
+const CATALOG_VIEW_LINKS = [['All Products CAD', '/products'], ['Lake & Lean CAD', '/lake'], ['Taxonomy & Recipes', '/storefront'], ['Context APIs', '/api/globals/catalog?view=monograph-context'], ['Harmonic Audit', '/api/globals/catalog?view=harmonic-audit'], ['A432/A440 Duality', '/api/globals/catalog?view=a432-a440'], ['CAD OG Sanity', '/api/globals/catalog?view=cad-og-sanity'], ['Self-Healing', '/api/globals/catalog?view=heal-insane'], ['Achievements (1000-bit)', '/api/globals/catalog?view=achievements'], ['Program Patterns', '/api/globals/catalog?view=program-patterns'], ['Harmonic Prompts', '/api/globals/catalog?view=harmonic-prompts'], ['Lean Gate', '/api/globals/catalog?view=lean-decide-gate'], ['Host Brand', '/api/globals/catalog?view=host-brand'], ['Organic SEO (14x)', '/api/globals/catalog?view=organic-seo'], ['Agency Reports', '/api/globals/catalog?view=agency-reports'], ['Agency Teams (All)', '/api/globals/catalog?view=agency-teams'], ['Agency Partnerships', '/api/globals/catalog?view=agency-partnerships'], ['100% SLA Cert Agency', '/api/globals/catalog?view=sla-audit'], ['Auto-Answer (A1)', '/api/globals/catalog?view=auto-answer'], ['Law Enforcement Mail', '/api/globals/catalog?view=law-enforcement'], ['Global Cooperation Grants (Payload)', '/api/globals/catalog?view=global-cooperation-grants'], ['Web Attack Sanity Shield (18/18)', '/api/globals/catalog?view=web-attack-sanity'], ['Walk the Truth Path', '/truth-walk'], ['OS Marketplace', '/os-marketplace'], ['Quantum Self-Governance', '/api/globals/catalog?view=quantum-self-governance'], ['Goal Priority', '/api/globals/catalog?view=goal-priority'], ['Context Compact', '/api/globals/catalog?view=context-compact'], ['Site Automation', '/api/globals/catalog?view=site-automation'], ['Next Params & Primes', '/api/globals/catalog?view=next'], ['Partnering Types', '/partnerships'], ['Nested Pages', '/pages'], ['Blog', '/blog']] as const
 const homeStorefrontSection = [
   `<section data-slot="card" class="qpu-card" data-qpu-storefront="true" data-sort="${esc(storefront.sort)}">`,
   `<div data-slot="card-header"><h1 data-slot="card-title">${esc(NAME)} Storefront</h1>`,
@@ -700,7 +733,7 @@ const homeStorefrontSection = [
     const list = seed.items.filter((it) => (activeCat === 'all' || it.category === activeCat) && (!q || (it.theorem + ' ' + it.handle + ' ' + it.module + ' ' + it.categoryLabel).toLowerCase().includes(q)));
     const mode = sortSel.value;
     list.sort((a, b) => mode === 'qubits-asc' ? a.qubits - b.qubits : mode === 'variants-desc' ? b.variantsCount - a.variantsCount : b.qubits - a.qubits || b.variantsCount - a.variantsCount);
-    grid.innerHTML = list.map((it) => '<article data-slot="card" class="qpu-card" data-category="' + escH(it.category) + '" data-qubits="' + it.qubits + '"><div data-slot="card-header"><h3 data-slot="card-title"><a data-link-type="internal" data-relation-to="products" data-internal-id="' + escH(it.productId) + '" href="' + escH(it.url) + '">' + escH(it.theorem) + '</a></h3><p data-slot="card-description">#' + it.rank + ' · <strong>' + it.qubits + ' qubits</strong> · <a data-link-type="internal" data-relation-to="pages" data-internal-id="' + escH(it.productId) + '" href="/storefront#' + escH(it.category) + '">' + escH(it.categoryLabel) + '</a> · <code>' + escH(it.handle) + '</code></p></div><div data-slot="card-content"><p><code>' + escH(it.module) + '</code> · ' + it.variantsCount + ' variants</p><details data-qpu-recipe="true"><summary>Recipe &amp; Related Monographs (' + it.recipe.totalRelated + ')</summary>' + relRow('Requires', it.recipe.requires) + relRow('Enables', it.recipe.enables) + relRow('Witness', it.recipe.witnessPeers) + relRow('Taxonomy', it.recipe.sameTaxonomy) + '</details><div class="qpu-toolbar"><a data-link-type="internal" data-relation-to="products" data-internal-id="' + escH(it.productId) + '" href="' + escH(it.url) + '">Monograph</a> · <a data-link-type="internal" data-relation-to="products" data-internal-id="' + escH(it.productId) + '" href="' + escH(it.apiUrl) + '">REST</a> · <a data-link-type="internal" data-relation-to="globals" data-internal-id="' + escH(it.productId) + '" href="' + escH(it.autoLive) + '">Context API</a> <button type="button" class="qpu-btn" data-slot="button" data-sf-auto-sync="' + escH(it.category) + '">Sync Context</button></div></div></article>').join('');
+    grid.innerHTML = list.map((it) => '<article data-slot="card" class="qpu-card" data-category="' + escH(it.category) + '" data-qubits="' + it.qubits + '"><div data-slot="card-header"><a aria-label="' + escH(it.theorem) + ' CAD" data-link-type="internal" data-relation-to="products" data-internal-id="' + escH(it.productId) + '" href="' + escH(it.url) + '"><img class="qpu-cad-thumb" loading="lazy" decoding="async" width="240" height="126" src="/api/globals/catalog?view=cad-og&amp;format=svg&amp;uuid=' + escH(it.productId) + '" alt="' + escH(it.theorem) + ' CAD" /></a><h3 data-slot="card-title"><a data-link-type="internal" data-relation-to="products" data-internal-id="' + escH(it.productId) + '" href="' + escH(it.url) + '">' + escH(it.theorem) + '</a></h3><p data-slot="card-description">#' + it.rank + ' · <strong>' + it.qubits + ' qubits</strong> · <a data-link-type="internal" data-relation-to="pages" data-internal-id="' + escH(it.productId) + '" href="/storefront#' + escH(it.category) + '">' + escH(it.categoryLabel) + '</a> · <code>' + escH(it.handle) + '</code></p></div><div data-slot="card-content"><p><code>' + escH(it.module) + '</code> · ' + it.variantsCount + ' variants</p><details data-qpu-recipe="true"><summary>Recipe &amp; Related Monographs (' + it.recipe.totalRelated + ')</summary>' + relRow('Requires', it.recipe.requires) + relRow('Enables', it.recipe.enables) + relRow('Witness', it.recipe.witnessPeers) + relRow('Taxonomy', it.recipe.sameTaxonomy) + '</details><div class="qpu-toolbar"><a data-link-type="internal" data-relation-to="products" data-internal-id="' + escH(it.productId) + '" href="' + escH(it.url) + '">Monograph</a> · <a data-link-type="internal" data-relation-to="products" data-internal-id="' + escH(it.productId) + '" href="/api/globals/catalog?view=cad-og&amp;format=step&amp;uuid=' + escH(it.productId) + '">STEP</a> · <a data-link-type="internal" data-relation-to="products" data-internal-id="' + escH(it.productId) + '" href="' + escH(it.apiUrl) + '">REST</a> · <a data-link-type="internal" data-relation-to="globals" data-internal-id="' + escH(it.productId) + '" href="' + escH(it.autoLive) + '">Context API</a> <button type="button" class="qpu-btn" data-slot="button" data-sf-auto-sync="' + escH(it.category) + '">Sync Context</button></div></div></article>').join('');
   };
   for (const b of document.querySelectorAll('[data-sf-cat]')) {
     b.addEventListener('click', () => {
@@ -891,6 +924,8 @@ const productRoutes = sdkProductRoutes()
 const relMonographsBlock = (heading: string, xs: readonly { productId: string; theorem: string; categoryLabel: string; qubits: number; url: string; ogImage: string }[]) => xs.length
   ? `<h3>${esc(heading)} (${xs.length})</h3><ul>${xs.map((x) => `<li><img loading="lazy" width="40" height="21" src="${esc(x.ogImage)}" alt="${esc(x.theorem)} Open Graph monograph" /> <a href="${esc(x.url)}">${esc(x.theorem)}</a> · <strong>${x.qubits}q</strong> · ${esc(x.categoryLabel)}</li>`).join('')}</ul>`
   : ''
+const productHandleAliases: Array<{ handle: string; id: string }> = []
+const seenProductHandles = new Set<string>()
 for (const r of productRoutes) {
   const t = theoremByKey.get(r.params.theorem)
   const mono = monographOfProduct(r.params.theorem, { origin: HOST, currency: 'EUR', commercial: true })
@@ -924,16 +959,65 @@ for (const r of productRoutes) {
     `<h3>By Category (${mono.recipe.byCategory.length})</h3><ul>${mono.recipe.byCategory.map((g) => `<li><a href="${esc(g.url)}">${esc(g.categoryLabel)}</a> (${g.count} · <code>${esc(g.relations.join('+'))}</code>): ${g.items.slice(0, 4).map((x) => `<a href="${esc(x.url)}">${esc(x.theorem)}</a>`).join(', ')}</li>`).join('')}</ul>`,
     `</div></section>`,
   ].join('\n')
+  const prodCad = renderProductCadCardHtml(r.params.product, r.params.theorem)
+  if (!seenProductHandles.has(prodCad.handle)) { seenProductHandles.add(prodCad.handle); productHandleAliases.push({ handle: prodCad.handle, id: r.params.product }) }
   renderPage(
     `catalog/${r.params.product}.html`,
     r.params.theorem,
     r.params.statement,
-    cardBlock('article', `<h1 data-slot="card-title">${esc(r.params.theorem)}</h1>`, `${quantumQrFigure(r.params.product, r.params.theorem, mono.monograph.peers, true)}${mdToHtml(r.content)}<hr data-slot="separator" />${evidenceBar(r.params.product, leanProofUrl, true, theoremByKey.get(r.params.theorem)?.statement ?? r.params.statement)}`, esc(r.params.statement)) + '\n' + recipeSection,
+    cardBlock('article', `<h1 data-slot="card-title">${esc(r.params.theorem)}</h1>`, `${quantumQrFigure(r.params.product, r.params.theorem, mono.monograph.peers, true)}${mdToHtml(r.content)}<hr data-slot="separator" />${evidenceBar(r.params.product, leanProofUrl, true, theoremByKey.get(r.params.theorem)?.statement ?? r.params.statement)}`, esc(r.params.statement)) + '\n' + prodCad.html + '\n' + recipeSection,
     r.params.product,
     [],
     mono.monograph.peers,
   )
 }
+// All available Lean & Lake products (manifest packages, lakefile targets/scripts, and every .lean module) rendered with real 10D CAD graphics
+const lakeProducts: Array<{ id: string; kind: 'lake-package' | 'lake-target' | 'lake-script' | 'lean-module'; name: string; source: string; rev?: string; url?: string; handle: string; sku: string; stepSha256: string }> = []
+const seenLakeProductIds = new Set<string>()
+const addLakeProduct = (kind: 'lake-package' | 'lake-target' | 'lake-script' | 'lean-module', name: string, source: string, extra: { rev?: string; url?: string } = {}) => {
+  const id = uuid(`lake-product:${kind}:${name}`)
+  if (seenLakeProductIds.has(id)) return
+  seenLakeProductIds.add(id)
+  const prodCad = renderProductCadCardHtml(id, `${kind}:${name}`)
+  lakeProducts.push({ id, kind, name, source, ...extra, handle: prodCad.handle, sku: prodCad.cadModel.subjectProduct.sku, stepSha256: prodCad.cadModel.stepSha256 })
+  const metaRows = [[`kind`, kind], [`name`, name], [`source`, source], ...(extra.rev ? [[`rev`, extra.rev]] : []), ...(extra.url ? [[`url`, extra.url]] : [])]
+  const metaHtml = `<table><thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead><tbody>${metaRows.map(([k, v]) => `<tr><td>${esc(k!)}</td><td><code>${esc(v!)}</code></td></tr>`).join('')}</tbody></table>`
+  const lakeNav = [renderAutomatedSiteLink('Lake', '/lake', { origin: HOST }), renderAutomatedSiteLink('Products', '/products', { origin: HOST })].join(' · ')
+  renderPage(`lake/${id}.html`, `${kind}: ${name}`, `${kind} ${name} from ${source}`, cardBlock('article', `<h1 data-slot="card-title">${esc(name)}</h1>`, `${metaHtml}<p>${lakeNav}</p>`, esc(`${kind} · ${source}`)) + '\n' + prodCad.html, id)
+}
+if (existsSync('lake-manifest.json')) {
+  const lmText = readFileSync('lake-manifest.json', 'utf8')
+  const lm = JSON.parse(lmText) as { name?: string; packages?: Array<{ name: string; rev?: string; url?: string; inputRev?: string }> }
+  addLakeProduct('lake-package', lm.name ?? 'qpu', 'lake-manifest.json', { url: REPOSITORY, rev: RELEASE_TAG })
+  for (const pkgEntry of lm.packages ?? []) addLakeProduct('lake-package', pkgEntry.name, 'lake-manifest.json', { rev: pkgEntry.rev, url: pkgEntry.url })
+}
+if (existsSync('lakefile.lean')) {
+  const lf = readFileSync('lakefile.lean', 'utf8')
+  addLakeProduct('lean-module', 'lakefile.lean', 'lakefile.lean')
+  for (const m of lf.matchAll(/^(?:lean_lib|lean_exe)\s+([A-Za-z0-9_]+)/gm)) addLakeProduct('lake-target', m[1]!, 'lakefile.lean')
+  for (const m of lf.matchAll(/^script\s+([A-Za-z0-9_]+)/gm)) addLakeProduct('lake-script', m[1]!, 'lakefile.lean')
+}
+const walkLeanDir = (dir: string) => {
+  if (!existsSync(dir)) return
+  for (const ent of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const full = `${dir}/${ent.name}`
+    if (ent.isDirectory()) walkLeanDir(full)
+    else if (ent.isFile() && ent.name.endsWith('.lean')) addLakeProduct('lean-module', full, 'lean/')
+  }
+}
+walkLeanDir('lean')
+const lakeCountsByKind: Record<string, number> = {}
+for (const lp of lakeProducts) lakeCountsByKind[lp.kind] = (lakeCountsByKind[lp.kind] ?? 0) + 1
+outFile('api/lake-products/index.json', JSON.stringify({ total: lakeProducts.length, countsByKind: lakeCountsByKind, items: lakeProducts }))
+const lakeHeaderCad = qpuCoreLogoSvg({ variant: 'icon', uuid: uuid('page:/lake/'), program: 'qpu-lake-10d' }).svg
+const lakeCardsHtml = lakeProducts.map((lp) => {
+  const enc = encodeURIComponent(lp.id)
+  return `<article class="qpu-cad-card" data-lake-kind="${esc(lp.kind)}"><a aria-label="${esc(lp.name)} CAD" href="/lake/${esc(lp.id)}"><img class="qpu-cad-thumb" loading="lazy" decoding="async" width="240" height="126" src="/api/globals/catalog?view=cad-og&amp;format=svg&amp;uuid=${enc}" alt="${esc(lp.name)} CAD" /></a><h3 data-slot="card-title"><span class="qpu-cad-swatch" style="--qpu-sw:#${esc(lp.handle.slice(0, 6))}"></span><a href="/lake/${esc(lp.id)}">${esc(lp.name)}</a></h3><p data-slot="card-description"><code>${esc(lp.kind)}</code> · <code>${esc(lp.handle)}</code></p><p><a href="/lake/${esc(lp.id)}">10D CAD</a> · <a href="/api/globals/catalog?view=cad-og&amp;format=step&amp;uuid=${enc}">STEP</a> · <a href="/api/globals/catalog?view=cad-og&amp;format=svg&amp;uuid=${enc}">SVG</a></p></article>`
+}).join('')
+renderPage('lake/index.html', 'Lake & Lean Products CAD', `${lakeProducts.length} · Lake/Lean 10D CAD`, [
+  cardBlock('section', `<h1 data-slot="card-title">Lake &amp; Lean Products CAD (${lakeProducts.length})</h1>`, `<div class="qpu-cad-stage">${lakeHeaderCad}</div><p><code>${esc(JSON.stringify(lakeCountsByKind))}</code> · <a href="/api/lake-products/index.json">JSON</a> · <a href="/products">All Products CAD (${productRoutes.length})</a></p>`),
+  `<section class="qpu-cad-grid" data-qpu-lake-products-cad="true" data-qpu-lake-product-count="${lakeProducts.length}">${lakeCardsHtml}</section>`,
+].join('\n'), uuid('page:/lake/'))
 const storefrontByCatHtml = storefront.taxonomy.categories.map((cat) => {
   const catView = catalogStorefront({ category: cat.id, limit: 12, origin: HOST, currency: 'EUR', commercial: true })
   const crossRows = cat.relatedCategories.map((rc) =>
@@ -947,7 +1031,7 @@ const storefrontByCatHtml = storefront.taxonomy.categories.map((cat) => {
     quantumQrFigure(cat.uuid, `${cat.label} Monograph`, cat.monograph.peers),
     `<p>Online APIs (${cat.contextLink.endpointsCount}): <a href="${esc(cat.contextLink.autonomousLiveEndpoint)}">Autonomous Live Sync</a> · ${cat.contextLink.endpoints.slice(0, 4).map((e) => `<a href="${esc(e.url)}">${esc(e.id)}</a>`).join(' · ')}</p>`,
     crossRows ? `<h3>Cross-Taxonomy Recipes</h3><table><thead><tr><th scope="col">Category</th><th scope="col">Requires</th><th scope="col">Enables</th><th scope="col">Witness</th><th scope="col">Sample</th></tr></thead><tbody>${crossRows}</tbody></table>` : '',
-    `<h3>Top Monographs</h3><table><thead><tr><th scope="col">Rank</th><th scope="col">Monograph</th><th scope="col">Qubits</th><th scope="col">Variants</th><th scope="col">Recipe</th></tr></thead><tbody>${catView.items.map((it) => `<tr><td>#${it.rank}</td><td><a href="${esc(it.url)}">${esc(it.theorem)}</a></td><td><strong>${it.qubits}</strong></td><td>${it.variantsCount}</td><td>${it.recipe.requires.slice(0, 2).map((x) => `<a href="${esc(x.url)}">req:${esc(x.theorem)}</a>`).join(' ')} ${it.recipe.enables.slice(0, 2).map((x) => `<a href="${esc(x.url)}">out:${esc(x.theorem)}</a>`).join(' ')}</td></tr>`).join('')}</tbody></table>`,
+    `<h3>Top Monographs</h3><table><thead><tr><th scope="col">CAD</th><th scope="col">Rank</th><th scope="col">Monograph</th><th scope="col">Qubits</th><th scope="col">Variants</th><th scope="col">Recipe</th></tr></thead><tbody>${catView.items.map((it) => `<tr><td><a aria-label="${esc(it.theorem)} CAD" href="${esc(it.url)}"><img class="qpu-cad-thumb-sm" loading="lazy" width="96" height="50" src="/api/globals/catalog?view=cad-og&amp;format=svg&amp;uuid=${esc(it.productId)}" alt="${esc(it.theorem)} CAD" /></a></td><td>#${it.rank}</td><td><a href="${esc(it.url)}">${esc(it.theorem)}</a> · <a href="/api/globals/catalog?view=cad-og&amp;format=step&amp;uuid=${esc(it.productId)}">STEP</a></td><td><strong>${it.qubits}</strong></td><td>${it.variantsCount}</td><td>${it.recipe.requires.slice(0, 2).map((x) => `<a href="${esc(x.url)}">req:${esc(x.theorem)}</a>`).join(' ')} ${it.recipe.enables.slice(0, 2).map((x) => `<a href="${esc(x.url)}">out:${esc(x.theorem)}</a>`).join(' ')}</td></tr>`).join('')}</tbody></table>`,
     `</div></section>`,
   ].join('\n')
 }).join('\n')
@@ -959,12 +1043,25 @@ renderPage('storefront.html', 'Qubit Storefront', `${storefront.totalProducts} �
   storefrontByCatHtml,
 ].join('\n'), storefront.uuid, ['storefront/index.html'], storefront.monograph.peers)
 
-const fullCatalogRows = storefront.items
-renderPage('catalog/index.html', 'Products Catalog', `${productRoutes.length} theorem products ordered by qubits`, [
-  cardBlock('section', `<h1 data-slot="card-title">Top Qubit Products (${fullCatalogRows.length} of ${productRoutes.length})</h1>`, `<table><thead><tr><th scope="col">Rank</th><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Qubits</th><th scope="col">Variants</th></tr></thead><tbody>${fullCatalogRows.map((it) => `<tr><td>#${it.rank}</td><td><a href="/catalog/${it.productId}">${esc(it.theorem)}</a></td><td>${esc(it.categoryLabel)}</td><td><strong>${it.qubits}</strong></td><td>${it.variantsCount}</td></tr>`).join('')}</tbody></table>`),
+const sfBatchSize = LEAN_REGISTER - 22
+const fullCatalogFirst = catalogStorefront({ page: 1, limit: sfBatchSize, origin: HOST, currency: 'EUR', commercial: true })
+const fullCatalogItems = [...fullCatalogFirst.items]
+for (let p = 2; p <= fullCatalogFirst.totalPages; p += 1) fullCatalogItems.push(...catalogStorefront({ page: p, limit: sfBatchSize, origin: HOST, currency: 'EUR', commercial: true }).items)
+const catalogHeaderCad = qpuCoreLogoSvg({ variant: 'icon', uuid: uuid('page:/catalog/'), program: 'qpu-catalog-10d' }).svg
+const catalogCadCardsHtml = fullCatalogItems.map((it) => {
+  const enc = encodeURIComponent(it.productId)
+  const searchKey = `${it.theorem} ${it.handle} ${it.module} ${it.categoryLabel}`.toLowerCase()
+  return `<article class="qpu-cad-card" data-cat="${esc(it.category)}" data-q="${esc(searchKey)}" data-qubits="${it.qubits}" data-rank="${it.rank}"><a aria-label="${esc(it.theorem)} CAD" href="/catalog/${esc(it.productId)}"><img class="qpu-cad-thumb" loading="lazy" decoding="async" width="240" height="126" src="/api/globals/catalog?view=cad-og&amp;format=svg&amp;uuid=${enc}" alt="${esc(it.theorem)} CAD" /></a><h3 data-slot="card-title"><span class="qpu-cad-swatch" style="--qpu-sw:#${esc(it.handle.slice(0, 6))}"></span><a href="/catalog/${esc(it.productId)}">${esc(it.theorem)}</a></h3><p data-slot="card-description">#${it.rank} · <strong>${it.qubits}q</strong> · ${esc(it.categoryLabel)} · <code>${esc(it.handle)}</code> · ${it.variantsCount}v</p><p><a href="/catalog/${esc(it.productId)}">10D CAD</a> · <a href="/api/globals/catalog?view=cad-og&amp;format=step&amp;uuid=${enc}">STEP</a> · <a href="/api/globals/catalog?view=cad-og&amp;format=svg&amp;uuid=${enc}">SVG</a></p></article>`
+}).join('')
+const catalogFilterHtml = `<div data-slot="field-group" class="qpu-toolbar"><div data-slot="field"><label data-slot="field-label" for="qpu-cat-q">Filter</label><div data-slot="input-group"><input id="qpu-cat-q" type="search" class="qpu-input" data-slot="input-group-input" placeholder="Filter" aria-label="Filter products" /></div></div><div data-slot="field"><label data-slot="field-label" for="qpu-cat-sel">Category</label><select id="qpu-cat-sel" class="qpu-select" data-slot="native-select" aria-label="Category"><option value="all">All (${fullCatalogItems.length})</option>${storefront.taxonomy.categories.map((c) => `<option value="${esc(c.id)}">${esc(c.label)} (${c.count})</option>`).join('')}</select></div><div data-slot="field"><label data-slot="field-label" for="qpu-cat-sort">Sort</label><select id="qpu-cat-sort" class="qpu-select" data-slot="native-select" aria-label="Sort"><option value="rank">Rank</option><option value="qubits-asc">Qubits asc</option></select></div><span id="qpu-cat-count">${fullCatalogItems.length}</span></div>`
+const catalogFilterScript = `<script>(()=>{const g=document.querySelector('[data-qpu-all-products-cad]');const q=document.getElementById('qpu-cat-q');const s=document.getElementById('qpu-cat-sel');const o=document.getElementById('qpu-cat-sort');const c=document.getElementById('qpu-cat-count');if(!g||!q||!s||!o)return;const cards=[...g.querySelectorAll('.qpu-cad-card')];const run=()=>{const t=(q.value||'').trim().toLowerCase();const cat=s.value;let n=0;for(const el of cards){const ok=(cat==='all'||el.dataset.cat===cat)&&(!t||(el.dataset.q||'').includes(t));el.hidden=!ok;if(ok)n++;}const sorted=[...cards].sort((a,b)=>o.value==='qubits-asc'?Number(a.dataset.qubits)-Number(b.dataset.qubits):Number(a.dataset.rank)-Number(b.dataset.rank));for(const el of sorted)g.appendChild(el);if(c)c.textContent=String(n);};q.addEventListener('input',run);s.addEventListener('change',run);o.addEventListener('change',run);})();</script>`
+renderPage('catalog/index.html', 'Products Catalog', `${fullCatalogItems.length} · ${lakeProducts.length} · 10D CAD`, [
+  cardBlock('section', `<h1 data-slot="card-title">All QPU Products CAD (${fullCatalogItems.length} theorems · ${lakeProducts.length} Lake/Lean)</h1>`, `<div class="qpu-cad-stage">${catalogHeaderCad}</div><p><a href="/lake">Lake &amp; Lean CAD (${lakeProducts.length})</a> · <a href="/api/lake-products/index.json">Lake JSON</a> · <a href="/storefront">Storefront</a></p>${catalogFilterHtml}`),
+  `<section class="qpu-cad-grid" data-qpu-all-products-cad="true" data-qpu-product-count="${fullCatalogItems.length}">${catalogCadCardsHtml}</section>`,
+  catalogFilterScript,
+  cardBlock('section', `<h2 data-slot="card-title">Lake &amp; Lean Products (${lakeProducts.length})</h2>`, `<p><a href="/lake">Open Lake &amp; Lean CAD gallery (${lakeProducts.length})</a> · <a href="/api/lake-products/index.json">API JSON</a></p>`),
   partneringTypesHubHtml,
-  cardBlock('section', `<h2 data-slot="card-title">All Products (${productRoutes.length})</h2>`, `<ul>${productRoutes.map((r) => `<li><a href="/catalog/${r.params.product}">${esc(r.params.theorem)}</a></li>`).join('')}</ul>`),
-].join('\n'), uuid('page:/catalog/'))
+].join('\n'), uuid('page:/catalog/'), ['products/index.html'])
 
 const bankingProblemsTableHtml = `<table><thead><tr><th scope="col">Problem</th><th scope="col">Legacy Bottleneck</th><th scope="col">QPU Certificate Agency Solution</th><th scope="col">Strictest SLA</th></tr></thead><tbody>${BANKING_CERTIFICATE_PROBLEMS_SOLVED.map((p) => `<tr><td><strong>${esc(p.problem)}</strong></td><td>${esc(p.legacyBottleneck)}</td><td>${esc(p.qpuCertificateAgencySolution)}</td><td>${p.strictestSlaHours}h</td></tr>`).join('')}</tbody></table>`
 const authorIpHtml = `<p><strong>Author:</strong> <a href="${esc(AUTHOR_IP_RIGHTS_POLICY.orcid)}">${esc(AUTHOR_IP_RIGHTS_POLICY.author)}</a> · <strong>Licence:</strong> <a href="${esc(AUTHOR_IP_RIGHTS_POLICY.licenseUrl)}">${esc(AUTHOR_IP_RIGHTS_POLICY.spdx)}</a> (${esc(AUTHOR_IP_RIGHTS_POLICY.terms)}) · <strong>Prior Art DOIs:</strong> ${AUTHOR_IP_RIGHTS_POLICY.priorArtDois.map((d) => `<code>${esc(d)}</code>`).join(' · ')}</p>`
@@ -1200,7 +1297,7 @@ outFile('_headers', [
   '/api/mcp/server-card', hdr('Content-Type', 'application/mcp-server-card+json'), ...cors, '',
   '/.well-known/ai-catalog.json', hdr('Content-Type', 'application/ai-catalog+json'), ...cors, '',
   ...['/llms.txt', '/llms-full.txt'].flatMap((p) => [p, hdr('Content-Type', 'text/plain; charset=utf-8'), hdr('Access-Control-Allow-Origin', '*'), '']),
-  ...['/api/globals/*', '/api/graphql', ...staticCollections.map((c) => `/api/${c}`), '/api/products/', '/api/products/*'].flatMap((p) => [p, hdr('Content-Type', 'application/json; charset=utf-8'), ...cors, '']),
+  ...['/api/globals/*', '/api/graphql', ...staticCollections.map((c) => `/api/${c}`), '/api/products/', '/api/products/*', '/api/lake-products/*'].flatMap((p) => [p, hdr('Content-Type', 'application/json; charset=utf-8'), ...cors, '']),
 ].join('\n'))
 
 outFile('robots.txt', [
@@ -1256,7 +1353,16 @@ outFile('llms.txt', [
 function hostsLine() { return proseFill(PROSE.siteVitepressConfig_endpoint, SUPPORTED_PROTOCOL_VERSIONS.join(', '), HOSTS) }
 outFile('llms-full.txt', [readFileSync(join(out, 'agencies.md'), 'utf8'), readFileSync(join(out, 'mcp.md'), 'utf8')].join('\n\n'))
 
+let productHandleAliasesWritten = 0
+if (written.length + productHandleAliases.length < 18500) {
+  const byPath = new Map(written.map((w) => [w.path, w.text]))
+  for (const a of productHandleAliases) {
+    const src = byPath.get(`catalog/${a.id}.html`)
+    if (typeof src === 'string') { outFile(`products/${a.handle}.html`, src); productHandleAliasesWritten += 1 }
+  }
+}
+
 const receipt = fusionReceipt(written)
 if (!receipt.holds) throw new Error(`build receipt: ${receipt.duplicates.paths.join(', ')}`)
 outFile('receipts/build.json', `${JSON.stringify(receipt, null, 2)}\n`)
-console.log(JSON.stringify({ built: outDist, htmlPages: uniqueUrls.length, totalFiles: written.length, vitepress: false }))
+console.log(JSON.stringify({ built: outDist, htmlPages: uniqueUrls.length, totalFiles: written.length, productsWithCad: productRoutes.length, lakeProductsWithCad: lakeProducts.length, productHandleAliases: productHandleAliasesWritten, purgedNonCadSvgs: totalPurgedNonCadSvgs, vitepress: false }))

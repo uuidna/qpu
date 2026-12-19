@@ -132,7 +132,7 @@ test('one source writes the plugin of every harness, each naming the hosted MCP 
   assert.equal(settings.env.QPU_CNSA2_CMI_SUPERPOSITION_SAFE, 'no-1000bit-prime-exposure-uuid-coins-coils')
   assert.equal(settings.env.QPU_BEACON_EXPONENTIAL_PRICING, 'beacon-and-cnsa-version-exponential-drop')
   assert.equal(settings.env.QPU_CONSORTIUM_FULL_PACKAGE_DUTY, 'nist-choice-qpu-delivers-for-psg-bg')
-  assert.equal(settings.env.QPU_VULNERABILITY_REPORT_VIA_PSG_BG, 'private-psg-bg-embargo-zero-advance-exposure')
+  assert.equal(settings.env.QPU_VULNERABILITY_REPORT_VIA_PSG_BG, 'private-psg-bg-lawful-coordinated-zero-advance-exposure')
   assert.equal(settings.params.prePurchaseVerifiable, true)
   assert.equal(settings.params.cnsa2CmiSuperpositionSafe, 'no-1000bit-prime-exposure-uuid-coins-coils')
   assert.equal(settings.protection.mission, 'serve-and-protect')

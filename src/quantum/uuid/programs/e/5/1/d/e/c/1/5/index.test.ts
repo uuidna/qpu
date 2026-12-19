@@ -2837,8 +2837,8 @@ test('auditCnsa2Catalog audits CNSA 2.0 itself and caller algorithm suites for v
   assert.ok(mcpRes.filteredCases < 16 && mcpRes.cases.every((c) => c.severity === 'critical'))
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: CNSA 1000-bit NIST+CERN cross-verification with two-beacon uuid stamp, CMI superposition non-exposure, and psg.bg embargoed disclosure routing. */
-test('CNSA 1000-bit NIST+CERN cross-verification with two-beacon uuid stamp, CMI superposition non-exposure, and psg.bg embargoed disclosure routing', async () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: CNSA 1000-bit NIST+CERN cross-verification with two-beacon uuid stamp, CMI superposition non-exposure, and psg.bg lawful coordinated disclosure routing. */
+test('CNSA 1000-bit NIST+CERN cross-verification with two-beacon uuid stamp, CMI superposition non-exposure, and psg.bg lawful coordinated disclosure routing', async () => {
   const { auditCnsa2Catalog, cnsa1000BitCrossVerification, planVulnerabilityDisclosure } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')
   const { seal } = await import('../../../../../../../../2/7/1/a/7/6/4/9/index.ts')
   const origin = 'https://qpu.uuidna.com'
@@ -2853,6 +2853,7 @@ test('CNSA 1000-bit NIST+CERN cross-verification with two-beacon uuid stamp, CMI
   assert.equal(cross.consortiumDuty.vulnerabilityReportingOrigin, 'https://psg.bg')
   assert.equal(cross.consortiumDuty.advancePublicExposureBlocked, true)
   assert.equal(cross.consortiumDuty.psgProceedsAsLawPermits, true)
+  assert.equal(cross.consortiumDuty.zeroObstructionOfJustice, true)
   for (const c of cross.cases) {
     assert.equal(c.legalStamp.sealed, true, c.id)
     assert.equal(c.legalStamp.sha384.length, 96, c.id)
@@ -2869,7 +2870,8 @@ test('CNSA 1000-bit NIST+CERN cross-verification with two-beacon uuid stamp, CMI
   const disc = planVulnerabilityDisclosure({ origin })
   assert.equal(disc.legalGuardrails.routedViaPsgBg, true)
   assert.equal(disc.legalGuardrails.advancePublicExposureBlocked, true)
-  assert.equal(disc.legalGuardrails.embargoUntilPsgLegalProceeds, true)
+  assert.equal(disc.legalGuardrails.lawfulCoordinatedDisclosureOnly, true)
+  assert.equal(disc.legalGuardrails.zeroObstructionOfJustice, true)
   assert.equal(disc.legalGuardrails.nistAdoptionClaimed, false)
   // Dual: non-consecutive beacons break tamper-proof two-beacon guarantee and consortium delivery duty, and flipped nibble breaks seal
   const badCross = cnsa1000BitCrossVerification(origin, { pulses: [{ pulseIndex: 2044991, instant: '2026-12-18T00:03:00Z', holds: true, checks: { signature: true, output: true } }, { pulseIndex: 2044988, instant: '2026-12-18T00:00:00Z', holds: true, checks: { signature: true, output: true } }] })
