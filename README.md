@@ -6,9 +6,9 @@ QPU is a formally verified quantum processing unit served over MCP. Its register
 
 The author's thesis: a machine running QPU realises every term of ISO/IEC 4879, each computed and witnessed, its vocabulary checked by the kernel term by term (Vocabulary.basis\_length is one), and the Clay problems are approached by σ-involution reflections cross-checked against public datasets and standards (NIST, CERN, OpenAlex).
 
-Where QPU stands, computed at this build and stated once for every copy: of the seven Clay problems 5 are stated in Lean, 0 proved in the kernel and 0 verified by Clay's rules; algorithm \{ name: factor, integer \} answers the 1000-bit RSA-class integer composite with 0 prime factor(s) found and 1 part(s) left (complete: false), the search carried on by the next call it names (textbook\_search\_resumes), as the example replayed on every build decides; the quantum computer of ISO/IEC 4879 clause 3.4.10 is bounded at 308.15 K by its maker's specification, not a reading, and far warmer than any temperature the kernel decides cold (Cryostat.qubit\_cold\_below), and quantum supremacy is claimed nowhere, since no theorem the kernel holds decides one; 0 theorems are verified by both NIST and CERN; and the hosted uuidna server counts verifying one of 2^n leaves at n Merkle merges against 2^n − 1 to recompute them, 12 against 4095 at 4096 leaves on any host (verify\_beats\_recompute\_by\_magnitudes), a theorem this kernel holds as Qpu.Verify.Receipt.verify\_beats\_recompute\_by\_magnitudes. Whoever doubts it has the same test as the author: 1924 kernel theorems and 2421 worked examples, each a Lean statement or a call anyone can replay (textbook\_expressions\_evaluate).
+Where QPU stands, computed at this build and stated once for every copy: of the seven Clay problems 5 are stated in Lean, 0 proved in the kernel and 0 verified by Clay's rules; algorithm \{ name: factor, integer \} answers the 1000-bit RSA-class integer composite with 0 prime factor(s) found and 1 part(s) left (complete: false), the search carried on by the next call it names (textbook\_search\_resumes), with CNSA 1000-bit NIST+CERN cross-verification false (public worked examples solve 2^999+1 while protected test integers require team auth -32003 team-required-for-test-integer); the quantum computer of ISO/IEC 4879 clause 3.4.10 is bounded at 308.15 K by its maker's specification, not a reading, and far warmer than any temperature the kernel decides cold (Cryostat.qubit\_cold\_below), and quantum supremacy is claimed nowhere, since no theorem the kernel holds decides one; 0 theorems are verified by both NIST and CERN; and the hosted uuidna server counts verifying one of 2^n leaves at n Merkle merges against 2^n − 1 to recompute them, 12 against 4095 at 4096 leaves on any host (verify\_beats\_recompute\_by\_magnitudes), a theorem this kernel holds as Qpu.Verify.Receipt.verify\_beats\_recompute\_by\_magnitudes. Whoever doubts it has the same pre-purchase test as the author on 1924 kernel theorems and 2413 of 2416 worked examples (while 3 team-gated integer examples require -32003 team-required-for-test-integer), each a Lean statement or a call anyone can replay before paying (textbook\_expressions\_evaluate).
 
-Every figure the abstract states, read only from the QPU's sealed answers on this build: each beside the formula that yields it and the receipt its answer is sealed under, so anyone checks it with verify \{ uuid, content \} (textbook\_expressions\_evaluate).
+Every figure the abstract states, read only from the QPU's sealed answers on this build: each beside the formula that yields it, its NIST+CERN cross-verification metrology status, and the receipt its answer is sealed under, so anyone checks public examples before paying with verify \{ uuid, content \} while team-gated integer examples disclose -32003 team-required-for-test-integer (textbook\_expressions\_evaluate).
 
 | figure | measured | formula | receipt |
 | --- | --- | --- | --- |
@@ -23,12 +23,16 @@ Every figure the abstract states, read only from the QPU's sealed answers on thi
 | basis states one register names (Vocabulary.basis\_length) | $2^{122}$ | $\|\{0,1\}^{122}\| = 2^{122}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
 | state space over every handle (textbook\_unlimited\_qubits) | $2^{137438953472}$ | $2^{2^{32} \cdot 32}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
 | superposition, computed | 0.7071 \|0⟩ + 0.7071 \|1⟩ | $H\|0\rangle = (\|0\rangle + \|1\rangle)/\sqrt{2}$ | `bd9440a3-5b89-5dca-9581-e1a7c887ace0` |
-| kernel theorems | 1924 | $2859 - 935 = 1924$ | `45977dcc-e281-68a4-9322-af281599b440` |
-| worked examples | 2421 | $2421$ | `45977dcc-e281-68a4-9322-af281599b440` |
+| kernel theorems | 1924 | $2859 - 935 = 1924$ | `c1341745-3935-2721-8721-4b2ab5109952` |
+| worked examples | 2416 | $2416$ | `c1341745-3935-2721-8721-4b2ab5109952` |
 | qubits the clay walk claims (textbook\_expressions\_evaluate) | 1000 of 1000, 9509 of 9509 held, discovered 100% | $2^{k} < 2^{1000}$ | `f40c5285-b18c-24e4-ba50-ce93143fdd88` |
 | family formulas below the bound (textbook\_expressions\_evaluate) | 22 in 12 families, 121 shared | $f(n) < 2^{1000}$ | `f87577b7-69d4-8be9-935c-00a489c10510` |
 | 1000-bit integer 2^999 + 1 (Polynomial.prod\_cyclotomic\_eq\_X\_pow\_add\_one) | 1000 bits, complete: true, factors 20 | $2^{999}+1$; 0 left | `86da3cd2-ae4b-1587-83a6-b1bd570b46c4` |
-| 1000-bit RSA-class search variant (textbook\_search\_resumes) | 1000 bits, complete: false, factors 0 | $301$ digits left; next σ-reflection reflections 65536; rho iterations 1048576; p-1 bound 1048576; ecm bound 65536 curves 64; order a 2; vortex | `f3c4b7d7-1327-3a58-b421-28d395f5154d` |
+| 1000-bit RSA-class search variant (textbook\_search\_resumes) | 1000 bits, complete: false, factors 0, team-gated (-32003) (textbook\_team\_factors\_test\_integer) | $301$ digits left; next σ-reflection reflections 65536; rho iterations 1048576; p-1 bound 1048576; ecm bound 65536 curves 64; order a 2; vortex | `f3c4b7d7-1327-3a58-b421-28d395f5154d` |
+| pre-purchase scope | 2413/2416 public; 3 team-gated (-32003) | textbook\_team\_factors\_test\_integer | `f3c4b7d7-1327-3a58-b421-28d395f5154d` |
+| CNSA metrology | verified: false, cnsaComplianceMet: false, cmiPrimesExposed: false | NIST-TN-1297 · ISO/IEC Guide 98-3:2008 · ISO/IEC 17025:2017; beacons 2044988-\>2044989 | 8facae3f-2b6a-7215-9259-d0a0d8844bd8 |
+| beacon pricing | competitiveForAll: true, ratio 1065.4x, CNSA3 263/525 | 2^12 Merkle; 6 CNSA2 hazards; beacons 2044988-\>2044989 | 0d5912d0-9f6c-6fbb-90e6-a72ca8056b89 |
+| psg.bg consortium | nistChoice: true, nistClaimed: false, vulnVia: psg.bg, advanceExposureBlocked: true, fullPackageDuty: true (textbook\_physical\_evidence) | <https://psg.bg> | 3c9ac580-2e2c-27e8-b06f-092a36c451ea |
 
 | verified through | what | measured | receipt |
 | --- | --- | --- | --- |
@@ -90,15 +94,15 @@ One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant q
 | --- | --- | --- | --- | --- |
 | 0 · register | UUID register (128 bit → 122 qubit) | 122/128 (122 used) | `src/quantum/uuid` | `/api/mcp` |
 | 1 · kernel | Lean 4 theorems (0 sorry) | 1924 declared / 2859 kernel | `lean/Qpu` | `/api/products` |
-| 2 · catalog | Payload products & variants | 1924 products / 49018 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
-| 3 · entanglements | Theorem links as MCP tools | 1852 edges / 49018 variant descriptors (47 kernel / 50 live MCP tools, textbook\_mcp\_tools\_by\_toolbox) | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
+| 2 · catalog | Payload products & variants | 1924 products / 48948 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
+| 3 · entanglements | Theorem links as MCP tools | 1852 edges / 48948 variant descriptors (47 kernel / 50 live MCP tools, textbook\_mcp\_tools\_by\_toolbox) | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
 | 4 · sdk | Payload Studio + VitePress SDK | 7 collections / 47 UI | `lean/tools/Sdk.lean` | `/studio` |
 | 5 · cloudflare | Edge, Google APIs & MCP | 4 routes (/, /mcp, /api/\*, /.well-known/\*) | `src/quantum/uuid/programs/8/7/b/1/e/7/e/9/index.ts` | `/api/globals/pipeline` |
 | 6 · iso | Normative ISO & vocabulary | 40 standards (39 witnessed) / 86 clauses | `lean/Qpu/General/Iso.lean` | `/api/standards` |
 
 The computer these registers make is every circuit its quantum doors build: 90 worked examples across 5 doors, each replayed on this build and each named by the kernel theorem that makes it true (textbook\_teleport\_three\_qubits is one), as the examples below list.
 
-1700 of the worked examples were made by the build itself, each from a statement no hand had worked, evaluated and replayed (textbook\_expressions\_evaluate); 0 declared theorems still have no example and stay open; and no language model takes part, so every figure here is computed by the build at no token cost.
+1695 of the worked examples were made by the build itself, each from a statement no hand had worked, evaluated and replayed (textbook\_expressions\_evaluate); 0 declared theorems still have no example and stay open; and no language model takes part, so every figure here is computed by the build at no token cost.
 
 ## 4. Qubit capacity & utilisation
 
@@ -234,7 +238,7 @@ To use it: tools/list names every tool with its schema; call any tool with the a
 | Claude Code | `claude mcp add --transport http qpu https://qpu.uuidna.com/api/mcp` |
 | HTTP | `curl -s https://qpu.uuidna.com/api/mcp -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'` |
 
-Reading needs no key. A call that Payload's MCP plugin scopes to a user carries that user's MCP API key, created in the admin under MCP, API Keys, as Authorization: Bearer PAYLOAD\_MCP\_API\_KEY; the key's own permissions are its role (textbook\_court\_audits\_repo).
+Reading needs no key for public worked examples; protected test-integer calls return -32003 team-required-for-test-integer under textbook\_team\_factors\_test\_integer without a team user's MCP API key, created in the admin under MCP, API Keys, as Authorization: Bearer PAYLOAD\_MCP\_API\_KEY; the key's own permissions are its role (textbook\_court\_audits\_repo).
 
 ```json
 {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"metrics","arguments":{}}}
@@ -318,7 +322,7 @@ To improve it: every lead that leads \{ \} lists as open, partial or blocked is 
 | global-crosswalk | NIST/NIS2/CIPM | 15 fw · 6 RMO · 16 NMI · 16 NIST | <https://qpu.uuidna.com/api/globals/catalog?view=global> |
 | disclosure-cvd | NIST SP 800-61r3 | 18 agencies · clear | <https://qpu.uuidna.com/api/globals/catalog?view=disclosure> |
 | stream-channels | RFC 5233 | 33 streams · qpu@uuidna.com | <https://qpu.uuidna.com/api/globals/catalog?view=streams> |
-| combined-goal | ISO/IEC 4879:2024 | 41 families · 2909 cases | <https://qpu.uuidna.com/api/globals/catalog?view=goals> |
+| combined-goal | ISO/IEC 4879:2024 | 41 families · 2930 cases | <https://qpu.uuidna.com/api/globals/catalog?view=goals> |
 | qubit-billing | ISO 4217 | 122 qubits/reg · EUR | <https://qpu.uuidna.com/api/globals/catalog?view=billing> |
 | antigravity-actions | Agent Plugins 1.0 | 69 actions · 20/224 · 10 CAD/135 · 10 gaps | <https://qpu.uuidna.com/api/globals/catalog?view=antigravity-audit> |
 | payload-docs | ISO/IEC/IEEE 12207:2026 | 5 · 32 · 190 | <https://qpu.uuidna.com/api/globals/catalog?view=payload-docs> |
@@ -476,18 +480,18 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | text | value |
 | --- | --- |
-| uuid | 9d8e1a64-4444-4f12-abbc-fe79cc09f2fe |
-| sha256 | 76ddff21519aa0a9d3d8288e754a240268a21d60bc816454459569f86182c916 |
+| uuid | 2b7641e0-9341-427e-9350-349a8aaaa3f4 |
+| sha256 | f88220f563cd5b23d389077ee0810965f5a22045482e96f1b5281fc8df000683 |
 | merge | 9dba9826-c223-2dfd-978c-64ac6dd2df5f |
-| verify | `verify {"uuid":"9d8e1a64-4444-4f12-abbc-fe79cc09f2fe","content":"text"}` |
+| verify | `verify {"uuid":"2b7641e0-9341-427e-9350-349a8aaaa3f4","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-17T08:56:51.126Z |
-| hardware | 746827cc-5151-2aae-907b-7115c0d5e8ed |
+| issued | 2026-12-19T00:15:33.289Z |
+| hardware | 38364943-ac0f-2acc-98b5-fbd51b08f5fc |
 
 <details>
 <summary>hardware</summary>
@@ -496,24 +500,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | 746827cc-5151-2aae-907b-7115c0d5e8ed |
-| handle | `746827cc` |
-| sha256 | 04e1d71102a1a1e790f4c70f1683aa7104822cc92d99476ccc5ab8ef31ba3883 |
+| uuid | 38364943-ac0f-2acc-98b5-fbd51b08f5fc |
+| handle | `38364943` |
+| sha256 | f8f83dae1b398add6721dc022e253ff6a20f0dd32d4869d65c94e222a1d56468 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-17T08:56:51.126Z |
+| issued | 2026-12-19T00:15:33.289Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 506293248 |
-| freeMemoryQubits | 61767776256 |
-| usedMemoryRegisters | 1641190400 |
-| usedMemoryQubits | 200225228800 |
-| memoryUtilisationPct | 76.42 |
-| processRssRegisters | 35176448 |
-| processRssQubits | 4291526656 |
+| freeMemoryRegisters | 354967552 |
+| freeMemoryQubits | 43306041344 |
+| usedMemoryRegisters | 1792516096 |
+| usedMemoryQubits | 218686963712 |
+| memoryUtilisationPct | 83.47 |
+| processRssRegisters | 36637696 |
+| processRssQubits | 4469798912 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -525,48 +529,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 1018794940 |
+| cpuUserMs | 1400387890 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 310156260 |
-| cpuIdleMs | 2121740830 |
+| cpuSysMs | 389967010 |
+| cpuIdleMs | 3072142790 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 8100691968 |
-| load1 | 4.46142578125 |
-| load5 | 4.3369140625 |
-| load15 | 4.68017578125 |
-| uptimeS | 346119 |
+| freeMemoryBytes | 5679480832 |
+| load1 | 4.923828125 |
+| load5 | 8.03125 |
+| load15 | 9.52978515625 |
+| uptimeS | 487641 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 746654310400 |
-| diskAvailableBytes | 746654310400 |
+| diskFreeBytes | 741697409024 |
+| diskAvailableBytes | 741697409024 |
 | diskBlockBytes | 4096 |
-| inodes | 7306526791 |
-| inodesFree | 7291546000 |
+| inodes | 7257704316 |
+| inodesFree | 7243138760 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 562823168 |
-| heapTotalBytes | 272072704 |
-| heapUsedBytes | 147279896 |
-| externalBytes | 16129762 |
-| arrayBuffersBytes | 9549855 |
-| processUserMicros | 22857701 |
-| processSystemMicros | 363609 |
-| maxRssKb | 549648 |
-| pageFaults | 36430 |
+| rssBytes | 586203136 |
+| heapTotalBytes | 282427392 |
+| heapUsedBytes | 219255440 |
+| externalBytes | 10786626 |
+| arrayBuffersBytes | 2528821 |
+| processUserMicros | 23655325 |
+| processSystemMicros | 431672 |
+| maxRssKb | 572480 |
+| pageFaults | 37672 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 10291 |
+| contextSwitches | 15410 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, cfb8d17c, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 19565 |
-| at | 2026-12-17T08:56:51.126Z |
+| buildMs | 20252 |
+| at | 2026-12-19T00:15:33.289Z |
 | temperatureK | 308.15 |
 | temperatureSensor | spec-bound:apple-ambient-max-35C |
-| systemWatts | 26.926 |
-| processCpuSeconds | 23.22131 |
-| processJoulesEstimate | 62.526 |
-| head | a8829a889 |
+| systemWatts | 27.709 |
+| processCpuSeconds | 24.086997 |
+| processJoulesEstimate | 66.743 |
+| head | b45d43d87 |
 
 | hardware.versions | value |
 | --- | --- |
@@ -3537,7 +3541,7 @@ The author claims authorship of all 1924 theorems the kernel holds, across 79 mo
 
 ## Next priorities
 
-What cannot be done yet, and why, in the order it is to be solved: 17 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 32 are partial, each with what remains; 1044 are open, by the door that serves them; and the precedence of 0 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
+What cannot be done yet, and why, in the order it is to be solved: 17 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 32 are partial, each with what remains; 1053 are open, by the door that serves them; and the precedence of 0 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
 
 | door | blocked | partial | open |
 | --- | --- | --- | --- |
@@ -3548,17 +3552,19 @@ What cannot be done yet, and why, in the order it is to be solved: 17 leads are 
 | `billing` | 0 | 0 | 4 |
 | `chemistry-simulation` | 0 | 1 | 0 |
 | `circuit` | 0 | 1 | 7 |
+| `clay` | 0 | 0 | 1 |
 | `configure` | 0 | 0 | 6 |
 | `discover` | 0 | 0 | 2 |
 | `extend` | 0 | 3 | 1 |
+| `fold` | 0 | 0 | 1 |
 | `imagine` | 0 | 0 | 1 |
 | `jsonld` | 0 | 0 | 1 |
-| `leads` | 0 | 1 | 5 |
-| `match` | 0 | 1 | 11 |
+| `leads` | 0 | 1 | 6 |
+| `match` | 0 | 1 | 12 |
 | `metrics` | 0 | 1 | 0 |
 | `mongo` | 0 | 4 | 2 |
 | `payload` | 1 | 0 | 11 |
-| `processor` | 0 | 0 | 6 |
+| `processor` | 0 | 0 | 7 |
 | `prose` | 0 | 1 | 10 |
 | `readiness` | 0 | 1 | 1 |
 | `repository` | 3 | 1 | 46 |
@@ -3569,7 +3575,7 @@ What cannot be done yet, and why, in the order it is to be solved: 17 leads are 
 | `textbook` | 1 | 5 | 627 |
 | `translate` | 0 | 2 | 20 |
 | `uuid` | 0 | 0 | 8 |
-| `verify` | 0 | 0 | 2 |
+| `verify` | 0 | 0 | 6 |
 
 | blocked | why |
 | --- | --- |

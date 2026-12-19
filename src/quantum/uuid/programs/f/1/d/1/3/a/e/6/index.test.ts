@@ -11,6 +11,7 @@ import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { TEST_INTEGER_DECIMAL } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { createAuthorizedReleaseTeamContext } from '../../../../../../../../sdk/payload/runtime/index.ts'
+import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -64,7 +65,13 @@ test('a command that leaves every gate to decide passes, and a tool with no comm
     'bash -c "ls"',
     'echo x > out.txt',
     'cat $(ls)',
+    'node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts next --offline',
+    'node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts next --fast',
+    'node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts commit --no-verify -m x',
+    'node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts commit --force -m x',
   ]) assert.equal(judge(command).holds, false, command)
+  assert.equal(judge('node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts next --full').holds, true)
+  assert.equal(judge('node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts commit -m "ban --offline hack"').holds, true)
   assert.equal(judge().holds, true)
 })
 
@@ -143,7 +150,7 @@ test('a Clay rule the compete door judges satisfied counts as met, so a problem 
 test('a kernel theorem whose statement is the problem as its witness states it counts as proved; its negation only where Clay accepts either, and never one resting on sorry', () => {
   // each witness is em on the problem, (S) ∨ ¬S as the index prints it, so S is its right side after ¬
   const stated = (key: string) => { const w = THEOREMS.find((t) => t.key === key)!.statement.replace(/\s+/g, ' ').trim(), s = w.slice(w.length - (w.length - 6) / 2); assert.equal(w, `(${s}) ∨ ¬${s}`); return s }
-  const theorem = (key: string, statement: string, axioms = ['propext', 'Classical.choice', 'Quot.sound']) => ({ key, module: 'Qpu.General.Millennium', hex: '', statement, tex: '', axioms, deps: [], bound: false })
+  const theorem = (key: string, statement: string, axioms = ['propext', 'Classical.choice', 'Quot.sound']) => ({ key, module: 'Qpu.General.Millennium', handle: '', hex: '', statement, tex: '', axioms, deps: [], bound: false })
   const theorems = [...THEOREMS,
     theorem('Millennium.poincare', stated('Millennium.poincare_stated')),
     theorem('Millennium.not_pEqualsNP', `¬${stated('Millennium.pEqualsNP_stated')}`),
@@ -192,10 +199,17 @@ test('every gate is an ISO quality gate itself, decided by a kernel theorem, aud
   for (const [rules, base, holds] of [[[], false, true], [['non_fast_forward'], false, true], [['pull_request', 'non_fast_forward'], false, false], [null, false, true], [null, true, false]] as const) assert.equal(admitted.decide({ remote: [{ ref: 'refs/heads/x', base, rules }] }).holds, holds)
 })
   // green names the run whose receipt it read, by the receipt's address and time, so a verdict that does not move is traced to its run
-  const green = WORKFLOW_RULES.find((r) => r.rule === 'green')!, run = green.decide({ receipt: { steps: [{ name: 'a', status: 'green' }], run: THEOREMS[0]!.key, date: THEOREMS[1]!.key } })
+  const green = WORKFLOW_RULES.find((r) => r.rule === 'green')!, run = green.decide({ receipt: { steps: [{ name: 'a', status: 'green', receipt: uuid('a') }], run: THEOREMS[0]!.key, date: THEOREMS[1]!.key } })
   assert.ok(run.holds === true && run.evidence.includes(THEOREMS[0]!.key) && run.evidence.includes(THEOREMS[1]!.key), run.evidence)
   // a receipt that names no run reads as before: the run's sentence is added to the evidence, never put in place of it
-  const plain = green.decide({ receipt: { steps: [{ name: 'a', status: 'green' }] } }).evidence; assert.ok(run.evidence.startsWith(plain) && run.evidence.length > plain.length, plain)
+  const plain = green.decide({ receipt: { steps: [{ name: 'a', status: 'green', receipt: uuid('a') }] } }).evidence; assert.ok(run.evidence.startsWith(plain) && run.evidence.length > plain.length, plain)
+  const missing = green.decide({ receipt: { steps: [{ name: 'a', status: 'green' }] } })
+  assert.equal(missing.holds, false, missing.evidence)
+  assert.ok(missing.evidence.includes('unreceipted: a'), missing.evidence)
+  const uid = uuid('a'), badId = uid.slice(0, 14) + (uid[14] === '4' ? '0' : '4') + uid.slice(15)
+  const tampered = green.decide({ receipt: { steps: [{ name: 'a', status: 'green', receipt: badId }] } })
+  assert.equal(tampered.holds, false, tampered.evidence)
+  assert.ok(tampered.evidence.includes('unreceipted: a'), tampered.evidence)
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a receipt's signature is verified by the ML-DSA set it names, so an ML-DSA-87 receipt verifies under an ML-DSA-87 signer, and a set FIPS 204 does not define is refused. */
 test('a receipt\'s signature is verified by the ML-DSA set it names, so an ML-DSA-87 receipt verifies under an ML-DSA-87 signer, and a set FIPS 204 does not define is refused', () => {
@@ -426,4 +440,82 @@ test('releaseConditions exercises the protected 1000-bit test integer under auth
   })
   assert.equal(rel.examples.holds, true)
   assert.equal(rel.bits, BigInt(TEST_INTEGER_DECIMAL).toString(2).length)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: extended SHELL_HACKS, decidePreToolWorkflow, auditGitBypassBreaches, and test-change-explained gate close agent bypass vectors. */
+test('extended SHELL_HACKS, decidePreToolWorkflow, auditGitBypassBreaches, and test-change-explained gate close agent bypass vectors', async () => {
+  const { WORKFLOW_RULES, auditGitBypassBreaches, auditTestChangeExplanation, decidePreToolWorkflow } = await import('./index.ts')
+
+  // Extended SHELL_HACKS reject git/env/runner bypass flags
+  for (const cmd of [
+    'node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts next --offline',
+    'node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts next --fast',
+    'node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts commit --no-verify -m x',
+    'node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts commit --amend -m x',
+    'git merge -s ours origin/main',
+    'HUSKY=0 git commit -m x',
+    'QPU_HOLD=1 git commit -m x',
+  ]) {
+    const d = decidePreToolWorkflow({ tool: { name: 'run_command', writes: null, command: cmd } })
+    assert.equal(d.allowed, false, cmd)
+    assert.ok(d.violated.includes('unbypassed'), cmd)
+  }
+
+  // doored refuses repo-tree writes (including normalized .agents subdir when writes === 'tree')
+  const treeWrite = decidePreToolWorkflow({ tool: { name: 'Edit', writes: 'tree' } })
+  assert.equal(treeWrite.allowed, false)
+  assert.ok(treeWrite.violated.includes('doored'))
+
+  // 6-vector git bypass breach audit: clean vs every single breach vector
+  const clean = auditGitBypassBreaches({
+    hookCwd: '/repo/.agents',
+    repoRoot: '/repo',
+    treeRootNormalized: true,
+    preToolImportsFullBarrel: false,
+    localSettingsContent: '{}\n',
+    workflowFiles: {
+      '.github/workflows/ci.yml': 'run: pnpm run next\n',
+      '.github/workflows/cron.yml': 'run: pnpm run next --offline\n',
+    },
+    reflogLines: ['abc commit: clean feature commit'],
+    hookScripts: { '.githooks/pre-commit': 'node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts hook pre-commit\n' },
+  })
+  assert.equal(clean.holds, true)
+  assert.equal(clean.cleanCount, 6)
+  assert.equal(clean.totalVectors, 6)
+
+  assert.deepEqual(auditGitBypassBreaches({ hookCwd: '/repo/.agents', repoRoot: '/repo', treeRootNormalized: false }).breaches, ['cwd-subpath-doored-bypass'])
+  assert.deepEqual(auditGitBypassBreaches({ preToolImportsFullBarrel: true }).breaches, ['pre-tool-full-barrel-deadlock'])
+  assert.deepEqual(auditGitBypassBreaches({ localSettingsContent: '{"permissions":{"allow":["Bash(*)"]}}' }).breaches, ['local-settings-override-crack'])
+  assert.deepEqual(auditGitBypassBreaches({ workflowFiles: { '.github/workflows/ci.yml': 'pnpm run next --offline --fast' } }).breaches, ['ci-or-cli-hack-flags'])
+  assert.deepEqual(auditGitBypassBreaches({ reflogLines: ['def commit (amend): fix'] }).breaches, ['git-history-rewrite-or-ours-merge'])
+  assert.deepEqual(auditGitBypassBreaches({ hookScripts: { '.githooks/pre-commit': 'git commit --no-verify' } }).breaches, ['hook-integrity-tamper'])
+
+  // test-change-explained bans .skip/.todo and requires Test-Failure-Explanation: on removed/altered assertions
+  const skipDiff = ['+++ b/src/foo.test.ts', '+test.' + 'skip("broken", () => {})', ''].join('\n')
+  assert.equal(auditTestChangeExplanation({ diff: skipDiff, message: 'Fix\n\nTest-Failure-Explanation: even with note skip is banned' }).holds, false)
+  const modDiff = '+++ b/src/foo.test.ts\n-  assert.equal(x, 1)\n+  assert.equal(x, 2)\n'
+  assert.equal(auditTestChangeExplanation({ diff: modDiff, message: 'Fix foo' }).holds, false)
+  assert.equal(auditTestChangeExplanation({ diff: modDiff, message: 'Fix foo\n\nTest-Failure-Explanation: expected updated after fixing off-by-one bug' }).holds, true)
+
+  const rule = WORKFLOW_RULES.find((r) => r.rule === 'test-change-explained')!
+  assert.ok(rule)
+  assert.equal(rule.decide({ staged: { diff: modDiff }, message: 'Fix foo' }).holds, false)
+  assert.equal(rule.decide({ staged: { diff: modDiff }, message: 'Fix foo\n\nTest-Failure-Explanation: expected updated after fixing off-by-one bug' }).holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: auditStagedShadcnDiff and strict-shadcn rule gate UI patches and staged diffs in realtime. */
+test('auditStagedShadcnDiff and strict-shadcn rule gate UI patches and staged diffs in realtime', async () => {
+  const { auditStagedShadcnDiff, gateTheGates, WORKFLOW_RULES } = await import('./index.ts')
+  const shadcnRule = WORKFLOW_RULES.find((r) => r.rule === 'strict-shadcn')!
+  assert.ok(shadcnRule)
+  assert.deepEqual(gateTheGates(), [])
+  const cleanDiff = '+++ b/scripts/site.ts\n+<button data-slot="button" type="button">OK</button>\n'
+  assert.equal(auditStagedShadcnDiff(cleanDiff).holds, true)
+  assert.equal(shadcnRule.decide({ staged: { diff: cleanDiff } }).holds, true)
+  const inlineDiff = '+++ b/scripts/site.ts\n+<div style="color:red"><button data-slot="button" type="button">Bad</button></div>\n'
+  assert.equal(auditStagedShadcnDiff(inlineDiff).holds, false)
+  const bareDiff = '+++ b/scripts/site.ts\n+<div class="bg-blue-500"><button type="button">Bad</button></div>\n'
+  assert.equal(auditStagedShadcnDiff(bareDiff).holds, false)
+  assert.equal(shadcnRule.decide({ staged: { diff: bareDiff } }).holds, false)
 })

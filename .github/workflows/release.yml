@@ -69,7 +69,7 @@ jobs:
       - name: stable, the capacity utilised in full without entropy
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"stable":{"listing":{"$run":{"cmd":"git","args":["ls-files","src/quantum","scripts"]}}}}' --json
       - name: Run QPU next command before cutting the release
-        run: pnpm run next -- --offline --fast
+        run: pnpm run next
       - name: generated release artefacts match this tree
         run: |
           node --input-type=module -e "

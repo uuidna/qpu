@@ -4,6 +4,8 @@
 !/archive/.gitkeep
 # the workspaces a session works in beside the tree: each is a checkout of its own branch, never content of this one
 /.claude/worktrees/
+/.claude/settings.local.json
+/.claude/.cc-writes/
 
 /src/docs
 /preview-runtimes/v4/src/generated

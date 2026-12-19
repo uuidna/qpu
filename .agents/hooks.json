@@ -8,7 +8,7 @@
     ]
   },
   "qpu-gate": {
-    "enabled": false,
+    "enabled": true,
     "PreToolUse": [
       {
         "matcher": "write_file|edit_file|run_command|invoke_subagent|run_workflow",

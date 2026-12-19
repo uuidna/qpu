@@ -7,7 +7,9 @@ import { headOf, timedCheck } from '../../../../../../../../d/e/7/d/b/7/1/6/inde
 import type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 
 export type Rpc = { jsonrpc: '2.0'; id?: number | string | null; method: string; params?: unknown }
-import { THEOREMS, THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
+import { HANDLE_OF_THEOREM, THEOREMS, THEOREM_BY_HANDLE, THEOREM_HANDLES, THEOREM_KEYS, UNIQUE_THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
+import { NIST_ACVP_LEAN_RECEIPTS } from '../../../../../../../../nist/index.ts'
+import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { uuid, seal, handleOf, canonicalText, answerDigest, releaseWorkerCaches } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
@@ -822,11 +824,11 @@ export const auditPrograms = (paths: unknown, files?: Readonly<Record<string, st
  *  run of the compiler is also the type check: an error of another kind, or a line the compiler did not write, does not hold */
 export const removeDead = (output: string, files?: Readonly<Record<string, string>>) => {
   const found = [...output.matchAll(/^(\S+?)\((\d+),(\d+)\): error TS(6133|6192|6196|6198|6199): (?:'([^']+)')?/gm)].map((m) => ({ file: m[1]!, line: Number(m[2]), col: Number(m[3]), code: m[4]!, name: m[5] ?? null }))
-  const lines = output.split('\n').filter((l) => l.trim() && !/^\s/.test(l)), errors = lines.filter((l) => /^(?:\S+?\(\d+,\d+\): )?error TS\d+:/.test(l)).length - found.length
+  const lines = output.split('\n').filter((l) => l.trim() && !/^\s/.test(l)), typeErrors = lines.filter((l) => /^(?:\S+?\(\d+,\d+\): )?error TS\d+:/.test(l) && !/error TS(6133|6192|6196|6198|6199):/.test(l)), errors = lines.filter((l) => /^(?:\S+?\(\d+,\d+\): )?error TS\d+:/.test(l)).length - found.length
   const holds = errors === 0 && lines.every((l) => /^(?:\S+?\(\d+,\d+\): )?error TS\d+:/.test(l))
   const leads = found.map((f) => ({ id: `dead:${f.file}:${f.line}:${f.col}`, statement: `${f.name ?? 'an import declaration'} is declared and never read`, status: 'open' as const, tool: 'audit' as const }))
   const paths = [...new Set(found.map((f) => f.file))]
-  if (!files) return { phase: 'dead' as const, findings: found.length, errors, holds, fixed: 0, left: found.length, leads, readList: paths, theorem: 'textbook_dead_removed', says: `${found.length} never read in ${paths.length} file(s)` }
+  if (!files) return { phase: 'dead' as const, findings: found.length, errors, holds, fixed: 0, left: found.length, leads, readList: paths, ...(typeErrors.length ? { typeErrors } : {}), theorem: 'textbook_dead_removed', says: `${found.length} never read in ${paths.length} file(s)` }
   const out: { path: string; text: string }[] = []; let fixed = 0
   for (const path of paths) {
     const text = files[path]; if (typeof text !== 'string') continue
@@ -853,7 +855,7 @@ export const removeDead = (output: string, files?: Readonly<Record<string, strin
     const next = lines.filter((x): x is string => x !== null).join('\n')
     if (next !== text) out.push({ path, text: next })
   }
-  return { phase: 'dead' as const, findings: found.length, errors, holds, fixed, left: found.length - fixed, leads, files: out, theorem: 'textbook_dead_removed', says: proseFill(PROSE.quantumProcessingAudit_says70, fixed, found.length, found.length - fixed) }
+  return { phase: 'dead' as const, findings: found.length, errors, holds, fixed, left: found.length - fixed, leads, files: out, ...(typeErrors.length ? { typeErrors } : {}), theorem: 'textbook_dead_removed', says: proseFill(PROSE.quantumProcessingAudit_says70, fixed, found.length, found.length - fixed) }
 }
 /** The one table's hits in a text, the notations set aside marked: every scanner reads the table through this */
 const leakHits = (text: string) => LEAK_PATTERNS.flatMap((p) => [...text.matchAll(p.re)].map((m) => ({ kind: p.kind, aside: NOT_A_LEAK(p.kind, m[0]) })))
@@ -1029,7 +1031,7 @@ export const runAudit = (handle: (m: Rpc, decided?: boolean, trustedAuth?: TeamF
   // a textbook theorem enters the kernel index one run after the lean step checks it (purify), so the table counts as declared
   const declared = (key: string) => THEOREM_KEYS.has(key) || TEXTBOOK_THEOREMS.some((t) => t.key === key)
   for (const e of backed) if (mine(examples.indexOf(e))) check(`theorem-exists:${e.id}`, declared(e.theorem!), THEOREM_KEYS.has(e.theorem!) ? `${e.theorem} is kernel-accepted (${THEOREMS.find((t) => t.key === e.theorem)?.statement})` : TEXTBOOK_THEOREMS.some((t) => t.key === e.theorem) ? proseFill(PROSE.quantumProcessingAudit_s83, e.theorem, TEXTBOOK_THEOREMS.find((t) => t.key === e.theorem)!.says) : proseFill(PROSE.quantumProcessingAudit_s84, e.theorem, THEOREMS.length))
-  checkOnce('examples-backed-by-theorems', true, proseFill(PROSE.quantumProcessingAudit_s85, backed.length, examples.length, backed.map((e) => `${e.id}→${e.theorem}`).join(', ') || 'none'))
+  checkOnce('examples-backed-by-theorems', backed.length === examples.length, proseFill(PROSE.quantumProcessingAudit_s85, backed.length, examples.length, backed.map((e) => `${e.id}→${e.theorem}`).join(', ') || 'none'))
   if (once) {
     const ids = new Set<string>()
     const dup = examples.filter((e) => (ids.has(e.id) ? true : (ids.add(e.id), false))).map((e) => e.id)
@@ -1040,6 +1042,117 @@ export const runAudit = (handle: (m: Rpc, decided?: boolean, trustedAuth?: TeamF
     const ax = linkAxioms(examples, TEXTBOOK_THEOREMS, new Set(THEOREM_KEYS ?? THEOREMS.map((t) => t.key)))
     checkOnce('textbook:axioms-linked', ax.complete, ax.says)
     checkOnce('example-ids-unique', dup.length === 0, dup.length ? `duplicates: ${dup.join(', ')}` : `${examples.length} unique ids`)
+
+    const seenUniqueHandles = new Set<string>()
+    const coveredUniqueKeys = new Set<string>()
+    const handleIssues: string[] = []
+    for (const u of UNIQUE_THEOREMS) {
+      if (!/^[0-9a-f]{8}$/.test(u.handle) || seenUniqueHandles.has(u.handle)) handleIssues.push(u.handle)
+      seenUniqueHandles.add(u.handle)
+      coveredUniqueKeys.add(u.key)
+      for (const a of u.aliases) coveredUniqueKeys.add(a)
+      if (THEOREM_BY_HANDLE.get(u.handle)?.key !== u.key) handleIssues.push(u.key)
+    }
+    for (const t of THEOREMS) {
+      if (t.handle !== t.hex.slice(0, 8) || !coveredUniqueKeys.has(t.key) || HANDLE_OF_THEOREM.get(t.key) !== t.handle) handleIssues.push(t.key)
+    }
+    const handlePartitionOk = handleIssues.length === 0 && UNIQUE_THEOREMS.length === THEOREM_HANDLES.size && coveredUniqueKeys.size === THEOREMS.length
+    checkOnce(
+      'lean:unique-handle-index',
+      handlePartitionOk,
+      handlePartitionOk
+        ? proseFill(PROSE.quantumProcessingAudit_uniqueHandleIndex, UNIQUE_THEOREMS.length, THEOREMS.length, THEOREMS.length - UNIQUE_THEOREMS.length)
+        : proseFill(PROSE.quantumProcessingAudit_uniqueHandleFail, handleIssues.slice(0, 5).join(', ')),
+    )
+
+    const allowedAuditAxioms = new Set(['propext', 'Classical.choice', 'Quot.sound'])
+    const registeredStated = new Set(['Millennium.poincare_stated', 'Millennium.pEqualsNP_stated', 'Millennium.navierStokes_stated', 'Millennium.birchSwinnertonDyer_stated', 'Millennium.hodge_stated', 'Millennium.yangMills_stated'])
+    const fakePattern = /\b(?:clayStatusTable|clayProblemClosed|clayCertificateAdmissible|thirdPartyCertified|fips140_3Accredited)\b/
+    const fakeLeanIssues: string[] = []
+    for (const t of THEOREMS) {
+      if (t.axioms.some((a) => !allowedAuditAxioms.has(a))) fakeLeanIssues.push(t.key)
+      const stmt = t.statement.replace(/\s+/g, ' ').trim()
+      const idx = stmt.indexOf(' ∨ ¬')
+      if (idx >= 0) {
+        const lhs = stmt.slice(0, idx).trim(), rhs = stmt.slice(idx + 4).trim()
+        if (rhs.length > 0 && (lhs === rhs || lhs === `(${rhs})`) && !registeredStated.has(t.key)) fakeLeanIssues.push(t.key)
+      }
+      if (fakePattern.test(t.key) || fakePattern.test(stmt)) fakeLeanIssues.push(t.key)
+    }
+    checkOnce(
+      'lean:no-faking-logic',
+      fakeLeanIssues.length === 0,
+      fakeLeanIssues.length === 0
+        ? proseFill(PROSE.quantumProcessingAudit_noFakingLean, THEOREMS.length, UNIQUE_THEOREMS.length)
+        : proseFill(PROSE.quantumProcessingAudit_fakingLeanFail, fakeLeanIssues.slice(0, 5).join(', ')),
+    )
+
+    const acvpEntries = Object.entries(ACVP.files as Record<string, { source?: string; bytes?: number; sha256?: string; file?: string }>)
+    const badAcvpPins = acvpEntries
+      .filter(([, p]) => !p?.source?.startsWith('https://') || !Number.isInteger(p?.bytes) || (p?.bytes ?? 0) <= 0 || !/^[0-9a-f]{64}$/.test(p?.sha256 ?? '') || !p?.file)
+      .map(([id]) => id)
+    const acvpReceiptsOk =
+      badAcvpPins.length === 0
+      && NIST_ACVP_LEAN_RECEIPTS.invalidPins.length === 0
+      && NIST_ACVP_LEAN_RECEIPTS.pinnedFiles === acvpEntries.length
+      && NIST_ACVP_LEAN_RECEIPTS.okSources === NIST_ACVP_LEAN_RECEIPTS.attestedSources
+      && NIST_ACVP_LEAN_RECEIPTS.uniqueReceiptHandles === NIST_ACVP_LEAN_RECEIPTS.attestedSources
+    checkOnce(
+      'nist:acvp-pins-and-receipts',
+      acvpReceiptsOk,
+      acvpReceiptsOk
+        ? proseFill(PROSE.quantumProcessingAudit_nistAcvpAudit, acvpEntries.length - badAcvpPins.length, acvpEntries.length, NIST_ACVP_LEAN_RECEIPTS.okSources, NIST_ACVP_LEAN_RECEIPTS.attestedSources, NIST_ACVP_LEAN_RECEIPTS.provedCases, NIST_ACVP_LEAN_RECEIPTS.uniqueReceiptHandles, NIST_ACVP_LEAN_RECEIPTS.unattestedPinnedFiles.length)
+        : proseFill(PROSE.quantumProcessingAudit_nistAcvpFail, [...badAcvpPins, ...NIST_ACVP_LEAN_RECEIPTS.invalidPins].slice(0, 5).join(', ') || String(NIST_ACVP_LEAN_RECEIPTS.okSources)),
+    )
+
+    const algebraToolSet = new Set(['css', 'fold', 'verify', 'clay'])
+    const toolCoins = [...names].filter((t) => algebraToolSet.has(t)).length
+    const toolCoils = names.size - toolCoins
+    const exampleCoins = backed.filter((e) => algebraToolSet.has(e.tool)).length
+    const exampleCoils = backed.length - exampleCoins
+    const theoremCoins = UNIQUE_THEOREMS.filter((u) => THEOREMS.find((t) => t.key === u.key)?.axioms.length === 0).length
+    const theoremCoils = THEOREMS.length - theoremCoins
+    const pinCoins = NIST_ACVP_LEAN_RECEIPTS.attestedProducts.length
+    const pinCoils = acvpEntries.length - pinCoins - badAcvpPins.length
+    const neitherItems: string[] = [
+      ...(backed.length < examples.length ? examples.filter((e) => !e.theorem).map((e) => `untheoremed-example:${e.id}`) : []),
+      ...(!handlePartitionOk ? handleIssues.map((h) => `handle:${h}`) : []),
+      ...fakeLeanIssues.map((f) => `fake-lean:${f}`),
+      ...badAcvpPins.map((b) => `bad-pin:${b}`),
+    ]
+    const totalCoinCount = toolCoins + exampleCoins + theoremCoins + pinCoins
+    const totalCoilCount = toolCoils + exampleCoils + theoremCoils + pinCoils
+    checkOnce(
+      'coin-coil:partition',
+      neitherItems.length === 0,
+      neitherItems.length === 0
+        ? proseFill(PROSE.quantumProcessingAudit_coinCoilPartition, totalCoinCount, totalCoilCount)
+        : proseFill(PROSE.quantumProcessingAudit_coinCoilFail, neitherItems.slice(0, 5).join(', ')),
+    )
+
+    const flipVersion = (id: string): string => {
+      const f = ((Number.parseInt(id[14]!, 16) ^ 1) & 0xf).toString(16)
+      return `${id.slice(0, 14)}${f}${id.slice(15)}`
+    }
+    const posNegFailures: string[] = []
+    let posNegPassed = 0
+    for (const t of THEOREMS) {
+      const primalAddr = uuid(canonicalText({ duality: 'primal', theorem: t.key, handle: t.handle, proverVerdict: 'accept' }))
+      const dualAddr = uuid(canonicalText({ duality: 'dual', theorem: t.key, handle: t.handle, proverVerdict: 'reject' }))
+      const forgedPrimal = uuid(canonicalText({ duality: 'primal', theorem: t.key, handle: t.handle, proverVerdict: 'reject' }))
+      const forgedDual = uuid(canonicalText({ duality: 'dual', theorem: t.key, handle: t.handle, proverVerdict: 'accept' }))
+      const posOk = seal(primalAddr).valid && seal(dualAddr).valid && primalAddr !== dualAddr && t.handle === t.hex.slice(0, 8)
+      const negOk = !seal(flipVersion(primalAddr)).valid && !seal(flipVersion(dualAddr)).valid && forgedPrimal !== primalAddr && forgedDual !== dualAddr
+      if (posOk && negOk) posNegPassed += 1
+      else if (posNegFailures.length < 6) posNegFailures.push(t.key)
+    }
+    checkOnce(
+      'products:variants-positive-negative',
+      posNegFailures.length === 0 && posNegPassed === THEOREMS.length,
+      posNegFailures.length === 0 && posNegPassed === THEOREMS.length
+        ? proseFill(PROSE.quantumProcessingAudit_productVariantsPosNeg, posNegPassed, THEOREMS.length, UNIQUE_THEOREMS.length, THEOREMS.length * 2)
+        : proseFill(PROSE.quantumProcessingAudit_productVariantsFail, posNegFailures.join(', ')),
+    )
 
     const servedWithoutTool = leads.filter((l) => l.status === 'served' && !(l.tool && names.has(l.tool)))
     checkOnce('leads:served-have-tools', servedWithoutTool.length === 0, servedWithoutTool.length ? servedWithoutTool.map((l) => `${l.id}→${l.tool ?? 'none'}`).join(', ') : proseFill(PROSE.quantumProcessingAudit_s88, leads.filter((l) => l.status === 'served').length))

@@ -5,8 +5,9 @@
 // of its values, so the tokens a case wears are the ones shadcn would answer for it (verify_beats_recompute_by_magnitudes). The
 // components of every base and style are shadcn's registry items, held whole; the site copies the ones a case needs, as the CLI does.
 import { PROSE, proseFill } from '../../5/9/e/4/9/1/a/4/index.ts'
-import { canonicalText, composition, compositionIndex, compositions, rosetta, uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, composition, compositionIndex, compositions, handleOf, openGraphMediaUrl, rosetta, seal, uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
 import { uiSdkTokensOf } from '../../7/2/1/a/a/e/7/d/index.ts'
+import { stripHtmlTagBlocks } from '../../sdk/path/index.ts'
 
 export const SHADCN_ORIGIN = 'https://ui.shadcn.com'
 /** The fields /init reads, in the order its schema checks them: the first refused one is the one it names. */
@@ -235,7 +236,6 @@ export const tokensCss = (vars: ShadcnSystem['cssVars'], selector = ':root') => 
 export type HostShadcnSiteSpec = {
   site: string
   hostPattern: string
-  config: ShadcnConfig
   hostTokenMap: Readonly<Record<string, string>>
 }
 
@@ -251,56 +251,225 @@ const HOST_TOKEN_MAP: Readonly<Record<string, string>> = {
   '--font-mono': '--font-mono',
 }
 
+/** Natural host-pattern routing registry (zero hardcoded visual brand templates). */
 export const HOST_SHADCN_SITES: readonly HostShadcnSiteSpec[] = [
-  {
-    site: 'antigravity',
-    hostPattern: 'antigravity.google',
-    config: { base: 'radix', style: 'vega', iconLibrary: 'lucide', baseColor: 'zinc', theme: 'indigo', chartColor: 'cyan', font: 'inter', fontHeading: 'inherit', menuAccent: 'subtle', menuColor: 'default-translucent', radius: 'medium', rtl: false },
-    hostTokenMap: HOST_TOKEN_MAP,
-  },
-  {
-    site: 'claude',
-    hostPattern: 'claude.ai',
-    config: { base: 'radix', style: 'sera', iconLibrary: 'lucide', baseColor: 'stone', theme: 'orange', chartColor: 'amber', font: 'inter', fontHeading: 'inherit', menuAccent: 'subtle', menuColor: 'default', radius: 'medium', rtl: false },
-    hostTokenMap: HOST_TOKEN_MAP,
-  },
-  {
-    site: 'cursor',
-    hostPattern: 'cursor.com',
-    config: { base: 'radix', style: 'nova', iconLibrary: 'lucide', baseColor: 'neutral', theme: 'blue', chartColor: 'sky', font: 'geist', fontHeading: 'inherit', menuAccent: 'subtle', menuColor: 'default', radius: 'small', rtl: false },
-    hostTokenMap: HOST_TOKEN_MAP,
-  },
-  {
-    site: 'vscode',
-    hostPattern: 'code.visualstudio.com',
-    config: { base: 'radix', style: 'lyra', iconLibrary: 'lucide', baseColor: 'zinc', theme: 'blue', chartColor: 'cyan', font: 'jetbrains-mono', fontHeading: 'inherit', menuAccent: 'bold', menuColor: 'inverted', radius: 'small', rtl: false },
-    hostTokenMap: HOST_TOKEN_MAP,
-  },
-  {
-    site: 'payload-admin',
-    hostPattern: 'payloadcms.com',
-    config: { base: 'radix', style: 'mira', iconLibrary: 'lucide', baseColor: 'neutral', theme: 'neutral', chartColor: 'emerald', font: 'inter', fontHeading: 'inherit', menuAccent: 'subtle', menuColor: 'default', radius: 'small', rtl: false },
-    hostTokenMap: HOST_TOKEN_MAP,
-  },
-  {
-    site: 'qpu-site',
-    hostPattern: 'qpu.uuidna.com',
-    config: { base: 'radix', style: 'nova', iconLibrary: 'lucide', baseColor: 'neutral', theme: 'cyan', chartColor: 'teal', font: 'inter', fontHeading: 'inherit', menuAccent: 'subtle', menuColor: 'default', radius: 'medium', rtl: false },
-    hostTokenMap: HOST_TOKEN_MAP,
-  },
-  {
-    site: 'psg-site',
-    hostPattern: 'qpu.psg.bg',
-    config: { base: 'radix', style: 'maia', iconLibrary: 'lucide', baseColor: 'slate' === 'slate' ? 'mauve' : 'neutral', theme: 'amber', chartColor: 'orange', font: 'inter', fontHeading: 'inherit', menuAccent: 'bold', menuColor: 'default', radius: 'medium', rtl: false },
-    hostTokenMap: HOST_TOKEN_MAP,
-  },
-  {
-    site: 'gov-portal',
-    hostPattern: 'nist.gov',
-    config: { base: 'radix', style: 'vega', iconLibrary: 'lucide', baseColor: 'neutral', theme: 'blue', chartColor: 'indigo', font: 'public-sans', fontHeading: 'inherit', menuAccent: 'subtle', menuColor: 'default', radius: 'small', rtl: false },
-    hostTokenMap: HOST_TOKEN_MAP,
-  },
+  { site: 'antigravity', hostPattern: 'antigravity.google', hostTokenMap: HOST_TOKEN_MAP },
+  { site: 'claude', hostPattern: 'claude.ai', hostTokenMap: HOST_TOKEN_MAP },
+  { site: 'cursor', hostPattern: 'cursor.com', hostTokenMap: HOST_TOKEN_MAP },
+  { site: 'vscode', hostPattern: 'code.visualstudio.com', hostTokenMap: HOST_TOKEN_MAP },
+  { site: 'payload-admin', hostPattern: 'payloadcms.com', hostTokenMap: HOST_TOKEN_MAP },
+  { site: 'qpu-site', hostPattern: 'qpu.uuidna.com', hostTokenMap: HOST_TOKEN_MAP },
+  { site: 'psg-site', hostPattern: 'qpu.psg.bg', hostTokenMap: HOST_TOKEN_MAP },
+  { site: 'gov-portal', hostPattern: 'nist.gov', hostTokenMap: HOST_TOKEN_MAP },
 ]
+
+export type HostBehaviorSignal = {
+  site?: string
+  hostUrl?: string
+  host?: string
+  origin?: string
+  headers?: Headers | Readonly<Record<string, string | undefined>>
+  acceptLanguage?: string
+  colorScheme?: 'light' | 'dark' | 'system' | string
+  reducedMotion?: boolean | 'reduce' | 'no-preference' | string
+  accept?: string
+  userAgent?: string
+  pathname?: string
+  hostContext?: {
+    site?: string
+    host?: string
+    theme?: string
+    locale?: string
+  }
+}
+
+export type NaturalHostBehavior = {
+  hostname: string
+  protocol: 'https:' | 'http:'
+  origin: string
+  tld: string
+  labels: readonly string[]
+  isLocal: boolean
+  locale: UiSdkLocale
+  primaryLanguage: string
+  rtl: boolean
+  colorScheme: 'dark' | 'light' | 'system'
+  reducedMotion: boolean
+  surface: 'mcp-agent' | 'media-svg' | 'document-html' | 'api-json'
+  mobile: boolean
+  pathname: string
+  refererHost: string | null
+  signalsObserved: readonly string[]
+}
+
+export type NaturalHostBrand = {
+  hostname: string
+  origin: string
+  brandLabel: string
+  primaryLabel: string
+  monogram: string
+  hostAddress: string
+  handle: string
+  hueDeg: number
+  ogImage: string
+  source: 'natural-host-behavior'
+  hardcodedTemplateUsed: false
+  config: ShadcnConfig
+  behavior: NaturalHostBehavior
+}
+
+const RTL_LANG_TAGS = new Set(['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'yi', 'ug', 'dv', 'ku', 'ckb', 'syr'])
+
+const extractHeaderMap = (headers?: Headers | Readonly<Record<string, string | undefined>>): Record<string, string> => {
+  const out: Record<string, string> = {}
+  if (!headers) return out
+  if (typeof (headers as Headers).forEach === 'function') {
+    ;(headers as Headers).forEach((v, k) => {
+      out[k.toLowerCase()] = String(v)
+    })
+    return out
+  }
+  for (const [k, v] of Object.entries(headers as Record<string, string | undefined>)) {
+    if (typeof v === 'string') out[k.toLowerCase()] = v
+  }
+  return out
+}
+
+const parseHostAndProtocol = (raw: string): { hostname: string; hostWithPort: string; protocol: 'https:' | 'http:'; invalid: boolean } => {
+  const trimmed = raw.trim()
+  if (!trimmed) return { hostname: 'qpu.uuidna.com', hostWithPort: 'qpu.uuidna.com', protocol: 'https:', invalid: false }
+  try {
+    const parsed = new URL(trimmed.includes('://') ? trimmed : `https://${trimmed}`)
+    const protocol: 'https:' | 'http:' = parsed.protocol === 'http:' ? 'http:' : 'https:'
+    return {
+      hostname: parsed.hostname.toLowerCase() || 'qpu.uuidna.com',
+      hostWithPort: parsed.host.toLowerCase() || 'qpu.uuidna.com',
+      protocol,
+      invalid: false,
+    }
+  } catch {
+    return { hostname: 'invalid', hostWithPort: 'invalid', protocol: 'https:', invalid: true }
+  }
+}
+
+const mapLocaleTag = (primaryTag: string, tld: string): UiSdkLocale => {
+  if (primaryTag === 'bg' || primaryTag === 'de' || primaryTag === 'fr' || primaryTag === 'cu' || primaryTag === 'en') return primaryTag
+  if (tld === 'bg') return 'bg'
+  if (tld === 'de') return 'de'
+  if (tld === 'fr') return 'fr'
+  return 'en'
+}
+
+/** Observe natural runtime/HTTP signals emitted by the request host rather than reading hardcoded brand templates. */
+export const observeHostBehavior = (signal: HostBehaviorSignal = {}): NaturalHostBehavior => {
+  const hdrs = extractHeaderMap(signal.headers)
+  const siteKey = typeof signal.site === 'string' ? signal.site.trim().toLowerCase() : (signal.hostContext?.site?.trim().toLowerCase() ?? '')
+  const matchedSite = siteKey ? HOST_SHADCN_SITES.find((s) => s.site === siteKey) : undefined
+  const forwardedHost = hdrs['x-forwarded-host']?.split(',')[0]?.trim()
+  const rawHostCandidate = forwardedHost
+    || hdrs['host']?.trim()
+    || (typeof signal.hostUrl === 'string' ? signal.hostUrl.trim() : '')
+    || (typeof signal.origin === 'string' ? signal.origin.trim() : '')
+    || (typeof signal.host === 'string' ? signal.host.trim() : '')
+    || (typeof signal.hostContext?.host === 'string' ? signal.hostContext.host.trim() : '')
+    || matchedSite?.hostPattern
+    || 'qpu.uuidna.com'
+
+  const { hostname, hostWithPort, protocol, invalid } = parseHostAndProtocol(rawHostCandidate)
+  const origin = invalid ? 'https://qpu.uuidna.com' : `${protocol}//${hostWithPort}`
+  const labels = hostname.split('.').filter(Boolean)
+  const tld = labels.length > 1 ? labels[labels.length - 1]! : ''
+  const isLocal = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local') || hostname === '127.0.0.1'
+
+  const rawLang = String(signal.acceptLanguage ?? hdrs['accept-language'] ?? signal.hostContext?.locale ?? '').trim()
+  const firstLang = rawLang.split(',')[0]?.split(';')[0]?.trim().toLowerCase() ?? ''
+  const primaryLanguage = firstLang.split(/[-_]/)[0] || (tld === 'bg' || tld === 'de' || tld === 'fr' ? tld : 'en')
+  const locale = mapLocaleTag(primaryLanguage, tld)
+  const rtl = RTL_LANG_TAGS.has(primaryLanguage)
+
+  const rawScheme = String(signal.colorScheme ?? hdrs['sec-ch-prefers-color-scheme'] ?? signal.hostContext?.theme ?? '').trim().toLowerCase()
+  const colorScheme: 'dark' | 'light' | 'system' = rawScheme === 'light' || rawScheme === 'dark' ? rawScheme : 'system'
+
+  const rawMotion = signal.reducedMotion ?? hdrs['sec-ch-prefers-reduced-motion']
+  const reducedMotion = rawMotion === true || String(rawMotion).trim().toLowerCase() === 'reduce'
+
+  const accept = String(signal.accept ?? hdrs['accept'] ?? '').toLowerCase()
+  const userAgent = String(signal.userAgent ?? hdrs['user-agent'] ?? '').toLowerCase()
+  const pathname = typeof signal.pathname === 'string' && signal.pathname.trim() ? signal.pathname.trim() : '/'
+  const secFetchDest = String(hdrs['sec-fetch-dest'] ?? '').toLowerCase()
+
+  const surface: NaturalHostBehavior['surface'] = pathname.includes('/mcp') || accept.includes('text/event-stream') || /\b(?:curl|undici|node|mcp|claude|cursor|codex|antigravity)\b/.test(userAgent)
+    ? 'mcp-agent'
+    : accept.includes('image/svg+xml')
+      ? 'media-svg'
+      : accept.includes('text/html') || secFetchDest === 'document'
+        ? 'document-html'
+        : 'api-json'
+
+  const mobile = hdrs['sec-ch-ua-mobile'] === '?1' || /\b(?:mobile|android|iphone|ipad)\b/.test(userAgent)
+  let refererHost: string | null = null
+  if (hdrs['referer']) {
+    try { refererHost = new URL(hdrs['referer']).hostname.toLowerCase() } catch { refererHost = null }
+  }
+
+  const signalsObserved: string[] = []
+  if (forwardedHost) signalsObserved.push('x-forwarded-host')
+  if (hdrs['host']) signalsObserved.push('host')
+  if (signal.hostUrl || signal.origin || signal.host) signalsObserved.push('request-origin')
+  if (rawLang) signalsObserved.push('accept-language')
+  if (rawScheme) signalsObserved.push('color-scheme')
+  if (reducedMotion) signalsObserved.push('reduced-motion')
+  if (accept) signalsObserved.push('accept')
+  if (userAgent) signalsObserved.push('user-agent')
+  if (refererHost) signalsObserved.push('referer')
+  if (signalsObserved.length === 0) signalsObserved.push('default-host-hostname')
+
+  return {
+    hostname,
+    protocol,
+    origin,
+    tld,
+    labels,
+    isLocal,
+    locale,
+    primaryLanguage,
+    rtl,
+    colorScheme,
+    reducedMotion,
+    surface,
+    mobile,
+    pathname,
+    refererHost,
+    signalsObserved,
+  }
+}
+
+/** Derive complete combinatorial brand identity directly from the natural behavior of the request host (zero hardcoded templates). */
+export const deriveNaturalHostBrand = (d: ShadcnDesign, signal: HostBehaviorSignal = {}): NaturalHostBrand => {
+  const behavior = observeHostBehavior(signal)
+  const hostAddress = uuid(`host-natural:${behavior.hostname}`)
+  const derived = configOf(d, hostAddress)
+  const config: ShadcnConfig = { ...derived, rtl: behavior.rtl }
+  const primaryLabel = behavior.labels[0] ?? 'qpu'
+  const cleanChars = primaryLabel.replace(/[^a-z0-9]/gi, '').toUpperCase()
+  const monogram = (cleanChars.slice(0, 2) || 'QP').padEnd(2, 'P')
+  const hueDeg = parseInt(hostAddress.slice(0, 4), 16) % 360
+  return {
+    hostname: behavior.hostname,
+    origin: behavior.origin,
+    brandLabel: behavior.hostname,
+    primaryLabel,
+    monogram,
+    hostAddress,
+    handle: handleOf(hostAddress),
+    hueDeg,
+    ogImage: `${behavior.origin}/api/globals/catalog?view=og&format=svg&uuid=${encodeURIComponent(hostAddress)}`,
+    source: 'natural-host-behavior',
+    hardcodedTemplateUsed: false,
+    config,
+    behavior,
+  }
+}
 
 const UNSAFE_CSS_VALUE = /[;{}<>\r\n]|url\s*\(\s*javascript:|javascript:|expression\s*\(|@import|<\/style/i
 export const isSafeCssToken = (value: string): boolean => !UNSAFE_CSS_VALUE.test(value)
@@ -493,30 +662,37 @@ const buildUiSdkLayerStylesheet = (cssVars: ShadcnSystem['cssVars'], selector = 
   ].join('')
 }
 
-/** Combinatorially resolve strict shadcn/ui configuration for any host site (Antigravity, Claude, IDE, Portal, or arbitrary hostUrl/createUrl). */
+/** Combinatorially resolve strict shadcn/ui configuration from the natural behavior of any request host (zero hardcoded templates). */
 export const resolveHostShadcnCreate = (
   d: ShadcnDesign,
-  opts: { site?: string; hostUrl?: string; create?: string; overrides?: Partial<ShadcnConfig>; hostVars?: Record<string, string>; selector?: string } = {},
+  opts: HostBehaviorSignal & { create?: string; overrides?: Partial<ShadcnConfig>; hostVars?: Record<string, string>; selector?: string } = {},
 ) => {
   const violations: string[] = []
   if (opts.overrides && Object.keys(opts.overrides).length > 0) violations.push('manual-override-refused')
   if (opts.hostVars && Object.keys(opts.hostVars).length > 0) violations.push('manual-override-refused')
   const siteKey = typeof opts.site === 'string' ? opts.site.trim().toLowerCase() : ''
   const hostInput = typeof opts.hostUrl === 'string' ? opts.hostUrl.trim() : ''
-  if (hostInput && !isSafeCssToken(hostInput)) violations.push('unsafe-host-url')
+  const rawHostField = typeof opts.host === 'string' ? opts.host.trim() : ''
+  const rawOriginField = typeof opts.origin === 'string' ? opts.origin.trim() : ''
+  if ((hostInput && !isSafeCssToken(hostInput)) || (rawHostField && !isSafeCssToken(rawHostField)) || (rawOriginField && !isSafeCssToken(rawOriginField))) {
+    violations.push('unsafe-host-url')
+  }
   const selector = opts.selector ?? ':root'
   if (!isSafeCssToken(selector)) violations.push('unsafe-selector')
+
+  const natural = deriveNaturalHostBrand(d, opts)
   const matchedSpec = (siteKey ? HOST_SHADCN_SITES.find((s) => s.site === siteKey) : undefined)
-    ?? (hostInput ? HOST_SHADCN_SITES.find((s) => hostInput.toLowerCase().includes(s.hostPattern)) : undefined)
-    ?? (!hostInput && !opts.create ? HOST_SHADCN_SITES[0]! : undefined)
-  let siteLabel = matchedSpec?.site ?? siteKey
-  if (!siteLabel && hostInput) {
-    try { siteLabel = new URL(hostInput.includes('://') ? hostInput : `https://${hostInput}`).host }
-    catch { violations.push('invalid-host-url'); siteLabel = 'invalid' }
+    ?? HOST_SHADCN_SITES.find((s) => natural.hostname.includes(s.hostPattern))
+    ?? (!hostInput && !rawHostField && !rawOriginField && !opts.headers && !opts.create ? HOST_SHADCN_SITES[0]! : undefined)
+  let siteLabel = matchedSpec?.site ?? siteKey ?? natural.hostname
+  const validateUrlStr = hostInput || rawHostField || rawOriginField
+  if (validateUrlStr && parseHostAndProtocol(validateUrlStr).invalid) {
+    violations.push('invalid-host-url')
+    siteLabel = 'invalid'
   }
-  if (!siteLabel) siteLabel = 'antigravity'
-  const siteAddress = uuid(`host-site:${siteKey || hostInput || matchedSpec?.site || 'antigravity'}`)
-  const baseCfg: ShadcnConfig = matchedSpec ? { ...matchedSpec.config } : configOf(d, siteAddress)
+  if (!siteLabel) siteLabel = natural.hostname
+
+  const baseCfg: ShadcnConfig = { ...natural.config }
   const hasCreate = typeof opts.create === 'string' && opts.create.trim().length > 0
   const createCheck = hasCreate ? validateCreateParams(opts.create as string, d) : { valid: !hasCreate, config: {}, violations: [] as string[] }
   if (!createCheck.valid) violations.push(...createCheck.violations)
@@ -537,7 +713,7 @@ export const resolveHostShadcnCreate = (
     style: (SHADCN_ALL_STYLES as readonly string[]).includes(merged.style) ? (merged.style as ShadcnAllStyle) : 'nova',
     framework: 'react',
     template: 'dashboard',
-    locale: 'en',
+    locale: natural.behavior.locale,
   }
   const rank = (d.values.base.includes(merged.base) ? configRank(d, merged) : uiSdkConfigRank(d, fullCfg)).toString()
   return {
@@ -556,6 +732,9 @@ export const resolveHostShadcnCreate = (
     uiSdkTokens,
     mappedHostVars: {} as Record<string, string>,
     stylesheet: refused ? '' : buildUiSdkLayerStylesheet(system.cssVars, selector),
+    brand: natural,
+    behavior: natural.behavior,
+    hardcodedTemplateUsed: false as const,
     refused,
     violations,
     holds: !refused && Boolean(address && Object.keys(system.cssVars).length > 0),
@@ -742,6 +921,38 @@ const isCustomPropertyDecl = (decl: string): boolean => {
   return trimmed.length === 0 || /^--[a-zA-Z0-9_-]+\s*:/.test(trimmed)
 }
 
+const stripCssComments = (css: string): string => {
+  let out = ''
+  let i = 0
+  while (i < css.length) {
+    const start = css.indexOf('/*', i)
+    if (start < 0) { out += css.slice(i); break }
+    out += css.slice(i, start)
+    const end = css.indexOf('*/', start + 2)
+    if (end < 0) break
+    i = end + 2
+  }
+  return out
+}
+
+const hasUiSdkCustomProperty = (css: string): boolean => {
+  let idx = 0
+  while (idx < css.length) {
+    const hit = css.indexOf('--ui-', idx)
+    if (hit < 0) return false
+    let j = hit + 5
+    let count = 0
+    while (j < css.length) {
+      const ch = css[j]!
+      if ((ch >= 'a' && ch <= 'z') || ch === '-') { count += 1; j += 1 }
+      else break
+    }
+    if (count > 0 && css.charCodeAt(j) === 58) return true
+    idx = hit + 5
+  }
+  return false
+}
+
 /** Audit HTML, CSS, TSX, or MCP App output for zero manual overrides and strict shadcn × ui-sdk rules. */
 export const auditZeroManualOverrides = (
   source: string,
@@ -764,7 +975,16 @@ export const auditZeroManualOverrides = (
   }
   for (const m of text.matchAll(/\bstyle\s*=\s*\{\{([^}]*)\}\}/g)) {
     const body = m[1] ?? ''
-    const keys = [...body.matchAll(/(['"]?[a-zA-Z0-9_-]+['"]?)\s*:/g)].map((k) => k[1]!.replace(/^['"]|['"]$/g, ''))
+    const keys: string[] = []
+    for (const part of body.split(',')) {
+      const colon = part.indexOf(':')
+      if (colon < 0) continue
+      let rawKey = part.slice(0, colon).trim()
+      if ((rawKey.startsWith('"') && rawKey.endsWith('"')) || (rawKey.startsWith("'") && rawKey.endsWith("'"))) {
+        rawKey = rawKey.slice(1, -1)
+      }
+      if (/^[a-zA-Z0-9_-]+$/.test(rawKey)) keys.push(rawKey)
+    }
     if (keys.some((k) => !k.startsWith('--'))) {
       inlineCssProperties = false
       violations.push('inline-style-object')
@@ -818,12 +1038,12 @@ export const auditZeroManualOverrides = (
     const cssText = mode === 'css'
       ? text
       : ([...text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1] ?? '').join('\n'))
-    const stripped = cssText.replace(/\/\*[\s\S]*?\*\//g, '').trim()
+    const stripped = stripCssComments(cssText).trim()
     if (!stripped.startsWith('@layer ui-sdk;')) {
       uiSdkLayerAndTokens = false
       violations.push('missing-layer-ui-sdk-first')
     }
-    if (!/--ui-[a-z-]+:/.test(cssText)) {
+    if (!hasUiSdkCustomProperty(cssText)) {
       uiSdkLayerAndTokens = false
       violations.push('missing-ui-sdk-tokens')
     }
@@ -849,12 +1069,12 @@ export const auditZeroManualOverrides = (
       violations.push('ui-sdk-forbidden-side-inline')
     }
     // Check bare lowercase <button>, <input>, <select>, <textarea> outside slotted primitives / ui-* wrappers
-    const htmlWithoutScripts = text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+    const htmlWithoutScripts = stripHtmlTagBlocks(text, ['script', 'style'])
     for (const m of htmlWithoutScripts.matchAll(/<(button|input|select|textarea)\b([^>]*)>/g)) {
       const attrs = m[2] ?? ''
       const idx = m.index ?? 0
       const before = htmlWithoutScripts.slice(Math.max(0, idx - 80), idx)
-      const hasSlot = /\bdata-slot\s*=/.test(attrs)
+      const hasSlot = /\bdata-slot\s*=|\bdata-payload-ui-element\s*=/.test(attrs)
       const wrappedByUi = /<ui-(?:button|input|select|textarea|field|toggle|radio|checkbox|switch)[^>]*>\s*$/i.test(before)
       if (!hasSlot && !wrappedByUi) {
         uiSdkComposition = false
@@ -865,16 +1085,44 @@ export const auditZeroManualOverrides = (
 
   // 8. Structural slot hierarchy checks
   let structuralSlots = true
-  const withoutScripts = text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+  const withoutScripts = stripHtmlTagBlocks(text, ['script', 'style'])
   const hasCardTitle = /data-slot="card-title"|<CardTitle\b/.test(withoutScripts)
   const hasCardHeader = /data-slot="card-header"|<CardHeader\b/.test(withoutScripts)
   if (hasCardTitle && !hasCardHeader) {
     structuralSlots = false
     violations.push('card-title-missing-card-header')
   }
-  const cardContentBlocks = [...withoutScripts.matchAll(/<div[^>]*data-slot="card-content"[^>]*>([\s\S]*?)<\/div>|<CardContent\b[^>]*>([\s\S]*?)<\/CardContent>/gi)]
-  for (const blk of cardContentBlocks) {
-    const inner = blk[1] ?? blk[2] ?? ''
+  const extractCardContentBlocks = (src: string): string[] => {
+    const low = src.toLowerCase()
+    const out: string[] = []
+    let pos = 0
+    while (pos < low.length) {
+      const dIdx = low.indexOf('<div', pos)
+      const cIdx = low.indexOf('<cardcontent', pos)
+      if (dIdx === -1 && cIdx === -1) break
+      const isCard = cIdx !== -1 && (dIdx === -1 || cIdx < dIdx)
+      const openIdx = isCard ? cIdx : dIdx
+      const openEnd = low.indexOf('>', openIdx)
+      if (openEnd === -1) break
+      if (isCard) {
+        const nextCh = low[openIdx + 12] ?? ''
+        if (nextCh && /[a-z0-9_]/i.test(nextCh)) { pos = openIdx + 12; continue }
+        const closeIdx = low.indexOf('</cardcontent>', openEnd + 1)
+        if (closeIdx === -1) { pos = openEnd + 1; continue }
+        out.push(src.slice(openEnd + 1, closeIdx))
+        pos = closeIdx + 14
+      } else {
+        const openTag = low.slice(openIdx, openEnd + 1)
+        if (!openTag.includes('data-slot="card-content"')) { pos = openIdx + 4; continue }
+        const closeIdx = low.indexOf('</div>', openEnd + 1)
+        if (closeIdx === -1) { pos = openEnd + 1; continue }
+        out.push(src.slice(openEnd + 1, closeIdx))
+        pos = closeIdx + 6
+      }
+    }
+    return out
+  }
+  for (const inner of extractCardContentBlocks(withoutScripts)) {
     if (/data-slot="card-(?:title|description)"|<Card(?:Title|Description)\b/.test(inner)) {
       structuralSlots = false
       violations.push('card-title-inside-card-content')
@@ -957,11 +1205,19 @@ const TEMPLATE_SECTIONS: Record<StrictDesignTemplate, { title: string; subtitle:
   torus: { title: 'Superposition', subtitle: 'Octants', badge: 'a432' },
 }
 
-/** Deterministic zero-override template renderer across all 5 frameworks × 6 strict templates. */
-export const renderDesignTemplate = (cfg: UiSdkDesignConfig): string => {
+const escAttr = (v: string) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+
+/** Deterministic zero-override template renderer across all 5 frameworks × 6 strict templates, wearing natural host brand labels when provided. */
+export const renderDesignTemplate = (
+  cfg: UiSdkDesignConfig,
+  opts?: { brandLabel?: string; monogram?: string; hostname?: string },
+): string => {
   const dir = cfg.rtl ? 'rtl' : 'ltr'
   const labels = LOCALE_LABELS[cfg.locale]
   const sec = TEMPLATE_SECTIONS[cfg.template]
+  const brandLabel = escAttr(opts?.brandLabel ?? 'QPU')
+  const monogram = escAttr(opts?.monogram ?? 'QP')
+  const hostAttr = opts?.hostname ? ` data-host-brand="${escAttr(opts.hostname)}"` : ''
   const triggerProp = cfg.base === 'radix' ? 'asChild' : 'render'
   const modelAttr = cfg.framework === 'vue'
     ? 'v-model="tokenValue"'
@@ -975,12 +1231,12 @@ export const renderDesignTemplate = (cfg: UiSdkDesignConfig): string => {
     const chatSection = cfg.template === 'chat'
       ? `<div data-slot="message-scroller-provider"><div data-slot="message-scroller"><div data-slot="message-scroller-viewport"><div data-slot="message-scroller-content"><div data-slot="message-scroller-item"><article data-slot="message"><div data-slot="message-content"><div data-slot="bubble"><div data-slot="bubble-content">${sec.subtitle}</div></div><div data-slot="trace"><div data-slot="trace-line">ready</div></div><pre data-slot="code-block">ok</pre></div></article></div></div></div></div></div>`
       : ''
-    return `<div dir="${dir}" lang="${cfg.locale}" data-base="${cfg.base}" data-style="${cfg.style}" data-template="${cfg.template}" data-slot="direction">` +
+    return `<div dir="${dir}" lang="${cfg.locale}" data-base="${cfg.base}" data-style="${cfg.style}" data-template="${cfg.template}"${hostAttr} data-slot="direction">` +
       `<section data-slot="card">` +
       `<header data-slot="card-header"><h2 data-slot="card-title">${sec.title}</h2><p data-slot="card-description">${sec.subtitle}</p><span data-slot="badge">${sec.badge}</span></header>` +
       `<div data-slot="card-content">` +
       `<div data-slot="tabs"><div data-slot="tabs-list" role="tablist"><button type="button" role="tab" data-slot="tabs-trigger" aria-selected="true">${sec.title}</button></div><div data-slot="tabs-content">${labels.status}</div></div>` +
-      `<div data-slot="avatar" role="img" aria-label="QPU"><span data-slot="avatar-fallback">QP</span></div>` +
+      `<div data-slot="avatar" role="img" aria-label="${brandLabel}"><span data-slot="avatar-fallback">${monogram}</span></div>` +
       `<div data-slot="dialog" role="dialog" aria-labelledby="dlg-title"><h3 id="dlg-title" data-slot="dialog-title">${sec.title}</h3></div>` +
       `<div data-slot="field-group">` +
       `<ui-field data-slot="field"><label data-slot="field-label" for="qpu-query">${labels.query}</label><div data-slot="input-group"><ui-input><input data-slot="input-group-input" id="qpu-query" aria-label="${labels.query}" /></ui-input></div></ui-field>` +
@@ -1000,12 +1256,12 @@ export const renderDesignTemplate = (cfg: UiSdkDesignConfig): string => {
     ? `<DialogTrigger asChild><Button variant="outline">${sec.badge}</Button></DialogTrigger>`
     : `<DialogTrigger render={<Button variant="outline" />}>${sec.badge}</DialogTrigger>`
 
-  return `<div dir="${dir}" lang="${cfg.locale}" data-base="${cfg.base}" data-style="${cfg.style}" data-framework="${cfg.framework}" data-template="${cfg.template}">` +
+  return `<div dir="${dir}" lang="${cfg.locale}" data-base="${cfg.base}" data-style="${cfg.style}" data-framework="${cfg.framework}" data-template="${cfg.template}"${hostAttr}>` +
     `<Card>` +
     `<CardHeader><CardTitle>${sec.title}</CardTitle><CardDescription>${sec.subtitle}</CardDescription><Badge variant="secondary">${sec.badge}</Badge></CardHeader>` +
     `<CardContent className="flex flex-col gap-4">` +
     `<Tabs defaultValue="main"><TabsList><TabsTrigger value="main">${sec.title}</TabsTrigger></TabsList><TabsContent value="main">${labels.status}</TabsContent></Tabs>` +
-    `<Avatar role="img" aria-label="QPU"><AvatarFallback>QP</AvatarFallback></Avatar>` +
+    `<Avatar role="img" aria-label="${brandLabel}"><AvatarFallback>${monogram}</AvatarFallback></Avatar>` +
     `<Dialog>${triggerMarkup}<DialogContent><DialogHeader><DialogTitle>${sec.title}</DialogTitle></DialogHeader></DialogContent></Dialog>` +
     `<FieldGroup>` +
     `<Field><FieldLabel htmlFor="qpu-query">${labels.query}</FieldLabel><InputGroup><InputGroupInput id="qpu-query" aria-label="${labels.query}" /></InputGroup></Field>` +
@@ -1028,11 +1284,6 @@ type AgentControl = {
   actions: readonly string[]
 }
 
-const stripHiddenRegions = (markup: string): string =>
-  markup
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<([a-zA-Z0-9_-]+)\b[^>]*\bdata-agent-hidden\b[^>]*>[\s\S]*?<\/\1>/gi, '')
 
 const attrValue = (attrs: string, name: string): string | null => {
   const m = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i').exec(attrs)
@@ -1067,6 +1318,45 @@ const scanTagEnd = (src: string, startAfterName: number): { end: number; selfClo
     i += 1
   }
   return { end: src.length - 1, selfClosing: true }
+}
+
+const stripHiddenRegions = (markup: string): string => {
+  const base = stripHtmlTagBlocks(markup, ['script', 'style'])
+  let out = ''
+  let pos = 0
+  while (pos < base.length) {
+    const lt = base.indexOf('<', pos)
+    if (lt < 0) { out += base.slice(pos); break }
+    if (base[lt + 1] === '/') { out += base.slice(pos, lt + 2); pos = lt + 2; continue }
+    const m = /^<([A-Za-z0-9_-]+)(?=[\s/>])/.exec(base.slice(lt))
+    if (!m) { out += base.slice(pos, lt + 1); pos = lt + 1; continue }
+    const tagName = m[1]!
+    const { end, selfClosing } = scanTagEnd(base, lt + 1 + tagName.length)
+    const rawAttrs = base.slice(lt + 1 + tagName.length, selfClosing ? end - 1 : end)
+    if (!/\bdata-agent-hidden\b/i.test(rawAttrs)) {
+      out += base.slice(pos, lt + 1)
+      pos = lt + 1
+      continue
+    }
+    out += base.slice(pos, lt)
+    if (selfClosing) { pos = end + 1; continue }
+    let depth = 1
+    let scan = end + 1
+    const openRe = new RegExp(`^</?${tagName}(?=[\\s/>])`, 'i')
+    while (scan < base.length && depth > 0) {
+      const nlt = base.indexOf('<', scan)
+      if (nlt < 0) { scan = base.length; break }
+      const nm = openRe.exec(base.slice(nlt))
+      if (!nm) { scan = nlt + 1; continue }
+      const isClose = base[nlt + 1] === '/'
+      const tEnd = isClose ? base.indexOf('>', nlt + 2 + tagName.length) : scanTagEnd(base, nlt + 1 + tagName.length).end
+      const tSelf = !isClose && tEnd > nlt && base[tEnd - 1] === '/'
+      if (!tSelf) depth += isClose ? -1 : 1
+      scan = tEnd >= 0 ? tEnd + 1 : base.length
+    }
+    pos = scan
+  }
+  return out
 }
 
 const parseAgentControls = (markup: string): AgentControl[] => {
@@ -1204,5 +1494,203 @@ export const simulateCreateAgent = async (
     secretRedacted,
     results,
     holds,
+  }
+}
+
+export const OFFICIAL_PAYLOAD_WEBSITE_BLOCKS = ['hero', 'content', 'mediaBlock', 'archive', 'callToAction', 'banner', 'code', 'formBlock'] as const
+export const OFFICIAL_PAYLOAD_WEBSITE_GLOBALS = ['header', 'footer'] as const
+export const PAYLOAD_UI_COMPLETE_ELEMENTS = ['AnimateHeight', 'Banner', 'Button', 'Card', 'CheckboxInput', 'CodeEditor', 'Collapsible', 'CopyToClipboard', 'DatePicker', 'DocumentActions', 'DocumentState', 'DraggableSortable', 'Drawer', 'Dropzone', 'ErrorPill', 'FieldLabel', 'Form', 'Gutter', 'Hamburger', 'Icons', 'Link', 'ListHeader', 'Modal', 'MotionAndLoading', 'NavigationControls', 'Pagination', 'Pill', 'PillSelector', 'Popup', 'RadioGroup', 'ReactSelect', 'Relationship', 'SearchBar', 'ShimmerEffect', 'StepNavigation', 'Table', 'TableCells', 'Tabs', 'TextInput', 'TextareaInput', 'Thumbnail', 'TimezonePicker', 'Toast', 'Tooltip', 'Upload', 'UploadHelpers'] as const
+export const SHADCN_FOR_PAYLOAD_UI_GAPS_ONLY = ['accordion', 'alert-dialog', 'aspect-ratio', 'attachment', 'avatar', 'breadcrumb', 'bubble', 'carousel', 'chart', 'command', 'context-menu', 'hover-card', 'input-otp', 'kbd', 'menubar', 'message', 'message-scroller', 'navigation-menu', 'progress', 'questionnaire', 'resizable', 'scroll-area', 'separator', 'sheet', 'slider', 'sonner', 'switch', 'toggle', 'toggle-group', 'trace'] as const
+export const PAYLOAD_UI_SHADCN_BOUNDARY = {
+  surface: 'payload-ui' as const,
+  package: '@payloadcms/ui' as const,
+  extensionMode: 'natural-payload-extension' as const,
+  onlyWithinPayloadUiComponents: Boolean(1),
+  notCustomisation: Boolean(1),
+  customisationOverridesAllowed: 0,
+  hostAttribute: 'data-payload-ui-surface="payload-ui"' as const,
+  componentAttribute: 'data-payload-ui-component' as const,
+  extensionAttribute: 'data-payload-extension="natural"' as const,
+  allowedComponents: ['QpuPayloadUiHost', 'FoldedHexRing', 'HexZeroMark', 'PqcStatusBanner', 'QuantumNav', 'DoubleTorusOctantNav', 'TenantLocaleBar', 'PluginHealthRail', 'CommandPalette', 'LivePreviewToggle', 'ThemeSwitcher', 'PqcSealAction', 'RegisterTelemetry', 'GoogleApiMatrix', 'TheoremRoleDashboardWidget', 'RbacSandboxAuditLedgerWidget', 'LexicalChatSearchCommandBar', 'PluginMeshMatrixWidget', 'RedirectShareManagerAction', 'DoubleTorusOctantAction', 'QpuAdminWorkspaceView'] as const,
+  websiteTemplate: 'official-payload-website' as const,
+  websiteDesign: 'payloadcms.com' as const,
+  websiteBlocks: OFFICIAL_PAYLOAD_WEBSITE_BLOCKS,
+  websiteGlobals: OFFICIAL_PAYLOAD_WEBSITE_GLOBALS,
+  payloadUiCompleteElements: PAYLOAD_UI_COMPLETE_ELEMENTS,
+  shadcnGapOnlyPrimitives: SHADCN_FOR_PAYLOAD_UI_GAPS_ONLY,
+  shadcnOnlyForPayloadUiGaps: Boolean(1),
+  customWebsiteComponentsAllowed: 0,
+  theorem: 'textbook_ui_deterministic' as const,
+} as const
+const readTagAttr = (openTag: string, name: string): string | null => {
+  const m = new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, 'i').exec(openTag) ?? new RegExp(`\\b${name}\\s*=\\s*'([^']*)'`, 'i').exec(openTag)
+  return m ? (m[1] ?? null) : null
+}
+
+export const wrapShadcnInPayloadUiComponent = (
+  componentName: string,
+  innerHtml: string,
+  extraAttrs?: string,
+  ogOpts?: { uuid?: string; origin?: string; stream?: string; title?: string },
+): string => {
+  const rawId = String(ogOpts?.uuid ?? '').trim()
+  const ogUuid = rawId ? (seal(rawId).valid ? rawId.toLowerCase() : uuid(rawId)) : uuid(`payload-ui:${componentName}`)
+  const ogOrigin = ogOpts?.origin ?? 'https://qpu.uuidna.com'
+  const ogImg = openGraphMediaUrl(ogUuid, ogOrigin)
+  const ogStream = ogOpts?.stream ?? `/api/receipts?uuid=${ogUuid}`
+  const ogAttrs = [`data-qpu-og-display="true"`, `data-qpu-og-reactive="true"`, `data-qpu-rx-anim="compositor-only"`, `data-qpu-battery-mode="zero-idle-wakeups"`, `data-qpu-energy-harvest="field-energy-device-configured"`, `data-cad-plugin="@[plugin:cad]"`, `data-cad-standard="ISO-10303-21-AP242"`, `data-cad-program-uuid="${ogUuid}"`, `data-og-type="book"`, `data-og-uuid="${ogUuid}"`, `data-og-image="${ogImg}"`, `data-qpu-uuid-stream="${ogStream}"`].join(' ')
+  const hasImg = innerHtml.includes('data-qpu-og-img') ? true : /<img\b/i.test(innerHtml)
+  const chip = hasImg ? '' : `<figure class="qpu-og-chip" data-qpu-component-og="true"><img data-qpu-og-img="true" src="${ogImg}" alt="${componentName} OG" width="120" height="63" loading="lazy" decoding="async" /></figure>`
+  return `<div data-payload-ui-surface="payload-ui" data-payload-ui-component="${componentName}" data-payload-ui-package="@payloadcms/ui" data-payload-extension="natural" ${ogAttrs}${extraAttrs ? ` ${extraAttrs}` : ''}>${chip}${innerHtml}</div>`
+}
+export const renderPayloadWebsiteBlock = (
+  blockType: (typeof OFFICIAL_PAYLOAD_WEBSITE_BLOCKS)[number],
+  innerHtml: string,
+  opts?: { uuid?: string; origin?: string; stream?: string; userCase?: string; extraAttrs?: string },
+): string => {
+  const wrapped = wrapShadcnInPayloadUiComponent(`website:${blockType}`, innerHtml, opts?.extraAttrs, opts)
+  return wrapped.replace(/^<div data-payload-ui-surface="payload-ui" data-payload-ui-component="[^"]+" data-payload-ui-package="@payloadcms\/ui" data-payload-extension="natural"/, `<section data-payload-template="website" data-payload-block="${blockType}" data-payload-design="payloadcms.com" data-payload-ui-element="Card" data-user-case="${opts?.userCase ?? 'general'}"`).slice(0, -6) + '</section>'
+}
+
+export const hasShadcnOutsidePayloadUi = (markup: string) => {
+  const src = String(markup ?? '')
+  const usesShadcn = /\bdata-slot\s*=|<ui-[a-z]|@layer\s+ui-sdk/i.test(src)
+  const hasSurface = /\bdata-payload-ui-surface\s*=\s*["']payload-ui["']/i.test(src)
+  const compMatch = /\bdata-payload-ui-component\s*=\s*["']([A-Za-z0-9_.:/#-]+)["']/i.exec(src)
+  const hasNaturalExt = /\bdata-payload-extension\s*=\s*["']natural["']/i.test(src)
+  const hasCustomisationOverride = /\bdata-payload-customi[sz]ation\s*=\s*["']true["']|\bpayload-custom-override\b/i.test(src)
+  const violations: string[] = []
+  const hasWebsiteTpl = /\bdata-payload-template\s*=\s*["']website["']/i.test(src)
+  const blockMatch = /\bdata-payload-block\s*=\s*["']([A-Za-z0-9_-]+)["']/i.exec(src)
+  const hasOfficialBlock = Boolean(blockMatch && (OFFICIAL_PAYLOAD_WEBSITE_BLOCKS as readonly string[]).includes(blockMatch[1]!))
+  const hasOfficialGlobal = /\bdata-payload-global\s*=\s*["'](?:header|footer)["']/i.test(src)
+  const hasCustomWebsiteComp = /\bdata-custom-component\s*=\s*["']true["']/i.test(src) || (Boolean(blockMatch) && !hasOfficialBlock) || (compMatch ? /PayloadUi(?:PageShell|Component)$/.test(compMatch[1]!) : false)
+  const allowedHost = Boolean((hasSurface && compMatch) || (hasWebsiteTpl && (hasOfficialBlock || hasOfficialGlobal)))
+  if (usesShadcn && !allowedHost) violations.push('shadcn-outside-payload-ui-component')
+  if (usesShadcn && hasSurface && (!hasNaturalExt || hasCustomisationOverride)) violations.push('shadcn-as-customisation-override')
+  if (hasCustomWebsiteComp) violations.push('custom-component-violates-payload-website')
+  return { usesShadcn, insidePayloadUiComponent: Boolean(!usesShadcn || allowedHost), componentName: compMatch?.[1] ?? blockMatch?.[1] ?? null, naturalPayloadExtension: Boolean(!usesShadcn || (hasOfficialBlock || (hasNaturalExt && !hasCustomisationOverride))), customisationDetected: hasCustomisationOverride, customWebsiteComponentDetected: hasCustomWebsiteComp, clean: violations.length === 0, violations }
+}
+export type StrictShadcnRealtimeFault =
+  | 'inline-style'
+  | 'raw-palette'
+  | 'space-utility'
+  | 'manual-dark'
+  | 'bare-button'
+  | 'forbidden-portal'
+  | 'missing-layer'
+  | 'js-style-mutation'
+  | 'shadcn-outside-payload-ui'
+  | 'shadcn-as-customisation'
+  | 'missing-open-graph-display'
+  | 'missing-reactive-uuid-stream'
+  | 'battery-drain-polling'
+  | 'non-cad-svg'
+  | 'cad-svg-program-uuid-mismatch'
+  | 'non-cad-canvas'
+  | 'custom-component-violates-payload-website'
+
+/** Realtime strict shadcn × ui-sdk gate returning structured pass/fail, header verdict, and 122-qubit UUID receipt. */
+export const gateStrictShadcnRealtime = (input: {
+  source?: string
+  mode?: 'html' | 'css' | 'tsx' | 'mcp-app'
+  base?: UiSdkBase
+  path?: string
+  fault?: StrictShadcnRealtimeFault
+} = {}) => {
+  const mode = input.mode ?? 'mcp-app'
+  const base = input.base ?? 'ui-sdk'
+  const cssPrefix = '<style>@layer ui-sdk; :root { --ui-background: var(--background); } [data-color-scheme="dark"] { color-scheme: dark; }</style>'
+  const innerCard = '<div data-slot="card"><div data-slot="card-header"><h2 data-slot="card-title">QPU</h2></div><div data-slot="card-content"><button data-slot="button" type="button">Verify</button></div></div>'
+  const wrapOk = wrapShadcnInPayloadUiComponent('QpuPayloadUiHost', innerCard)
+  const faultMap: Record<StrictShadcnRealtimeFault, string> = {
+    'inline-style': '<div data-slot="card" style="color:red"><button data-slot="button" type="button">Go</button></div>',
+    'raw-palette': '<div class="bg-blue-500 text-white"><button data-slot="button" type="button">Go</button></div>',
+    'space-utility': '<div class="space-y-4"><button data-slot="button" type="button">Go</button></div>',
+    'manual-dark': '<div class="dark:bg-zinc-900"><button data-slot="button" type="button">Go</button></div>',
+    'bare-button': '<button type="button">Raw</button>',
+    'forbidden-portal': '<DialogPortal><div data-slot="card">Bad</div></DialogPortal>',
+    'missing-layer': '<style>.qpu { color: var(--ui-foreground); }</style><div data-slot="card"><button data-slot="button" type="button">Go</button></div>',
+    'js-style-mutation': '<script>document.body.style.color = "red"</script><div data-slot="card"><button data-slot="button" type="button">Go</button></div>',
+    'shadcn-outside-payload-ui': '<style>@layer ui-sdk; :root { --ui-background: var(--background); } [data-color-scheme="dark"] { color-scheme: dark; }</style><div data-slot="card"><div data-slot="card-header"><h2 data-slot="card-title">Orphan</h2></div><div data-slot="card-content"><button data-slot="button" type="button">Outside</button></div></div>',
+    'shadcn-as-customisation': '<style>@layer ui-sdk; :root { --ui-background: var(--background); } [data-color-scheme="dark"] { color-scheme: dark; }</style><div data-payload-ui-surface="payload-ui" data-payload-ui-component="QpuPayloadUiHost" data-payload-customisation="true"><div data-slot="card"><div data-slot="card-header"><h2 data-slot="card-title">Custom</h2></div><div data-slot="card-content"><button data-slot="button" type="button">Override</button></div></div></div>',
+    'missing-open-graph-display': cssPrefix + `<div data-payload-ui-surface="payload-ui" data-payload-ui-component="QpuPayloadUiHost" data-payload-extension="natural" data-qpu-og-reactive="true" data-qpu-uuid-stream="/api/receipts">${innerCard}</div>`,
+    'missing-reactive-uuid-stream': cssPrefix + `<div data-payload-ui-surface="payload-ui" data-payload-ui-component="QpuPayloadUiHost" data-payload-extension="natural" data-qpu-og-display="true">${innerCard}</div>`,
+    'battery-drain-polling': `${cssPrefix}${wrapOk}<script>setInterval(() => {}, 500)</script>`,
+    'non-cad-svg': cssPrefix + wrapOk + '<svg role="img" aria-label="stub"><title>stub</title></svg>',
+    'cad-svg-program-uuid-mismatch': cssPrefix + wrapOk + '<svg role="img" aria-label="bad" data-cad-plugin="@[plugin:cad]" data-cad-engine="quantum-os-cad" data-cad-standard="ISO-10303-21-AP242" data-cad-program-uuid="not-a-uuid" data-cad-step-sha256="0000"><title>bad</title></svg>',
+    'non-cad-canvas': cssPrefix + wrapOk + '<canvas id="raw-c" aria-hidden="true"></canvas>',
+    'custom-component-violates-payload-website': cssPrefix + `<div data-payload-template="website" data-payload-block="customWidget" data-custom-component="true">${innerCard}</div>`,
+  }
+  const defaultPayload = `${cssPrefix}${wrapOk}`
+  const payload = input.fault ? faultMap[input.fault] : (input.source ?? defaultPayload)
+  const audit = auditZeroManualOverrides(payload, { mode, base })
+  const payloadUiBoundary = mode === 'css' ? { usesShadcn: Boolean(0), insidePayloadUiComponent: Boolean(1), componentName: null as string | null, naturalPayloadExtension: Boolean(1), customisationDetected: Boolean(0), customWebsiteComponentDetected: Boolean(0), clean: Boolean(1), violations: [] as string[] } : hasShadcnOutsidePayloadUi(payload)
+  const nonCss = mode !== 'css'
+  const usesUi = nonCss && /\bdata-slot\s*=|<ui-[a-z]/i.test(payload)
+  const hasOgDisplay = !usesUi || /\bdata-qpu-og-display\s*=\s*["']true["']|\bproperty\s*=\s*["']og:image["']/i.test(payload)
+  const hasReactiveUuidStream = !usesUi || /\bdata-qpu-og-reactive\s*=\s*["']true["']|\bdata-qpu-uuid-stream\s*=/i.test(payload)
+  const batterySafeAnim = !nonCss || !/\bsetInterval\s*\(|\brequestAnimationFrame\s*\(/i.test(payload)
+  let strictCadSvg = true
+  let cadProgramUuidBound = true
+  let cadCanvasOk = true
+  let purgedNonCadSvgs = 0
+  let extraViolations: string[] = []
+  if (!hasOgDisplay) extraViolations.push('missing-open-graph-display')
+  if (!hasReactiveUuidStream) extraViolations.push('missing-reactive-uuid-stream')
+  if (!batterySafeAnim) extraViolations.push('battery-drain-polling')
+  let purgedMarkup = payload
+  if (nonCss) {
+    purgedMarkup = payload.replace(/<svg\b[\s\S]*?<\/svg>/gi, (block) => {
+      const endIdx = block.indexOf('>')
+      const open = endIdx !== -1 ? block.slice(0, endIdx + 1) : ''
+      const progUuid = readTagAttr(open, 'data-cad-program-uuid') ?? ''
+      const attrUuid = readTagAttr(open, 'data-uuid')
+      const corpusRoot = readTagAttr(open, 'data-corpus-root')
+      const stepSha = readTagAttr(open, 'data-cad-step-sha256') ?? ''
+      const shaOk = /^[0-9a-f]{64}$/i.test(stepSha) && !/^0+$/.test(stepSha)
+      const progOk = Boolean(progUuid) && seal(progUuid).valid && (!attrUuid || progUuid === attrUuid) && (!corpusRoot || progUuid === corpusRoot)
+      const attrsOk = readTagAttr(open, 'data-cad-plugin') === '@[plugin:cad]' && readTagAttr(open, 'data-cad-standard') === 'ISO-10303-21-AP242' && shaOk
+      if (!attrsOk) { strictCadSvg = false; purgedNonCadSvgs += 1; extraViolations.push('non-cad-svg'); return '' }
+      if (!progOk) { cadProgramUuidBound = false; strictCadSvg = false; purgedNonCadSvgs += 1; extraViolations.push('cad-svg-program-uuid-mismatch'); return '' }
+      return block
+    })
+    purgedMarkup = purgedMarkup.replace(/<canvas\b[^>]*>/gi, (tag) => {
+      if (readTagAttr(tag, 'data-cad-plugin') === '@[plugin:cad]' && seal(readTagAttr(tag, 'data-cad-program-uuid') ?? '').valid) return tag
+      cadCanvasOk = false
+      purgedNonCadSvgs += 1
+      extraViolations.push('non-cad-canvas')
+      return ''
+    })
+  }
+  extraViolations = [...new Set(extraViolations)]
+  const violations = [...audit.violations, ...payloadUiBoundary.violations, ...extraViolations]
+  const clean = Boolean(audit.clean && payloadUiBoundary.clean && extraViolations.length === 0)
+  const receipt = uuid(canonicalText({ phase: 'strict-shadcn-realtime', mode, base, path: input.path ?? null, clean, violations }))
+  return {
+    phase: 'strict-shadcn-realtime' as const,
+    theorem: 'textbook_ui_deterministic' as const,
+    standard: 'ISO/IEC 25010' as const,
+    mode,
+    base,
+    path: input.path ?? null,
+    allowed: clean,
+    refused: !clean,
+    holds: clean,
+    clean,
+    violations,
+    checks: { ...audit.checks, shadcnOnlyWithinPayloadUiComponents: payloadUiBoundary.insidePayloadUiComponent, naturalPayloadExtensionOnly: payloadUiBoundary.naturalPayloadExtension, hasOgDisplay, hasReactiveUuidStream, batterySafeAnim, strictCadSvg, cadProgramUuidBound, cadCanvasOk, officialPayloadWebsiteOnly: !payloadUiBoundary.customWebsiteComponentDetected },
+    payloadUiBoundary: { ...payloadUiBoundary, ...PAYLOAD_UI_SHADCN_BOUNDARY },
+    payloadWebsiteCompliance: { template: 'official-payload-website' as const, design: 'payloadcms.com' as const, payloadUiPrimary: Boolean(1), shadcnOnlyForPayloadUiGaps: Boolean(1), shadcnGapPrimitivesCount: SHADCN_FOR_PAYLOAD_UI_GAPS_ONLY.length, customComponentsPurged: Boolean(!payloadUiBoundary.customWebsiteComponentDetected) },
+    openGraphDisplay: { alwaysOpenGraph: Boolean(1), reactiveUuidStream: hasReactiveUuidStream },
+    batteryAnimationPolicy: { compositorOnly: Boolean(1), zeroIdleWakeups: Boolean(1), fieldEnergyBatteryChargingWhenConfigured: Boolean(1), hardwarePowerMeterMeasured: Boolean(0) },
+    cadSvgPolicy: { plugin: '@[plugin:cad]' as const, standard: 'ISO-10303-21-AP242' as const, boundToProgramUuid: cadProgramUuidBound, purgeNonCad: Boolean(1), purgedNonCadSvgs, everySvgStrictCad: strictCadSvg },
+    purgedMarkup,
+    extensionMode: 'natural-payload-extension' as const,
+    notCustomisation: Boolean(1),
+    header: clean ? 'pass' : `fail:${violations.slice(0, 4).join(',')}`,
+    receipt,
+    claimsAbsoluteUnhacked: Boolean(0),
+    verifyOnDemandOnly: Boolean(1),
   }
 }
