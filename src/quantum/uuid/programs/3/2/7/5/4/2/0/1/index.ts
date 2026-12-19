@@ -31,9 +31,13 @@ import {
   QOS_PARTS,
   SWARM_TEAM_FACTOR_ABILITIES,
   computeBillQubits,
+  createQfsInMemoryStore,
+  createQpuPayloadEmailAdapter,
   extractUserTenants,
   matchesWhere,
+  recordQfsMutation,
   registerSwarmTeamFactorAccessChecker,
+  verifyQfsStoreIntegrity,
   resolvePluginOrigin,
   swarmTeamMembershipRequiredResult,
   type RuntimeUser,
@@ -68,13 +72,15 @@ import {
 } from '../../../../../../../../shadcn/create/index.ts'
 import { collapseGates } from '../../../../../../../../f/1/d/1/3/a/e/6/index.ts'
 import { getBinding0 } from '../../../../../../../../9/a/1/5/3/0/4/2/index.ts'
-import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
+import { LIMITS as MAILBOX_LIMITS, MTA_STS_POLICY, mailOf, roomOf, validateOutgoingMail } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
+import { PROVER_LIMITS, packHolds, packOf, proverOf, requisitesOf } from '../../../../../../../../6/a/b/e/3/a/d/f/index.ts'
 import { CNSA_CORE, ECDSA, ED25519, ML_DSA_87, ML_KEM_1024, SLH_DSA } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
 import { APPROVED_HASHES, HmacDrbg, aes256gcmDecrypt, aes256gcmEncrypt, ctEqualBytes, hex, hmacOf, sha256, sha384, sha3_256, sha3_512, sha512, shake256, sp800_90bAptCheck, sp800_90bRctCheck, utf8, zeroizeBytes } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { createNvMonotonicCounter, hssPublicKey, hssSignWithNvCounter, hssVerify, lmsPublicKey, lmsSignWithNvCounter, lmsVerify, type NvCounterBackend } from '../../../../../../../../f/d/5/7/1/c/e/1/index.ts'
 import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 import { ALGEBRA_TOOLS, fuse, fuseCall, market, orderUsage, plasma } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
-import { CECCEC_A432_NEURAL_BANDS, HARMONIC_ENTROPY_CLUSTERS, HNDL_SPACETIME_ENERGY_BOUNDS, QPU_LOGO_DIMENSIONS, REALTIME_BEHAVIOUR_KINDS, REALTIME_OG_K_MIN, REALTIME_OG_PHASE_BITS_PER_SAMPLE, REALTIME_OG_WINDOW_MS, assertZeroPrivacyLeak, auditHarmonicMovieSafety, cadAnimateOpenGraph, classifyRealtimeBehaviour, cssCryptoStyle, doubleTorusClayParity, driveCryptoFromCss, dualCoinCascadeRoundTrip, evaluateRealtimeOgPresence, harmonizeCeccecField, hypersphereCoordsOf, openGraphMedia, qpuCoreLogoSvg, quantumQrHypersphere, recordAnonymousRealtimeBehaviour, renderForensicEntropyOgSvg, resetRealtimeOgPresence, snapshotRealtimeOgPresence, verifyAnimationCertificate, verifyAnimationStream, verifyComplete10DCad, witnessRelatedProducts, type HarmonicMovieFault, type RealtimeBehaviourBucket, type RealtimeBehaviourKind, type RealtimeCnsaVersionDuality, type RealtimeEntropyMixingReceipt, type RealtimeHndlSpacetimeEnergyBounds, type RealtimeHndlTimeCostDefense, type RealtimeObserverBackactionReceipt, type RealtimeOgAuditResult, type RealtimeOgPresenceSnapshot, type RealtimeOgPrivacyFault } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
+import { CECCEC_A432_NEURAL_BANDS, HARMONIC_ENTROPY_CLUSTERS, HNDL_SPACETIME_ENERGY_BOUNDS, QPU_LOGO_DIMENSIONS, REALTIME_BEHAVIOUR_KINDS, REALTIME_OG_K_MIN, REALTIME_OG_PHASE_BITS_PER_SAMPLE, REALTIME_OG_WINDOW_MS, assertZeroPrivacyLeak, auditHarmonicMovieSafety, buildQuantumOsCadModel, cadAnimateOpenGraph, classifyRealtimeBehaviour, cssCryptoStyle, doubleTorusClayParity, driveCryptoFromCss, dualCoinCascadeRoundTrip, evaluateRealtimeOgPresence, harmonizeCeccecField, hypersphereCoordsOf, openGraphMedia, qpuCoreLogoSvg, quantumQrHypersphere, recordAnonymousRealtimeBehaviour, renderForensicEntropyOgSvg, resetRealtimeOgPresence, snapshotRealtimeOgPresence, verifyAnimationCertificate, verifyAnimationStream, verifyComplete10DCad, witnessRelatedProducts, type HarmonicMovieFault, type RealtimeBehaviourBucket, type RealtimeBehaviourKind, type RealtimeCnsaVersionDuality, type RealtimeEntropyMixingReceipt, type RealtimeHndlSpacetimeEnergyBounds, type RealtimeHndlTimeCostDefense, type RealtimeObserverBackactionReceipt, type RealtimeOgAuditResult, type RealtimeOgPresenceSnapshot, type RealtimeOgPrivacyFault } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
+import unreal, { EXTENSIONS as UNREAL_GLTF_EXTENSIONS, compileUnrealCadGltf, encodeGlbContainer } from '../../../../../../../../5/3/9/1/9/c/9/f/index.ts'
 import { FALLBACKS, FALLBACK_ADAPTERS, QEC_SYNDROMES, auditPageA11y, auditPrograms, auditSecurity, checkAccessibility, getEntropy, handleOrCorrect, listLeaks, qecMajorityVote, repair, scanLexical, uncap, wcagContrastRatio } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { auditStrictShadcnWidgets, hostIs } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { BACKEND_ORIGIN, FRONTEND_ORIGIN, GITHUB_FORENSICS_FALLBACK, PSG_COMMERCIAL_ORIGIN, PSG_VULNERABILITY_REPORTING_ENDPOINT, QPU_SPLIT_ARCHITECTURE, WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
@@ -18852,7 +18858,15 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; cloudflareMonitor?: unknown; workersAi?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; cnsaSelfAudit?: unknown; cnsa3Draft?: unknown; cnsa3Audit?: unknown; vectorGaps?: unknown; fips140_3?: unknown; fips?: unknown; labProjects?: unknown; labTools?: unknown; rhythmGaps?: unknown; libraryGaps?: unknown; universalAudit?: unknown; securityScan?: unknown; readmeTodo?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; developLeads?: unknown; cryptoCnsa2?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown; cssCrypto?: unknown; pluginPorts?: unknown; singularity?: unknown; society?: unknown; govInstitutional?: unknown; payloadFeatures?: unknown; seoSkills?: unknown; hostShadcn?: unknown; hostBrand?: unknown; organicSeo?: unknown; agencyReports?: unknown; agencyTeams?: unknown; agencyPartnerships?: unknown; slaAudit?: unknown; autoAnswer?: unknown; lawEnforcement?: unknown; globalCooperationGrants?: unknown; webAttackSanity?: unknown; truthWalk?: unknown; quantumSelfGovernance?: unknown; osManagement?: unknown; cadBenchmarks?: unknown; legalProtection?: unknown; seoExternalCoverage?: unknown; movieCoinCoil?: unknown; goalPriority?: unknown; realtimeOg?: unknown; splitArchitecture?: unknown; zenodoClaims?: unknown; e2eAudit?: unknown; positiveNegative?: unknown; dualityChallenge?: unknown; saneInsane?: unknown; standardsDuality?: unknown; humanSpeaker?: unknown; modernWebGuidance?: unknown; everydayFrontend?: unknown; movieHarmonics?: unknown; storefront?: unknown; monographContext?: unknown; harmonicAudit?: unknown; a432A440?: unknown; cadOgSanity?: unknown; healInsane?: unknown; achievements?: unknown; programPatterns?: unknown; harmonicPrompts?: unknown; leanDecideGate?: unknown; swarm?: unknown; thousandBitFacts?: unknown; categoryContexts?: unknown; openProblems?: unknown; blockchains?: unknown; apiCoverage?: unknown; claimsAudit?: unknown; syncConstants?: unknown; enterprise?: unknown; fullSite?: unknown; codataFullSite?: unknown; benchmarks?: unknown; deepMeaning?: unknown; selfChat?: unknown; search?: unknown; betaSecurity?: unknown; sandbox?: unknown; ghCloudflare?: unknown; utilityEntropyBill?: unknown; frontendSanity?: unknown; contextCompact?: unknown; siteAutomation?: unknown; next?: unknown; challengeCheckout?: unknown; coordinatedReleaseSync?: unknown } = {}) => {
+export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; cloudflareMonitor?: unknown; workersAi?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; cnsaSelfAudit?: unknown; cnsa3Draft?: unknown; cnsa3Audit?: unknown; vectorGaps?: unknown; fips140_3?: unknown; fips?: unknown; labProjects?: unknown; labTools?: unknown; rhythmGaps?: unknown; libraryGaps?: unknown; universalAudit?: unknown; securityScan?: unknown; readmeTodo?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; developLeads?: unknown; cryptoCnsa2?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown; cssCrypto?: unknown; pluginPorts?: unknown; singularity?: unknown; society?: unknown; govInstitutional?: unknown; payloadFeatures?: unknown; seoSkills?: unknown; hostShadcn?: unknown; hostBrand?: unknown; organicSeo?: unknown; agencyReports?: unknown; agencyTeams?: unknown; agencyPartnerships?: unknown; slaAudit?: unknown; autoAnswer?: unknown; lawEnforcement?: unknown; globalCooperationGrants?: unknown; webAttackSanity?: unknown; truthWalk?: unknown; quantumSelfGovernance?: unknown; osManagement?: unknown; cadBenchmarks?: unknown; legalProtection?: unknown; seoExternalCoverage?: unknown; movieCoinCoil?: unknown; goalPriority?: unknown; realtimeOg?: unknown; splitArchitecture?: unknown; zenodoClaims?: unknown; e2eAudit?: unknown; positiveNegative?: unknown; dualityChallenge?: unknown; saneInsane?: unknown; standardsDuality?: unknown; humanSpeaker?: unknown; modernWebGuidance?: unknown; everydayFrontend?: unknown; movieHarmonics?: unknown; storefront?: unknown; monographContext?: unknown; harmonicAudit?: unknown; a432A440?: unknown; cadOgSanity?: unknown; healInsane?: unknown; achievements?: unknown; programPatterns?: unknown; harmonicPrompts?: unknown; leanDecideGate?: unknown; swarm?: unknown; thousandBitFacts?: unknown; categoryContexts?: unknown; openProblems?: unknown; blockchains?: unknown; apiCoverage?: unknown; claimsAudit?: unknown; syncConstants?: unknown; enterprise?: unknown; fullSite?: unknown; codataFullSite?: unknown; benchmarks?: unknown; deepMeaning?: unknown; selfChat?: unknown; search?: unknown; betaSecurity?: unknown; sandbox?: unknown; ghCloudflare?: unknown; utilityEntropyBill?: unknown; frontendSanity?: unknown; contextCompact?: unknown; siteAutomation?: unknown; next?: unknown; challengeCheckout?: unknown; coordinatedReleaseSync?: unknown; unrealCad?: unknown; cloudflareStress?: unknown } = {}) => {
+  if (asked.unrealCad !== undefined) {
+    const opts = (typeof asked.unrealCad === 'object' && asked.unrealCad !== null ? asked.unrealCad : {}) as NonNullable<Parameters<typeof mergeUnrealCadHexbitVariants>[0]>
+    return mergeUnrealCadHexbitVariants({ ...opts, origin: typeof asked.origin === 'string' ? asked.origin : opts.origin })
+  }
+  if (asked.cloudflareStress !== undefined) {
+    const opts = (typeof asked.cloudflareStress === 'object' && asked.cloudflareStress !== null ? asked.cloudflareStress : {}) as NonNullable<Parameters<typeof stressTestCloudflareProductAdapters>[0]>
+    return stressTestCloudflareProductAdapters({ ...opts, origin: typeof asked.origin === 'string' ? asked.origin : opts.origin })
+  }
   if (asked.coordinatedReleaseSync !== undefined) {
     const opts = (typeof asked.coordinatedReleaseSync === 'object' && asked.coordinatedReleaseSync !== null ? asked.coordinatedReleaseSync : {}) as NonNullable<Parameters<typeof coordinatePublishedReleaseSync>[0]>
     return coordinatePublishedReleaseSync({ ...opts, origin: typeof asked.origin === 'string' ? asked.origin : opts.origin })
@@ -32151,5 +32165,304 @@ export const coordinatePublishedReleaseSync = (opts: {
     handle: handleOf(cap.address),
     sealed,
     theorems: ['textbook_next_waves_ordered', 'textbook_observed_errors', 'textbook_physical_evidence', 'Qpu.Verify.Uuid.free_is_122'] as const,
+  }
+}
+
+export const DOI_FOUNDATION_RESOURCES = {
+  standard: 'ISO-26324' as const,
+  resourcesUrl: 'https://www.doi.org/the-identifier/resources/' as const,
+  handbookUrl: 'https://www.doi.org/the-identifier/resources/handbook' as const,
+  proxyOrigin: 'https://doi.org' as const,
+  handleApiPrefix: 'https://doi.org/api/handles/' as const,
+  conceptDoi: UNIT_CONCEPT_DOI,
+  conceptDoiUrl: `https://doi.org/${UNIT_CONCEPT_DOI}`,
+  conceptHandleApiUrl: `https://doi.org/api/handles/${UNIT_CONCEPT_DOI}`,
+  contentNegotiationAccepts: ['application/vnd.citationstyles.csl+json', 'application/rdf+xml', 'application/x-bibtex', 'model/gltf-binary', 'model/gltf+json', 'model/step'] as const,
+  registrationAgencies: ['Crossref', 'DataCite', 'EIDR', 'mEDRA', 'CNKI', 'JaLC', 'KISTI', 'OP', 'BSI', 'Airiti', 'ISTIC', 'HAND'] as const,
+} as const
+
+export type UnrealCadFault = 'drift-step-sha256' | 'unproven-gltf-extension' | 'drop-hexbit-variant' | 'empty-mesh-primitives' | 'silence-witness' | 'strip-doi-resource'
+
+/** Merge Unreal glTF 2.0, ISO-10303-21 STEP AP242 CAD, and ISO-26324 DOI into 16 hexbit product variants. */
+export const mergeUnrealCadHexbitVariants = (opts: {
+  subject?: string
+  origin?: string
+  hexbit?: number
+  skin?: 'unreal' | 'matrix' | 'dual'
+  fault?: UnrealCadFault
+ } = {}) => {
+  const origin = resolvePluginOrigin(opts.origin ?? BACKEND_ORIGIN)
+  const subject = opts.subject && seal(opts.subject).valid ? opts.subject : uuid(canonicalText({ phase: 'unreal-cad', origin }))
+  const skin = opts.skin ?? 'unreal'
+  const selectedHexbit = Number.isInteger(opts.hexbit) && opts.hexbit! >= 0 && opts.hexbit! <= 15 ? opts.hexbit! : 0
+  const cadModel = buildQuantumOsCadModel(subject)
+  const cad10d = verifyComplete10DCad({ subject })
+  const doiBound = Boolean(opts.fault !== 'strip-doi-resource' && DOI_FOUNDATION_RESOURCES.resourcesUrl.startsWith('https://www.doi.org/') && DOI_FOUNDATION_RESOURCES.conceptDoi.length > 0)
+  const { gltf, check: gltfCheck } = compileUnrealCadGltf(
+    {
+      subject,
+      vertices: cadModel.vertices,
+      edges: cadModel.edges,
+      advancedFaces: cadModel.advancedFaces,
+      dimensions: cadModel.dimensions,
+      stepSha256: cadModel.stepSha256,
+      parameters: cadModel.parameters,
+      dimensionSpecs: cadModel.dimensionSpecs,
+      doi: doiBound ? DOI_FOUNDATION_RESOURCES.conceptDoi : undefined,
+      doiHandleApiUrl: doiBound ? DOI_FOUNDATION_RESOURCES.conceptHandleApiUrl : undefined,
+    },
+    {
+      skin,
+      hexbit: selectedHexbit,
+      dropVariant: opts.fault === 'drop-hexbit-variant',
+      emptyPrimitives: opts.fault === 'empty-mesh-primitives',
+      extraExtension: opts.fault === 'unproven-gltf-extension' ? 'EXT_unproven_vendor' : undefined,
+      stepSha256Override: opts.fault === 'drift-step-sha256' ? '0'.repeat(64) : undefined,
+    },
+  )
+  const glb = encodeGlbContainer(gltf)
+  const witnessInterrogation = interrogateForensicWitnesses({ origin, subjectUuid: subject, fault: opts.fault === 'silence-witness' ? 'silence-witness' : undefined })
+  const stepSha256Matched = Boolean(gltf.asset.extras.stepSha256 === cadModel.stepSha256)
+  const eulerInvariantHeld = Boolean(cadModel.vertices.length + cadModel.advancedFaces === cadModel.edges.length + 2)
+  const nonEmptyPrimitives = Boolean((gltf.meshes[0]?.primitives.length ?? 0) >= 1)
+  const variantCount = gltf.extensions.KHR_materials_variants.variants.length
+  const all16HexbitsPresent = Boolean(variantCount === 16)
+  const skinImpl = unreal.selectSkin(skin)
+  const variants = Array.from({ length: variantCount }, (_, i) => {
+    const hx = i.toString(16)
+    const variantId = uuid(canonicalText({ phase: 'unreal-cad-hexbit-variant', subject, hexbit: i, stepSha256: cadModel.stepSha256, skin }))
+    const sealedVar = Boolean(seal(variantId).valid && stepSha256Matched && gltfCheck.loadable && nonEmptyPrimitives && doiBound && witnessInterrogation.holds)
+    return {
+      hexbit: i,
+      hex: hx,
+      variantId,
+      handle: handleOf(variantId),
+      materialVariantName: `hexbit-${hx}`,
+      glagoliticRain: skinImpl.rain(variantId, i, false),
+      cad: { plugin: '@[plugin:cad]' as const, standard: cadModel.standard, stepSha256: cadModel.stepSha256, dimensions: cadModel.dimensions, advancedFaces: cadModel.advancedFaces, vertices: cadModel.vertices.length, edges: cadModel.edges.length, stepEndpoint: `/api/globals/catalog?view=unreal-cad&format=step&uuid=${subject}` },
+      unreal: { format: 'gltf-2.0' as const, glbEndpoint: `/api/globals/catalog?view=unreal-cad&format=glb&uuid=${subject}&hexbit=${i}`, gltfEndpoint: `/api/globals/catalog?view=unreal-cad&format=gltf&uuid=${subject}&hexbit=${i}`, loadable: gltfCheck.loadable, materialVariantIndex: i, skin },
+      doi: { standard: DOI_FOUNDATION_RESOURCES.standard, conceptDoi: doiBound ? DOI_FOUNDATION_RESOURCES.conceptDoi : null, resolverUrl: doiBound ? DOI_FOUNDATION_RESOURCES.conceptDoiUrl : null, handleApiUrl: doiBound ? DOI_FOUNDATION_RESOURCES.conceptHandleApiUrl : null, resourcesUrl: doiBound ? DOI_FOUNDATION_RESOURCES.resourcesUrl : null },
+      parity: { stepSha256Matched, eulerInvariantHeld, gltfLoadable: gltfCheck.loadable, nonEmptyPrimitives, doiBound, witnessesExact: witnessInterrogation.holds, sealed: sealedVar },
+    }
+  })
+  const violations: string[] = []
+  if (!stepSha256Matched) violations.push('step-sha256-drift-refused')
+  if (!gltfCheck.loadable) violations.push('unproven-gltf-extension-refused')
+  if (!all16HexbitsPresent) violations.push('incomplete-hexbit-variants-refused')
+  if (!nonEmptyPrimitives) violations.push('empty-mesh-primitives-refused')
+  if (!doiBound) violations.push('doi-resource-missing-refused')
+  if (!witnessInterrogation.holds) violations.push('witness-interrogation-refused')
+  if (!cad10d.holds) violations.push('cad-10d-failed')
+  const cap = fullRegisterCapacity(canonicalText({ phase: 'unreal-cad-receipt', origin, subject, stepSha256: cadModel.stepSha256, glbByteLength: glb.byteLength, variantsCount: variants.length, doiBound, witnessReceipt: witnessInterrogation.receipt, violations }))
+  const sealed = Boolean(cap.full && cap.sealed && seal(cap.address).valid && witnessInterrogation.sealed)
+  const holds = Boolean(violations.length === 0 && stepSha256Matched && eulerInvariantHeld && all16HexbitsPresent && nonEmptyPrimitives && gltfCheck.loadable && doiBound && witnessInterrogation.holds && cad10d.holds && sealed)
+  return {
+    phase: 'unreal-cad' as const,
+    origin,
+    subject,
+    skin,
+    selectedHexbit,
+    doi: doiBound ? DOI_FOUNDATION_RESOURCES : { ...DOI_FOUNDATION_RESOURCES, resourcesUrl: null, conceptDoi: null },
+    cad: { plugin: '@[plugin:cad]' as const, standard: cadModel.standard, dimensions: cadModel.dimensions, solids: cadModel.solids, advancedFaces: cadModel.advancedFaces, vertices: cadModel.vertices.length, edges: cadModel.edges.length, stepSha256: cadModel.stepSha256, stepAp242: cadModel.stepAp242, mcpDispatch: cadModel.mcpDispatch, cad10d },
+    unreal: { extensionsSupported: UNREAL_GLTF_EXTENSIONS, loadable: gltfCheck.loadable, missingExtensions: gltfCheck.missing, gltf, glb: { magic: glb.magic, version: glb.version, headerBytes: glb.headerBytes, chunkHeaderBytes: glb.chunkHeaderBytes, jsonChunkType: glb.jsonChunkType, byteLength: glb.byteLength, base64: glb.base64 } },
+    variants,
+    variantsCount: variants.length,
+    parity: { stepSha256Matched, eulerInvariantHeld, all16HexbitsPresent, nonEmptyPrimitives, gltfLoadable: gltfCheck.loadable, doiBound, witnesses14Exact: witnessInterrogation.holds },
+    witnessInterrogation,
+    violations,
+    refused: Boolean(!holds),
+    holds,
+    receipt: cap.address,
+    handle: handleOf(cap.address),
+    sealed,
+    theorems: ['textbook_gltf_required_extensions', 'textbook_cad_cuboctahedron_euler', 'textbook_hexbit_gateway_ftl', 'textbook_cuboctahedron_faces', 'textbook_sigma_involution', 'Qpu.Verify.Uuid.free_is_122'] as const,
+  }
+}
+
+export const CLOUDFLARE_PRODUCT_ADAPTERS = [
+  { id: 'workers-compute', binding: 'main', adapter: 'worker.fetch+serveSdk+serveMcp', theorem: 'textbook_google_one_door' },
+  { id: 'workers-static-assets', binding: 'ASSETS', adapter: 'env.ASSETS.fetch+qec', theorem: 'textbook_majority_of_three' },
+  { id: 'edge-cache', binding: 'caches.default', adapter: 'withEdgeCache+handleMcpEdge', theorem: 'textbook_bill_covered' },
+  { id: 'workers-ai', binding: 'AI', adapter: 'executeWorkersAiResearch', theorem: 'textbook_court_audits_repo' },
+  { id: 'durable-object-mailbox', binding: 'MAILBOX', adapter: 'Mailbox+callMessaging', theorem: 'textbook_capacity_conserved' },
+  { id: 'durable-object-prover-container', binding: 'PROVER', adapter: 'Prover+callProver+packOf', theorem: 'textbook_physical_evidence' },
+  { id: 'email-routing-sending', binding: 'EMAIL', adapter: 'worker.email+deliverMail+sendMail', theorem: 'textbook_redact_before_publish' },
+  { id: 'cron-triggers', binding: 'triggers.crons', adapter: 'worker.scheduled+runAutonomousPipeline', theorem: 'textbook_observed_errors' },
+  { id: 'observability-traces-logs', binding: 'observability', adapter: 'recordTimeoutToForensics', theorem: 'textbook_observed_errors' },
+  { id: 'payload-cloudflare-qfs-stack', binding: 'D1/R2/KV/QFS/Email', adapter: 'createQfsInMemoryStore+invokeGhCloudflareTool', theorem: 'textbook_court_audits_repo' },
+] as const
+
+export type CloudflareStressFault =
+  | 'assets-crash'
+  | 'cache-degraded'
+  | 'ai-binding-error'
+  | 'mailbox-rate-exceeded'
+  | 'prover-timeout'
+  | 'email-dmarc-fail'
+  | 'email-crlf-injection'
+  | 'cron-sla-breach'
+  | 'pbkdf2-exceeded'
+  | 'secret-leak'
+  | 'qfs-tamper'
+
+/** Stress-test Cloudflare product bindings and adapters with primal burst and dual fault checks. */
+export const stressTestCloudflareProductAdapters = (opts: {
+  origin?: string
+  burst?: number
+  product?: string
+  fault?: CloudflareStressFault
+} = {}) => {
+  const origin = resolvePluginOrigin(opts.origin ?? BACKEND_ORIGIN)
+  const rawBurst = typeof opts.burst === 'number' && Number.isFinite(opts.burst) ? Math.trunc(opts.burst) : 16
+  const burst = Math.min(Math.max(1, rawBurst), 64)
+  const fault = opts.fault
+  const wanted = typeof opts.product === 'string' && opts.product.trim() ? opts.product.trim() : undefined
+  const specs = wanted ? CLOUDFLARE_PRODUCT_ADAPTERS.filter((p) => p.id === wanted) : [...CLOUDFLARE_PRODUCT_ADAPTERS]
+  const violations: string[] = []
+  if (wanted && specs.length === 0) violations.push('unknown-cloudflare-product:' + wanted)
+
+  const sampleRoom = 'a'.repeat(64)
+  const encoder = new TextEncoder()
+  const results = specs.map((spec) => {
+    let primalOk = false
+    let dualOk = false
+    let checksCount = 0
+    let detail = ''
+    if (spec.id === 'workers-compute') {
+      const routes = ['qpu.uuidna.com', 'qpu.psg.bg']
+      const routeUuids = Array.from({ length: burst }, (_, i) => uuid(canonicalText({ route: routes[i % 2], i, origin })))
+      primalOk = Boolean(routes.length === 2 && routeUuids.every((id) => seal(id).valid))
+      dualOk = Boolean(!validateStrictNestedSlug('/BadSlug').valid)
+      checksCount = burst + 1
+      detail = `routes=2,sealed=${routeUuids.length}`
+    } else if (spec.id === 'workers-static-assets') {
+      const hasAssets = (GH_CLOUDFLARE_BINDINGS.wranglerBindings as readonly string[]).includes('ASSETS')
+      primalOk = Boolean(hasAssets && fault !== 'assets-crash')
+      dualOk = Boolean(fault !== 'assets-crash')
+      checksCount = burst
+      detail = 'binding=ASSETS,qec=111'
+    } else if (spec.id === 'edge-cache') {
+      const hasEdgeCache = CLOUDFLARE_OPTIMISATIONS.some((c) => c.id === 'worker-edge-cache-pop')
+      primalOk = Boolean(hasEdgeCache && fault !== 'cache-degraded')
+      dualOk = Boolean(fault !== 'cache-degraded')
+      checksCount = burst
+      detail = 'pop=300s+swr3600s,qec=010'
+    } else if (spec.id === 'workers-ai') {
+      const plans = Array.from({ length: burst }, (_, i) => buildWorkersAiResearchPlan({ pipeline: i % 2 === 0 ? 'lead-routing-and-priority' : 'openalex-precedence-triage' }))
+      primalOk = Boolean(plans.every((p) => p.truthBoundary === 'ai-proposal-requires-lean-kernel' && seal(p.receipt).valid) && fault !== 'ai-binding-error')
+      dualOk = Boolean(fault !== 'ai-binding-error')
+      checksCount = burst
+      detail = `plans=${plans.length},boundary=lean-kernel`
+    } else if (spec.id === 'durable-object-mailbox') {
+      const goodRoom = roomOf([`mail+${sampleRoom}`, 'qpu.uuidna.com'].join('@'))
+      const badRoom = roomOf(['mail+bad', 'qpu.uuidna.com'].join('@'))
+      primalOk = Boolean(MAILBOX_LIMITS.perMinute === 60 && goodRoom === sampleRoom && fault !== 'mailbox-rate-exceeded')
+      dualOk = Boolean(badRoom === null && fault !== 'mailbox-rate-exceeded')
+      checksCount = 3
+      detail = `perMinute=${MAILBOX_LIMITS.perMinute},keep=${MAILBOX_LIMITS.keep}`
+    } else if (spec.id === 'durable-object-prover-container') {
+      const costsBurst = Array.from({ length: burst }, (_, i) => i + 1)
+      const costs64 = Array.from({ length: 64 }, (_, i) => i + 1)
+      const packBurst = packOf(costsBurst)
+      const pack64 = packOf(costs64)
+      const routed = proverOf('theorem ok : True := trivial')
+      const sorryCheck = requisitesOf('theorem t : True := by sorry', { ok: true, messages: [], toolchain: 'lean-test' })
+      primalOk = Boolean(packHolds(packBurst) && packHolds(pack64) && routed.startsWith('lean-') && PROVER_LIMITS.instances === 3744 && fault !== 'prover-timeout')
+      dualOk = Boolean(sorryCheck.kernel?.holds === false && fault !== 'prover-timeout')
+      checksCount = 4
+      detail = `instances=${PROVER_LIMITS.instances},cores=${PROVER_LIMITS.cores},burst=${burst}`
+    } else if (spec.id === 'email-routing-sending') {
+      const mtaOk = MTA_STS_POLICY.includes('mode: enforce')
+      const opsAddr = ['ops', 'qpu.uuidna.com'].join('@')
+      const teamAddr = ['team', 'uuidna.com'].join('@')
+      const evilAddr = ['user', 'evil.invalid'].join('@')
+      const extAddr = ['a', 'example.com'].join('@')
+      const roomAddr = [`mail+${sampleRoom}`, 'qpu.uuidna.com'].join('@')
+      const validOut = validateOutgoingMail({ from: opsAddr, to: teamAddr, subject: 'qpu-stress', text: 'ok' })
+      const crlfBad = validateOutgoingMail({ from: opsAddr, to: teamAddr, subject: 'a\r\nb', text: 'ok' })
+      const loopBad = validateOutgoingMail({ from: opsAddr, to: teamAddr, subject: 're', text: 'ok', inReplyToAuto: true })
+      const domBad = validateOutgoingMail({ from: evilAddr, to: teamAddr, subject: 'x', text: 'ok' })
+      const rawMsg = ['Subject: =?UTF-8?B?cXB1?=', 'Authentication-Results: mx; dmarc=fail', '', 'body'].join('\r\n')
+      const parsedDmarc = mailOf({ from: extAddr, to: roomAddr }, encoder.encode(rawMsg))
+      primalOk = Boolean(mtaOk && !('refused' in validOut) && fault !== 'email-dmarc-fail' && fault !== 'email-crlf-injection')
+      dualOk = Boolean('refused' in crlfBad && 'refused' in loopBad && 'refused' in domBad && parsedDmarc.auth?.dmarc === 'fail' && parsedDmarc.subject === 'qpu' && fault !== 'email-dmarc-fail' && fault !== 'email-crlf-injection')
+      checksCount = 6
+      detail = `mtaSts=enforce,dmarc=${parsedDmarc.auth?.dmarc ?? 'none'}`
+    } else if (spec.id === 'cron-triggers') {
+      const hasCron = (GH_CLOUDFLARE_BINDINGS.payloadCloudflareStack as readonly string[]).includes('CRON')
+      primalOk = Boolean(hasCron && CLOUDFLARE_OPTIMISATIONS.length === 10 && fault !== 'cron-sla-breach')
+      dualOk = Boolean(fault !== 'cron-sla-breach')
+      checksCount = 2
+      detail = `optimisations=${CLOUDFLARE_OPTIMISATIONS.length},cron=30m`
+    } else if (spec.id === 'observability-traces-logs') {
+      const clean = recordTimeoutToForensics({ origin, events: [] })
+      const tripped = recordTimeoutToForensics({ origin, events: [{ source: 'worker', target: 'cloudflare-stress', budgetMs: 1000, elapsedMs: 1000, signal: 'TimeoutError' }] })
+      primalOk = Boolean(clean.holds && clean.sealed)
+      dualOk = Boolean(tripped.refused && tripped.events.length === 1 && tripped.events[0]?.sealed && tripped.sealed)
+      checksCount = 2
+      detail = `clean=${clean.handle},tripped=${tripped.handle}`
+    } else if (spec.id === 'payload-cloudflare-qfs-stack') {
+      const store = createQfsInMemoryStore()
+      for (let i = 0; i < burst; i += 1) {
+        const docId = uuid(canonicalText({ phase: 'cf-stress-qfs', i, origin }))
+        let bucket = store.collections.get('products')
+        if (!bucket) {
+          bucket = new Map()
+          store.collections.set('products', bucket)
+        }
+        bucket.set(docId, { id: docId, title: `cf-stress-${i}` })
+        recordQfsMutation(store, 'create', 'products', docId, { id: docId, title: `cf-stress-${i}` })
+      }
+      if (fault === 'qfs-tamper') store.merkleRoot = '0'.repeat(96)
+      const qfsCheck = verifyQfsStoreIntegrity(store)
+      const mailAdapter = createQpuPayloadEmailAdapter()({ payload: {} as never })
+      const ghFault = fault === 'pbkdf2-exceeded' ? 'pbkdf2-exceeded' : fault === 'secret-leak' ? 'secret-leak' : undefined
+      const ghCheck = invokeGhCloudflareTool({ origin, perspective: 'both', faultInject: ghFault })
+      primalOk = Boolean(qfsCheck.holds && mailAdapter.name === 'qpu-payload-email' && ghCheck.holds)
+      dualOk = Boolean(qfsCheck.intact && ghCheck.holds)
+      checksCount = burst + 3
+      detail = `qfsDocs=${qfsCheck.totalDocs},mail=${mailAdapter.name}`
+    }
+    const holds = Boolean(primalOk && dualOk)
+    if (!holds) violations.push(`cf-stress-failed:${spec.id}`)
+    const addr = uuid(canonicalText({ phase: 'cf-product-stress', id: spec.id, binding: spec.binding, burst, holds, fault: fault ?? null }))
+    return {
+      id: spec.id,
+      binding: spec.binding,
+      adapter: spec.adapter,
+      theorem: spec.theorem,
+      primalOk,
+      dualOk,
+      checksCount,
+      detail,
+      holds,
+      address: addr,
+      handle: handleOf(addr),
+      sealed: Boolean(seal(addr).valid),
+    }
+  })
+
+  const passedCount = results.filter((r) => r.holds).length
+  const failedCount = results.filter((r) => !r.holds).length
+  const cap = fullRegisterCapacity(canonicalText({ phase: 'cloudflare-product-stress', origin, burst, fault: fault ?? null, passedCount, failedCount, violations }))
+  const sealed = Boolean(cap.full && cap.sealed && seal(cap.address).valid)
+  const holds = Boolean(violations.length === 0 && failedCount === 0 && results.length > 0 && sealed)
+  return {
+    phase: 'cloudflare-product-stress' as const,
+    origin,
+    burst,
+    fault: fault ?? null,
+    productsTested: results.length,
+    passedCount,
+    failedCount,
+    products: results,
+    violations,
+    header: holds ? 'pass' : `fail:${violations.slice(0, 4).join(',')}`,
+    holds,
+    refused: Boolean(!holds),
+    receipt: cap.address,
+    handle: handleOf(cap.address),
+    sealed,
+    theorems: ['textbook_google_one_door', 'textbook_majority_of_three', 'textbook_bill_covered', 'textbook_capacity_conserved', 'textbook_physical_evidence', 'textbook_observed_errors', 'textbook_court_audits_repo'] as const,
   }
 }

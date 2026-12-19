@@ -3,12 +3,14 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   DIALECT_SPEECH_PROFILES,
+  GLAGOLITIC_LETTER_NAMES,
   SUPPORTED_PAYLOAD_LOCALES,
   bindSpeechAndAnimation,
   buildPayloadI18nConfig,
   buildPayloadLocalizationConfig,
   localizePayloadData,
   resolveRequestLocale,
+  speakHandleGlagolitic,
   translateFrameworkKey,
   transliterateToGlagolitic,
   type DialectSpeechProfileId,
@@ -144,4 +146,34 @@ test('buildPayloadI18nConfig includes all five SUPPORTED_PAYLOAD_LOCALES with cu
   for (const val of cuValues) {
     assert.match(val, /[\u2C00-\u2C5F]/, `expected Glagolitic script in cu translation: ${val}`)
   }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: speakHandleGlagolitic converts 8-hex handles and sealed UUIDs to Glagolitic numerals with read-aloud speech and rejects invalid or degenerate handles. */
+test('speakHandleGlagolitic converts 8-hex handles and sealed UUIDs to Glagolitic numerals with read-aloud speech and rejects invalid or degenerate handles', () => {
+  assert.equal(Object.keys(GLAGOLITIC_LETTER_NAMES).length, 11)
+  const bg = speakHandleGlagolitic('f8616365', { dialect: 'cu-Glag' })
+  assert.equal(bg.holds, true)
+  assert.equal(bg.glagolitic, 'ⰊⰄ Ⰷ Ⰵ Ⰰ Ⰵ Ⰲ Ⰵ Ⰴ')
+  assert.equal(bg.readBack, 'f8616365')
+  assert.equal(bg.roundTrip, true)
+  assert.equal(bg.silentCount, 0)
+  assert.equal(bg.spokenBg, 'Иже Добро, Зело, Ест, Аз, Ест, Веди, Ест, Добро')
+  assert.equal(bg.spokenEn, 'Izhe Dobro, Dzelo, Est, Az, Est, Vedi, Est, Dobro')
+  assert.equal(bg.speech?.utterance.lang, 'bg-BG')
+  assert.equal(bg.speech?.utterance.text, bg.spokenBg)
+  assert.equal(bg.sealed, true)
+  const zero = speakHandleGlagolitic('a0000001', { dialect: 'en-US' })
+  assert.equal(zero.holds, true)
+  assert.equal(zero.silentCount, 6)
+  assert.equal(zero.speech?.utterance.lang, 'en-US')
+  const full = speakHandleGlagolitic('f8616365-e0d1-8936-a315-e872568ff5fb', { dialect: 'cu-Glag' })
+  assert.equal(full.holds, true)
+  assert.equal(full.handle, 'f8616365')
+  assert.equal(full.uuid, 'f8616365-e0d1-8936-a315-e872568ff5fb')
+  const bad = speakHandleGlagolitic('not-hex!')
+  assert.equal(bad.holds, false)
+  assert.equal(bad.reason, 'invalid-handle')
+  const degen = speakHandleGlagolitic('00000000')
+  assert.equal(degen.holds, false)
+  assert.equal(degen.reason, 'degenerate-handle')
 })

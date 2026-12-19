@@ -25,6 +25,7 @@ import { SHADCN_DESIGN } from '../3/3/f/b/b/6/0/1/index.ts'
 import { HOST_SHADCN_SITES, auditZeroManualOverrides, deriveNaturalHostBrand, observeHostBehavior, renderDesignTemplate, resolveDesignTemplate, resolveHostShadcnCreate, simulateCreateAgent } from '../shadcn/create/index.ts'
 import { OFFICIAL_PAYLOAD_WEBSITE_BLOCKS, OFFICIAL_PAYLOAD_WEBSITE_GLOBALS, PAYLOAD_UI_COMPLETE_ELEMENTS, SHADCN_FOR_PAYLOAD_UI_GAPS_ONLY, renderPayloadWebsiteBlock } from '../shadcn/create/index.ts'
 import { QPU_LOGO_DIMENSIONS, auditAndPurgeCodebaseCad, buildQuantumOsCadModel, enforceStrictCadSvg, purgeNonCadSvgs, representCodeAsStrictCad, verifyCadDimension, verifyComplete10DCad, type Cad10DFault, type CadDimensionEntity } from '../8/9/f/f/0/b/a/3/index.ts'
+import { CODEMOD_AGENCY_JURISDICTIONS, CODEMOD_AGENCY_ROLES, admitHandle, advanceWitnessColorFlow, agencyContractIssuerPublicKey, buildHexbitRaidStripe, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, computeHexbitRaidHarmonicSuperposition, createAgentContractKeypair, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToGlagoliticSpeech, handleToSkuProduct, hueForDimension10D, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, verifyHexbitRaidStripe, type AgencyContractVerificationFault, type AgencyContractVerificationResult, type AgencyJurisdictionPolicy, type AgencyRoleContractClaims, type CodemodAgencyRole, type Contract10DLayerReceipt, type Contract10DUuidEnvelope, type HandleAdmissionReason, type HandleAdmissionResult, type HandleColor, type HandleSkuProduct, type HexbitRaidHarmonicSuperposition, type HexbitRaidShard, type HexbitRaidStripeManifest, type ProductCertificationFault, type SignedAgencyRoleContract, type StrictProductCodemodeResult, type WitnessColorFace, type WordOntologyClassification } from '../8/9/f/f/0/b/a/3/index.ts'
 import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '../gqai/index.ts'
 import { catalogFillGaps, clay1000CmiGoogleProof, clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp, assessExternalLinkCompleteness, type ExternalUxAnchorSpec } from '../seo/index.ts'
@@ -93,6 +94,14 @@ import {
   createEnterpriseAutoEmbedder,
   evaluateEnterpriseSso,
   mergeMultiplayerEdit,
+  buildThoughtProduct,
+  saveThoughtsAsProducts,
+  createAndSaveThoughtProduct,
+  verifyThoughtProduct10DNist,
+  type RealtimeThoughtInput,
+  type RealtimeThoughtEntry,
+  type RealtimeThoughtProduct,
+  type ThoughtProduct10DNistProof,
   runEnterpriseAiAssist,
   MEANINGFUL_PROGRAM_BINDINGS,
   collapseFilenameEntropy,
@@ -184,13 +193,17 @@ import {
   transferWalletCoins,
   verifyQfsStoreIntegrity,
   DIALECT_SPEECH_PROFILES,
+  GLAGOLITIC_LETTER_NAMES,
   SUPPORTED_PAYLOAD_LOCALES,
   bindSpeechAndAnimation,
   evaluateGrantWinReadiness,
   localizePayloadData,
   registerGrantDataProvider,
   resolveRequestLocale,
+  speakHandleGlagolitic,
   translateFrameworkKey,
+  type GlagoliticHandleNibble,
+  type GlagoliticHandleSpeech,
   type QpuHardwareLaneId,
   type WalletCurrency,
   computeQubitFreeInventoryCapacity,
@@ -346,6 +359,10 @@ import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, BLOCKCHAIN_API_REGISTRIES,
   recordTimeoutToForensics,
   FORENSIC_WITNESS_QUESTIONS,
   interrogateForensicWitnesses,
+  DOI_FOUNDATION_RESOURCES,
+  mergeUnrealCadHexbitVariants,
+  CLOUDFLARE_PRODUCT_ADAPTERS,
+  stressTestCloudflareProductAdapters,
   type QpuOriginSplitFaultInject,
   type ZenodoClaimsPublicationFaultInject,
   type IoTEnergyDeviceProfile,
@@ -363,6 +380,8 @@ import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, BLOCKCHAIN_API_REGISTRIES,
   type ForensicTimeoutSource,
   type ForensicWitnessFault,
   type ForensicWitnessExperienceEntry,
+  type UnrealCadFault,
+  type CloudflareStressFault,
   gateStrictShadcnRealtime,
   PAYLOAD_UI_SHADCN_BOUNDARY,
   hasShadcnOutsidePayloadUi,
@@ -937,6 +956,58 @@ export {
   createEnterpriseAutoEmbedder,
   evaluateEnterpriseSso,
   mergeMultiplayerEdit,
+  hueForDimension10D,
+  admitHandle,
+  handleToColor,
+  colorToHandle,
+  handleToGlagoliticSpeech,
+  handleToSkuProduct,
+  GLAGOLITIC_LETTER_NAMES,
+  speakHandleGlagolitic,
+  type GlagoliticHandleNibble,
+  type GlagoliticHandleSpeech,
+  exposePixelWitnessDimensions,
+  advanceWitnessColorFlow,
+  streamWitnessColorFlow,
+  classifyWordOntology,
+  certifyProductEfficiencyAndCompliance,
+  evaluateStrictProductCodemode,
+  CODEMOD_AGENCY_ROLES,
+  CODEMOD_AGENCY_JURISDICTIONS,
+  agencyContractIssuerPublicKey,
+  createAgentContractKeypair,
+  signAgencyRoleContract,
+  verifyAgencyRoleContract,
+  type HandleAdmissionReason,
+  type HandleAdmissionResult,
+  type HandleColor,
+  type HandleSkuProduct,
+  type WitnessColorFace,
+  type WordOntologyClassification,
+  type ProductCertificationFault,
+  type StrictProductCodemodeResult,
+  type CodemodAgencyRole,
+  type AgencyJurisdictionPolicy,
+  type HexbitRaidShard,
+  type HexbitRaidStripeManifest,
+  type AgencyRoleContractClaims,
+  type Contract10DLayerReceipt,
+  type Contract10DUuidEnvelope,
+  type SignedAgencyRoleContract,
+  type AgencyContractVerificationFault,
+  type AgencyContractVerificationResult,
+  buildThoughtProduct,
+  saveThoughtsAsProducts,
+  createAndSaveThoughtProduct,
+  verifyThoughtProduct10DNist,
+  buildHexbitRaidStripe,
+  verifyHexbitRaidStripe,
+  computeHexbitRaidHarmonicSuperposition,
+  type RealtimeThoughtInput,
+  type RealtimeThoughtEntry,
+  type RealtimeThoughtProduct,
+  type ThoughtProduct10DNistProof,
+  type HexbitRaidHarmonicSuperposition,
   runEnterpriseAiAssist,
   MEANINGFUL_PROGRAM_BINDINGS,
   collapseFilenameEntropy,
@@ -1004,6 +1075,10 @@ export {
   recordTimeoutToForensics,
   FORENSIC_WITNESS_QUESTIONS,
   interrogateForensicWitnesses,
+  DOI_FOUNDATION_RESOURCES,
+  mergeUnrealCadHexbitVariants,
+  CLOUDFLARE_PRODUCT_ADAPTERS,
+  stressTestCloudflareProductAdapters,
   gateStrictShadcnRealtime,
   PAYLOAD_UI_SHADCN_BOUNDARY,
   hasShadcnOutsidePayloadUi,
@@ -1275,7 +1350,10 @@ export const sdkFindById = <C extends SdkCollection>(collection: C, id: string, 
         })),
         mcpTools: p.mcpTools,
       } as unknown as PayloadRecord<SdkDocMap[C]> & Record<string, unknown>
-    } catch { return null }
+    } catch {
+      const tp = findSavedThoughtProduct(id)
+      return tp ? (tp as unknown as PayloadRecord<SdkDocMap[C]> & Record<string, unknown>) : null
+    }
   }
   if (collection === 'computations') {
     const docs = allComputations()
@@ -1440,8 +1518,17 @@ export const sdkProductRoutes = (): VitePressRouteDoc<CatalogRouteParams>[] => (
 
 const SDK_COLLECTION_SET: ReadonlySet<string> = new Set(SDK_COLLECTIONS)
 const SDK_GLOBAL_SET: ReadonlySet<string> = new Set(SDK_GLOBALS)
-const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-QPU-Role', 'X-QPU-Backend-Origin', 'X-QPU-Frontend-Origin', 'X-QPU-Backend-Fallback', 'X-QPU-Shadcn-Gate', 'X-QPU-Payload-UI-Shadcn', 'X-QPU-Nested-Slug', 'X-QPU-Answers-Count', 'X-QPU-Seo-Meaning', 'X-QPU-GH-CF', 'X-QPU-Perspective', 'X-QPU-Entropy-Bill', 'X-QPU-Sanity-MCP', 'X-QPU-Context-Compact', 'X-QPU-Extra-Tokens', 'X-QPU-Surrounding-Superpositions', 'X-QPU-Site-Automation', 'X-QPU-Internal-Links', 'X-QPU-Next-Programs', 'X-QPU-Next-Variants', 'X-QPU-Next-Primes', 'X-QPU-Next-Face', 'X-QPU-Next-Params-UUID', 'X-QPU-Next-SLO', 'X-QPU-Next-Improvements', 'X-QPU-Next-Cache-Hit', 'X-QPU-Speedup', 'X-QPU-Uuid-Space-Sealed', 'X-QPU-RAM-UUID-Products', 'X-QPU-RAM-UUID-Resident', 'X-QPU-RAM-UUID-Bytes', 'X-QPU-Dialect', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'X-QPU-Open-Graph', 'X-QPU-Battery-Anim', 'X-QPU-CAD-SVG', 'X-QPU-CAD-10D-Dimensions', 'X-QPU-CAD-10D-Verified', 'X-QPU-Payload-Website', 'X-QPU-Challenge-Order', 'X-QPU-Commercial-Contract', 'X-QPU-Monetisation-Origin', 'X-QPU-Technical-Origin', 'X-QPU-External-Coverage', 'X-QPU-Timeout-Forensics', 'X-QPU-Forensic-Witnesses', 'X-QPU-Coordinated-Release-Sync', 'Link', 'ETag'].join(', ')
+const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-QPU-Role', 'X-QPU-Backend-Origin', 'X-QPU-Frontend-Origin', 'X-QPU-Backend-Fallback', 'X-QPU-Shadcn-Gate', 'X-QPU-Payload-UI-Shadcn', 'X-QPU-Nested-Slug', 'X-QPU-Answers-Count', 'X-QPU-Seo-Meaning', 'X-QPU-GH-CF', 'X-QPU-Perspective', 'X-QPU-Entropy-Bill', 'X-QPU-Sanity-MCP', 'X-QPU-Context-Compact', 'X-QPU-Extra-Tokens', 'X-QPU-Surrounding-Superpositions', 'X-QPU-Site-Automation', 'X-QPU-Internal-Links', 'X-QPU-Next-Programs', 'X-QPU-Next-Variants', 'X-QPU-Next-Primes', 'X-QPU-Next-Face', 'X-QPU-Next-Params-UUID', 'X-QPU-Next-SLO', 'X-QPU-Next-Improvements', 'X-QPU-Next-Cache-Hit', 'X-QPU-Speedup', 'X-QPU-Uuid-Space-Sealed', 'X-QPU-RAM-UUID-Products', 'X-QPU-RAM-UUID-Resident', 'X-QPU-RAM-UUID-Bytes', 'X-QPU-Dialect', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'X-QPU-Open-Graph', 'X-QPU-Battery-Anim', 'X-QPU-CAD-SVG', 'X-QPU-CAD-10D-Dimensions', 'X-QPU-CAD-10D-Verified', 'X-QPU-Payload-Website', 'X-QPU-Challenge-Order', 'X-QPU-Commercial-Contract', 'X-QPU-Monetisation-Origin', 'X-QPU-Technical-Origin', 'X-QPU-External-Coverage', 'X-QPU-Timeout-Forensics', 'X-QPU-Forensic-Witnesses', 'X-QPU-Coordinated-Release-Sync', 'X-QPU-Unreal-CAD', 'X-QPU-DOI-Standard', 'X-QPU-CF-Stress', 'X-QPU-Shared-Thoughts', 'X-QPU-Thought-Products', 'X-QPU-Thought-10D-NIST', 'X-QPU-Raid-Superposition', 'X-QPU-Handle-Color', 'X-QPU-Handle-SKU', 'X-QPU-Handle-Glagolitic', 'X-QPU-Handle-Spoken', 'X-QPU-Codemode-Products-Only', 'X-QPU-Agency-Contract', 'X-QPU-Agency-Jurisdiction', 'X-QPU-Hexbit-RAID', 'X-QPU-Contract-10D', 'Link', 'ETag'].join(', ')
 const payloadUiShadcnTag = (clean: boolean) => (clean ? 'natural-extension' : 'rejected-outside-payload-ui')
+const respondHandleGlagolitic = (input: string, opts: { locale: string; dialect: string; fallbackDialect: string; octant?: string; speedFactor?: number; role: string; routeTag: string; noStore: boolean; clockReceipt: unknown }) => {
+  const hRes = speakHandleGlagolitic(input, { locale: opts.locale, dialect: opts.dialect, octant: opts.octant, speedFactor: opts.speedFactor })
+  const out = withSdkSecurityHeaders(jsonResponse({ ...hRes, supportedLocales: SUPPORTED_PAYLOAD_LOCALES, dialects: Object.keys(DIALECT_SPEECH_PROFILES), quantumClock: opts.clockReceipt }, hRes.holds ? 200 : 400), { role: opts.role, routeTag: opts.routeTag, noStore: opts.noStore })
+  const hdrs = new Headers(out.headers)
+  hdrs.set('content-language', hRes.dialect ?? opts.fallbackDialect)
+  if (hRes.glagolitic) hdrs.set('x-qpu-handle-glagolitic', encodeURIComponent(hRes.glagolitic))
+  if (hRes.spokenEn) hdrs.set('x-qpu-handle-spoken', hRes.spokenEn)
+  return new Response(out.body, { status: out.status, headers: hdrs })
+}
 const parseNextObservability = (raw: Record<string, unknown>): NextObservabilityInput | undefined => {
   const rawObs = raw.observability
   const nested = rawObs && typeof rawObs === 'object' ? rawObs as Record<string, unknown> : typeof rawObs === 'string' && rawObs.trim().startsWith('{') ? (() => { try { const p = JSON.parse(rawObs); return p && typeof p === 'object' ? p as Record<string, unknown> : undefined } catch { return undefined } })() : undefined
@@ -1495,6 +1582,51 @@ const runCad10dView = (raw: Record<string, unknown>) => {
   return { result: r, ok, dimensionsHeader: String(r.workingCount) + '/10' }
 }
 const respondCad10d = (res: ReturnType<typeof runCad10dView>, role: string, routeTag: string): Response => { const out = withSdkSecurityHeaders(jsonResponse(res.result, res.ok ? 200 : 403), { role, routeTag, noStore: Boolean(1) }); const h = new Headers(out.headers); h.set('x-qpu-cad-10d-dimensions', res.dimensionsHeader); h.set('x-qpu-cad-10d-verified', String(res.ok)); return new Response(out.body, { status: out.status, headers: h }) }
+const defaultSealedRootUuid = (): string => (seal(LICENSE.address).valid ? LICENSE.address.toLowerCase() : uuid(LICENSE.address))
+const applyCodemodeHeaders = (res: Response, codemode: StrictProductCodemodeResult): Response => {
+  const h = new Headers(res.headers)
+  h.set('x-qpu-codemode-products-only', codemode.holds ? 'strict' : 'refused')
+  h.set('x-qpu-agency-contract', codemode.contractSigned ? 'signed' : 'unsigned-refused')
+  h.set('x-qpu-agency-jurisdiction', codemode.agencyContract.agencyId && codemode.agencyContract.operatingJurisdiction ? codemode.agencyContract.agencyId + ':' + codemode.agencyContract.operatingJurisdiction : 'none')
+  h.set('x-qpu-hexbit-raid', codemode.raidVerified ? 'verified' : 'unverified')
+  h.set('x-qpu-contract-10d', codemode.encrypted10DVerified ? 'decrypted-10d-uuid' : 'unverified')
+  const firstCert = codemode.certifiedProducts[0]
+  if (firstCert?.color) h.set('x-qpu-handle-color', firstCert.color.hex8)
+  if (firstCert?.sku) h.set('x-qpu-handle-sku', firstCert.sku)
+  return new Response(res.body, { status: res.status, headers: h })
+}
+const runStrictCodemodeForRequest = (opts: { words: readonly string[]; handles: readonly string[]; strictProductsOnly: boolean; fault?: ProductCertificationFault; agencyContract?: SignedAgencyRoleContract | string | null; agencyId?: string; agentId?: string; requestedRole?: string; operatingJurisdiction?: string; contractFault?: AgencyContractVerificationFault; requireAgencyContract?: boolean; op: 'read' | 'update'; actorInfo: ReturnType<typeof resolveSdkActor>; origin: string; routeTag: string; clockReceipt: ReturnType<typeof stripUntrustedClockOverrides>['clockReceipt'] }) => {
+  const wordOntologies = opts.words.map((w) => classifyWordOntology(w))
+  const contextModels = wordOntologies
+    .filter((o) => o.experienceAs === 'model')
+    .map((m) => executeViaContextHooks({ collection: 'products', category: m.contextCategory, operation: opts.op, doc: { id: m.singularForm, model: m.singularForm, collection: 'products' }, context: { modelWord: m.singularForm, strictProductsOnly: opts.strictProductsOnly, payloadContextModel: Boolean(1) }, user: opts.actorInfo.user ? (opts.actorInfo.user as Record<string, unknown>) : undefined, origin: opts.origin }))
+  const productCodemode = evaluateStrictProductCodemode({ words: opts.words, handles: opts.handles, strictProductsOnly: opts.strictProductsOnly, origin: opts.origin, contextHooksExecuted: contextModels.length === 0 ? Boolean(1) : contextModels.every((cm) => cm.holds), fault: opts.fault, agencyContract: opts.agencyContract, agencyId: opts.agencyId, agentId: opts.agentId, requestedRole: opts.requestedRole, operatingJurisdiction: opts.operatingJurisdiction, contractFault: opts.contractFault, requireAgencyContract: opts.requireAgencyContract, raidStore: SDK_QFS_STORE })
+  const out = withSdkSecurityHeaders(
+    jsonResponse({
+      phase: 'payload-codemod-v3-v4',
+      runtime: isWorkerdRuntime() ? 'workerd' : 'node',
+      dryRun: true,
+      applySupported: !isWorkerdRuntime(),
+      strictProductsOnly: opts.strictProductsOnly,
+      wordOntologies,
+      contextModels,
+      certifiedProducts: productCodemode.certifiedProducts,
+      contractSigned: productCodemode.contractSigned,
+      encrypted10DVerified: productCodemode.encrypted10DVerified,
+      decryptedDimensionsCount: productCodemode.agencyContract.decryptedDimensionsCount,
+      raidVerified: productCodemode.raidVerified,
+      withinJurisdiction: productCodemode.withinJurisdiction,
+      roleGranted: productCodemode.roleGranted,
+      agencyContract: productCodemode.agencyContract,
+      productCodemode,
+      quantumClock: opts.clockReceipt,
+      transforms: ['collections-v4', 'plugins-v4', 'imports-v4', 'config-v4', 'products-only'],
+      holds: Boolean(opts.clockReceipt && productCodemode.holds),
+    }, productCodemode.holds ? 200 : 403),
+    { role: opts.actorInfo.role, routeTag: opts.routeTag, noStore: true },
+  )
+  return { productCodemode, wordOntologies, contextModels, response: applyCodemodeHeaders(out, productCodemode) }
+}
 const strictCadSvgResponse = (svgText: string, headers: Record<string, string>): Response => {
   const check = enforceStrictCadSvg(svgText)
   if (!check.holds) {
@@ -2652,6 +2784,19 @@ export const sdkFindGlobal = (
       fault: (params?.get('fault') as ForensicWitnessFault) ?? undefined,
       resetCache: params?.get('resetCache') === 'true',
     })
+    if (view === 'unreal-cad') return mergeUnrealCadHexbitVariants({
+      origin,
+      subject: params?.get('uuid') ?? undefined,
+      hexbit: params?.get('hexbit') !== null ? Number(params?.get('hexbit')) : undefined,
+      skin: (params?.get('skin') as 'unreal' | 'matrix' | 'dual') ?? undefined,
+      fault: (params?.get('fault') as UnrealCadFault) ?? undefined,
+    })
+    if (view === 'cloudflare-stress') return stressTestCloudflareProductAdapters({
+      origin,
+      burst: params?.get('burst') !== null ? Number(params?.get('burst')) : undefined,
+      product: params?.get('product') ?? undefined,
+      fault: (params?.get('fault') as CloudflareStressFault) ?? undefined,
+    })
     if (view === 'coordinated-release-sync') return coordinatePublishedReleaseSync({
       origin,
       manualWorkDetected: params?.get('manualWorkDetected') === 'true',
@@ -3749,6 +3894,12 @@ export const sdkUpdateGlobal = (
   if (slug === 'catalog' && (body.forensicsWitnesses !== undefined || body.view === 'forensics-witnesses')) {
     return interrogateForensicWitnesses({ ...(typeof body.forensicsWitnesses === 'object' && body.forensicsWitnesses !== null ? body.forensicsWitnesses as Record<string, unknown> : {}), origin } as Parameters<typeof interrogateForensicWitnesses>[0])
   }
+  if (slug === 'catalog' && (body.unrealCad !== undefined || body.view === 'unreal-cad')) {
+    return mergeUnrealCadHexbitVariants({ ...(typeof body.unrealCad === 'object' && body.unrealCad !== null ? body.unrealCad as Record<string, unknown> : {}), origin } as Parameters<typeof mergeUnrealCadHexbitVariants>[0])
+  }
+  if (slug === 'catalog' && (body.cloudflareStress !== undefined || body.view === 'cloudflare-stress')) {
+    return stressTestCloudflareProductAdapters({ ...(typeof body.cloudflareStress === 'object' && body.cloudflareStress !== null ? body.cloudflareStress as Record<string, unknown> : {}), origin } as Parameters<typeof stressTestCloudflareProductAdapters>[0])
+  }
   if (slug === 'catalog' && (body.coordinatedReleaseSync !== undefined || body.view === 'coordinated-release-sync')) {
     return coordinatePublishedReleaseSync({ ...(typeof body.coordinatedReleaseSync === 'object' && body.coordinatedReleaseSync !== null ? body.coordinatedReleaseSync as Record<string, unknown> : {}), origin } as Parameters<typeof coordinatePublishedReleaseSync>[0])
   }
@@ -4012,8 +4163,25 @@ const isWorkerdRuntime = (): boolean =>
   typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers'
 
 const SDK_QFS_STORE: QfsInMemoryStore = createQfsInMemoryStore()
+const QFS_REALTIME_THOUGHT_STORE: QfsInMemoryStore = SDK_QFS_STORE
 const SDK_REDIRECT_SHARE_STORE: QfsInMemoryStore = SDK_QFS_STORE
 const SDK_WALLETS_STORE: QfsInMemoryStore = SDK_QFS_STORE
+const listSavedThoughtProducts = (): RealtimeThoughtProduct[] => {
+  const bucket = SDK_QFS_STORE.collections.get('products')
+  if (!bucket) return []
+  const out: RealtimeThoughtProduct[] = []
+  for (const val of bucket.values()) {
+    const rec = val as Partial<RealtimeThoughtProduct>
+    if (rec.kind === 'thought-product' && rec.sealed === true && typeof rec.id === 'string') out.push(rec as RealtimeThoughtProduct)
+  }
+  return out.sort((a, b) => a.lamportClock - b.lamportClock || a.id.localeCompare(b.id))
+}
+const findSavedThoughtProduct = (ref: string): RealtimeThoughtProduct | null => {
+  const target = String(ref ?? '').trim().replace(/^(?:#|qpu-)+/i, '').toLowerCase()
+  if (!target) return null
+  const raw = String(ref ?? '').trim().toLowerCase()
+  return listSavedThoughtProducts().find((p) => p.id.toLowerCase() === raw || p.handle.toLowerCase() === target || p.slug.toLowerCase() === target || p.sku.toLowerCase() === raw) ?? null
+}
 registerGrantDataProvider({
   institutionalTracks: INSTITUTIONAL_GRANT_TRACKS,
   pqcRewardTracks: CRYPTO_PQC_REWARD_TRACKS,
@@ -4215,6 +4383,7 @@ const requireSdkGate = async (opts: {
   readonly path?: string
   readonly previewUrl?: string
   readonly customPayload?: unknown
+  readonly maxPayloadBytes?: number
 }): Promise<SdkGateResult> => {
   const { actorInfo, rawBody, body, clockReceipt, url, origin } = opts
   const overrideAttempt = rawBody.overrideAccess === true || rawBody.skipProseGate === true
@@ -4276,7 +4445,7 @@ const requireSdkGate = async (opts: {
         : isRedirectRouteBody && !redirectRouteSuspicious
           ? { ...body, from: undefined, to: undefined, redirectSpec: serializedRedirectInput }
           : body),
-  })
+  }, opts.maxPayloadBytes ? { maxPayloadBytes: opts.maxPayloadBytes } : undefined)
 
   let posture: ReturnType<typeof evaluateAdminUiSecurityPosture> | null = null
   if (opts.checkAdminPosture) {
@@ -5638,6 +5807,47 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           resp.headers.set('x-qpu-forensic-witnesses', `${res.experiencedCount}/${res.witnessesTotal}:${res.handle}`)
           return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + '?view=forensics-witnesses', noStore: true })
         }
+        if (second === 'catalog' && viewParam === 'unreal-cad') {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const rawHexbit = url.searchParams.get('hexbit')
+          const res = mergeUnrealCadHexbitVariants({
+            origin,
+            subject: url.searchParams.get('uuid') ?? undefined,
+            hexbit: rawHexbit !== null ? Number(rawHexbit) : undefined,
+            skin: (url.searchParams.get('skin') as 'unreal' | 'matrix' | 'dual') ?? undefined,
+            fault: (url.searchParams.get('fault') as UnrealCadFault) ?? undefined,
+          })
+          const fmt = url.searchParams.get('format')
+          if (!res.refused && fmt === 'glb') {
+            const binResp = new Response(Buffer.from(res.unreal.glb.base64, 'base64'), { status: 200, headers: { 'content-type': 'model/gltf-binary', 'x-qpu-unreal-cad': `${res.variantsCount}/16:${res.handle}`, 'x-qpu-doi-standard': DOI_FOUNDATION_RESOURCES.standard, ...SDK_CORS_HEADERS } })
+            return withSdkSecurityHeaders(binResp, { role: actorInfo.role, routeTag: url.pathname + '?view=unreal-cad&format=glb', noStore: true })
+          }
+          if (!res.refused && fmt === 'gltf') {
+            const gResp = new Response(JSON.stringify(res.unreal.gltf), { status: 200, headers: { 'content-type': 'model/gltf+json', 'x-qpu-unreal-cad': `${res.variantsCount}/16:${res.handle}`, 'x-qpu-doi-standard': DOI_FOUNDATION_RESOURCES.standard, ...SDK_CORS_HEADERS } })
+            return withSdkSecurityHeaders(gResp, { role: actorInfo.role, routeTag: url.pathname + '?view=unreal-cad&format=gltf', noStore: true })
+          }
+          if (!res.refused && fmt === 'step') {
+            const sResp = new Response(res.cad.stepAp242, { status: 200, headers: { 'content-type': 'model/step', 'x-qpu-unreal-cad': `${res.variantsCount}/16:${res.handle}`, 'x-qpu-doi-standard': DOI_FOUNDATION_RESOURCES.standard, ...SDK_CORS_HEADERS } })
+            return withSdkSecurityHeaders(sResp, { role: actorInfo.role, routeTag: url.pathname + '?view=unreal-cad&format=step', noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set('x-qpu-unreal-cad', `${res.variantsCount}/16:${res.handle}`)
+          resp.headers.set('x-qpu-doi-standard', DOI_FOUNDATION_RESOURCES.standard)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + '?view=unreal-cad', noStore: true })
+        }
+        if (second === 'catalog' && viewParam === 'cloudflare-stress') {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const rawBurst = url.searchParams.get('burst')
+          const res = stressTestCloudflareProductAdapters({
+            origin,
+            burst: rawBurst !== null ? Number(rawBurst) : undefined,
+            product: url.searchParams.get('product') ?? undefined,
+            fault: (url.searchParams.get('fault') as CloudflareStressFault) ?? undefined,
+          })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set('x-qpu-cf-stress', res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + '?view=cloudflare-stress', noStore: true })
+        }
         if (second === 'catalog' && viewParam === 'coordinated-release-sync') {
           const actorInfo = resolveSdkActor(request, env, url.hostname)
           const res = coordinatePublishedReleaseSync({
@@ -5766,6 +5976,46 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
         if (second === 'catalog' && viewParam === 'cad-10d') {
           const actorInfo = resolveSdkActor(request, env, url.hostname)
           return respondCad10d(runCad10dView(Object.fromEntries(url.searchParams.entries())), actorInfo.role, url.pathname + '?view=cad-10d')
+        }
+        if (second === 'catalog' && viewParam === 'pixel-flow') {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const seed = url.searchParams.get('uuid') ?? url.searchParams.get('handle') ?? url.searchParams.get('sku') ?? defaultSealedRootUuid()
+          const adm = admitHandle(seed, { origin })
+          if (!adm.admitted || !adm.uuid) {
+            return withSdkSecurityHeaders(jsonResponse({ phase: 'pixel-flow', admitted: Boolean(0), refused: Boolean(1), reason: adm.reason, seed, sku: null, product: null, sealed: Boolean(0) }, 403), { role: actorInfo.role, routeTag: url.pathname + '?view=pixel-flow', noStore: Boolean(1) })
+          }
+          const stepsRaw = Number(url.searchParams.get('steps') ?? '1')
+          const steps = Number.isFinite(stepsRaw) && stepsRaw >= 1 ? Math.trunc(stepsRaw) : 1
+          const gen = streamWitnessColorFlow(adm.uuid, { origin })
+          const frames: ReturnType<typeof advanceWitnessColorFlow>[] = []
+          for (let i = 0; i < steps; i += 1) frames.push(gen.next().value)
+          const first = frames[0]!
+          const last = frames[frames.length - 1]!
+          const out = withSdkSecurityHeaders(jsonResponse({ phase: 'pixel-flow', admitted: Boolean(1), refused: Boolean(0), seed: adm.uuid, handle: first.handle, sku: first.sku, color: first.color, product: first.product, glagolitic: first.product?.glagolitic ?? null, steps: frames.length, endless: Boolean(1), frames, nextCursor: last.nextUuid, nextUrl: origin + '/api/globals/catalog?view=pixel-flow&uuid=' + last.nextUuid + '&steps=' + steps }, 200), { role: actorInfo.role, routeTag: url.pathname + '?view=pixel-flow', noStore: Boolean(1) })
+          const h = new Headers(out.headers)
+          if (first.color) h.set('x-qpu-handle-color', first.color.hex8)
+          if (first.sku) h.set('x-qpu-handle-sku', first.sku)
+          if (first.product?.glagolitic) {
+            h.set('x-qpu-handle-glagolitic', encodeURIComponent(first.product.glagolitic.spoken))
+            h.set('x-qpu-handle-spoken', first.product.glagolitic.readAloud)
+          }
+          return new Response(out.body, { status: out.status, headers: h })
+        }
+        if (second === 'catalog' && viewParam === 'thought-products') {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const docs = listSavedThoughtProducts()
+          const qfsOk = Boolean(verifyQfsStoreIntegrity(SDK_QFS_STORE).holds)
+          const guessParam = url.searchParams.get('guess')?.trim() || undefined
+          const sup = docs.length > 0 ? computeHexbitRaidHarmonicSuperposition(docs, guessParam ? { claimedSuperpositionUuid: guessParam } : undefined) : null
+          const all10DNist = Boolean(docs.every((d) => d.cad10dNist?.holds && d.cad10dNist?.workingCount === 10))
+          const status = guessParam && (!sup || !sup.matchedClaim) ? 403 : 200
+          const holds = Boolean(qfsOk && all10DNist && (docs.length === 0 || sup?.holds))
+          const out = withSdkSecurityHeaders(jsonResponse({ phase: 'thought-products', collection: 'products', totalDocs: docs.length, docs, qfsIntegrity: qfsOk, all10DNistVerified: all10DNist, harmonicSuperposition: sup, holds }, status), { role: actorInfo.role, routeTag: url.pathname + '?view=thought-products', noStore: Boolean(1) })
+          const h = new Headers(out.headers)
+          h.set('x-qpu-thought-products', `${docs.length}:products`)
+          h.set('x-qpu-thought-10d-nist', all10DNist ? '10d-nist-verified' : 'unverified')
+          if (sup?.superpositionUuid) h.set('x-qpu-raid-superposition', sup.superpositionUuid)
+          return new Response(out.body, { status: out.status, headers: h })
         }
         if (second === 'catalog' && viewParam === 'external-coverage-benchmark') {
           const actorInfo = resolveSdkActor(request, env, url.hostname)
@@ -5955,6 +6205,8 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           dialect: url.searchParams.get('dialect') ?? undefined,
           headers: request.headers,
         })
+        const handleParam = url.searchParams.get('handle') ?? url.searchParams.get('uuid') ?? url.searchParams.get('sku')
+        if (handleParam !== null) return respondHandleGlagolitic(handleParam, { locale: locInfo.locale, dialect: url.searchParams.get('dialect') ?? url.searchParams.get('locale') ?? url.searchParams.get('to') ?? 'cu-Glag', fallbackDialect: locInfo.dialect, octant: url.searchParams.get('octant') ?? undefined, role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated, clockReceipt })
         const rawText = url.searchParams.get('text') ?? url.searchParams.get('key') ?? 'welcome'
         const framework = url.searchParams.get('key') ? translateFrameworkKey(url.searchParams.get('key')!, locInfo.dialect) : null
         const speechAnim = bindSpeechAndAnimation({
@@ -6070,11 +6322,11 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           pathname: url.pathname,
           headers: request.headers,
         })
-        const colCfg = SDK_COLLECTION_CFG_MAP.get('computations')
+        const colCfg = SDK_COLLECTION_CFG_MAP.get('products')
         const access = await executePayloadAccess({
           access: colCfg?.access?.read,
           req: reqCtx,
-          slug: 'computations',
+          slug: 'products',
           disableErrors: true,
         })
         if (access === false || actorInfo.forgedRoleAttempt) {
@@ -6083,18 +6335,21 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
             { role: actorInfo.role, routeTag: url.pathname, noStore: true },
           )
         }
-        return withSdkSecurityHeaders(
-          jsonResponse({
-            phase: 'payload-codemod-v3-v4',
-            runtime: isWorkerdRuntime() ? 'workerd' : 'node',
-            dryRun: true,
-            applySupported: !isWorkerdRuntime(),
-            quantumClock: clockReceipt,
-            transforms: ['collections-v4', 'plugins-v4', 'imports-v4', 'config-v4'],
-            holds: Boolean(clockReceipt),
-          }),
-          { role: actorInfo.role, routeTag: url.pathname, noStore: true },
-        )
+        const qWord = url.searchParams.get('word')
+        const qWords = url.searchParams.get('words')
+        const words = qWords ? qWords.split(',').map((s) => s.trim()).filter(Boolean) : qWord ? [qWord.trim()] : ['product', 'products']
+        const qHandle = url.searchParams.get('uuid') ?? url.searchParams.get('handle') ?? url.searchParams.get('sku')
+        const handles = qHandle ? [qHandle] : [defaultSealedRootUuid()]
+        const strictProductsOnly = Boolean(url.searchParams.get('strictProductsOnly') !== 'false')
+        const fault = (url.searchParams.get('fault') ?? undefined) as ProductCertificationFault | undefined
+        const agencyId = url.searchParams.get('agency') ?? url.searchParams.get('agencyId') ?? undefined
+        const agentId = url.searchParams.get('agentId') ?? undefined
+        const requestedRole = url.searchParams.get('role') ?? url.searchParams.get('requestedRole') ?? undefined
+        const operatingJurisdiction = url.searchParams.get('jurisdiction') ?? url.searchParams.get('operatingJurisdiction') ?? undefined
+        const contractRef = url.searchParams.get('contractUuid') ?? url.searchParams.get('contract') ?? undefined
+        const contractFault = (url.searchParams.get('contractFault') ?? undefined) as AgencyContractVerificationFault | undefined
+        const requireAgencyContract = Boolean(agencyId !== undefined || agentId !== undefined || requestedRole !== undefined || operatingJurisdiction !== undefined || contractRef !== undefined || contractFault !== undefined)
+        return runStrictCodemodeForRequest({ words, handles, strictProductsOnly, fault, agencyContract: contractRef, agencyId, agentId, requestedRole, operatingJurisdiction, contractFault, requireAgencyContract, op: 'read', actorInfo, origin, routeTag: url.pathname, clockReceipt }).response
       }
       if (head === 'search' && !second) {
         const actorInfo = resolveSdkActor(request, env, url.hostname)
@@ -6109,6 +6364,13 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           ? (teamVerdict?.allowed && teamVerdict.teamId ? `team:${teamVerdict.teamId}` : 'no-team')
           : 'public'
         if (!second) {
+          if (col === 'products' && url.searchParams.get('kind') === 'thought-product') {
+            const docs = listSavedThoughtProducts()
+            const tpRes = withSdkSecurityHeaders(jsonResponse({ docs, totalDocs: docs.length, limit: Math.max(1, docs.length), page: 1, totalPages: 1, hasNextPage: Boolean(0), hasPrevPage: Boolean(0), collection: 'products' }, 200), { role: actorInfo.role, routeTag: url.pathname, noStore: Boolean(1) })
+            const tpHdrs = new Headers(tpRes.headers)
+            tpHdrs.set('x-qpu-thought-products', `${docs.length}:products`)
+            return new Response(tpRes.body, { status: tpRes.status, headers: tpHdrs })
+          }
           const whereRaw = url.searchParams.get('where')
           const sort = url.searchParams.get('sort') ?? undefined
           const selectRaw = url.searchParams.get('select')
@@ -6334,6 +6596,21 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
               ))
             }
           }
+          if (head === 'products' && !second && (body.kind === 'thought-product' || typeof body.text === 'string' || typeof body.summary === 'string')) {
+            const pText = typeof body.text === 'string' ? body.text : (typeof body.summary === 'string' ? body.summary : (typeof body.title === 'string' ? body.title : ''))
+            const created = createAndSaveThoughtProduct({ actor: actorInfo.actor, text: pText, docId: typeof body.docId === 'string' ? body.docId : 'products', field: typeof body.field === 'string' ? body.field : 'thought', dim: typeof body.dim === 'number' ? body.dim : undefined, lamportClock: typeof body.lamportClock === 'number' ? body.lamportClock : undefined, origin, store: SDK_QFS_STORE })
+            if (!created.holds || !created.product) {
+              return withSdkSecurityHeaders(jsonResponse({ error: 'thought-product-rejected', holds: Boolean(0), quantumClock: clockReceipt }, 400), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+            }
+            SDK_TAG_CACHE.revalidateTag('collection:products')
+            const sup = computeHexbitRaidHarmonicSuperposition(listSavedThoughtProducts())
+            const pOut = withSdkSecurityHeaders(jsonResponse({ ...created, harmonicSuperposition: sup, qfsIntegrity: verifyQfsStoreIntegrity(SDK_QFS_STORE).holds, quantumClock: clockReceipt }, 201), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+            const pHdrs = new Headers(pOut.headers)
+            pHdrs.set('x-qpu-thought-products', '1:products')
+            pHdrs.set('x-qpu-thought-10d-nist', '10d-nist-verified')
+            if (sup.superpositionUuid) pHdrs.set('x-qpu-raid-superposition', sup.superpositionUuid)
+            return new Response(pOut.body, { status: pOut.status, headers: pHdrs })
+          }
           const hookOut = executeViaContextHooks({
             collection: head,
             operation: second ? 'update' : 'create',
@@ -6510,10 +6787,30 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
               origin,
             })
           : null
+        const chatThoughtProducts: RealtimeThoughtProduct[] = []
+        if (cb.prompt && cb.prompt.trim()) {
+          const pSaved = createAndSaveThoughtProduct({ actor: actorInfo.actor || 'chat', text: cb.prompt.trim(), docId: 'chat', field: 'prompt', lamportClock: 1, origin, store: SDK_QFS_STORE })
+          if (pSaved.product) chatThoughtProducts.push(pSaved.product)
+        }
+        const chatTurns = 'turns' in chatOut && Array.isArray(chatOut.turns) ? chatOut.turns : ('sampleTurns' in chatOut && Array.isArray(chatOut.sampleTurns) ? chatOut.sampleTurns : [])
+        for (let ti = 0; ti < chatTurns.length; ti += 1) {
+          const tr = chatTurns[ti] as { speaker?: string; plaintext?: string; topic?: string; turnIndex?: number }
+          const tText = (typeof tr.plaintext === 'string' && tr.plaintext.trim()) ? tr.plaintext.trim() : (typeof tr.topic === 'string' ? tr.topic.trim() : '')
+          if (!tText) continue
+          const tSaved = createAndSaveThoughtProduct({ actor: tr.speaker || 'qpu', text: tText, docId: 'chat', field: 'turn', lamportClock: (typeof tr.turnIndex === 'number' ? tr.turnIndex : ti) + 2, origin, store: SDK_QFS_STORE })
+          if (tSaved.product) chatThoughtProducts.push(tSaved.product)
+        }
+        if (chatThoughtProducts.length > 0) SDK_TAG_CACHE.revalidateTag('collection:products')
+        const chatSup = chatThoughtProducts.length > 0 ? computeHexbitRaidHarmonicSuperposition(listSavedThoughtProducts()) : null
+        const chatAll10DNist = Boolean(chatThoughtProducts.every((p) => p.cad10dNist.holds && p.cad10dNist.workingCount === 10 && verifyHexbitRaidStripe(p.hexbitRaid).valid))
         const chatRes = withSdkSecurityHeaders(
           jsonResponse({
             ...chatOut,
             torus: torusState,
+            thoughtProducts: chatThoughtProducts,
+            thoughtsSavedAsProductsCount: chatThoughtProducts.length,
+            thoughts10DNistVerified: chatAll10DNist,
+            harmonicSuperposition: chatSup,
             ...(chatAgencyReports ? { agencyReports: chatAgencyReports } : {}),
             walletAccounting: walletDebit ?? {
               tokensUsed: chatOut.turnsCount,
@@ -6530,6 +6827,9 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
         chatHdrs.set('x-qpu-og-blocks', 'monograph-og,relations-og')
         chatHdrs.set('x-qpu-vuln-fixes-cached', String(chatFixes.length))
         chatHdrs.set('x-qpu-agency-human-verify-emails', String(chatAgencyReports?.humanVerificationEmailsCount ?? 0))
+        chatHdrs.set('x-qpu-thought-products', `${chatThoughtProducts.length}:products`)
+        chatHdrs.set('x-qpu-thought-10d-nist', chatAll10DNist ? '10d-nist-verified' : 'unverified')
+        if (chatSup?.superpositionUuid) chatHdrs.set('x-qpu-raid-superposition', chatSup.superpositionUuid)
         return new Response(chatRes.body, { status: chatRes.status, headers: chatHdrs })
       }
       if (url.pathname === '/api/wallets') {
@@ -6783,6 +7083,8 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           dialect: typeof body.dialect === 'string' ? body.dialect : undefined,
           headers: request.headers,
         })
+        const handleBody = typeof body.handle === 'string' ? body.handle : typeof body.uuid === 'string' ? body.uuid : typeof body.sku === 'string' ? body.sku : null
+        if (handleBody !== null) return respondHandleGlagolitic(handleBody, { locale: locInfo.locale, dialect: typeof body.dialect === 'string' ? body.dialect : typeof body.locale === 'string' ? body.locale : typeof body.to === 'string' ? body.to : 'cu-Glag', fallbackDialect: locInfo.dialect, octant: typeof body.octant === 'string' ? body.octant : undefined, speedFactor: typeof body.speedFactor === 'number' ? body.speedFactor : undefined, role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated, clockReceipt })
         const rawText = typeof body.text === 'string' ? body.text : (typeof body.key === 'string' ? body.key : 'welcome')
         const framework = typeof body.key === 'string' ? translateFrameworkKey(body.key, locInfo.dialect) : null
         const speechAnim = bindSpeechAndAnimation({
@@ -6881,7 +7183,8 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
         )
       }
       if (url.pathname === '/api/codemod') {
-        const op = body.apply === true ? 'update' : 'read'
+        const isSignAction = body.action === 'sign-contract'
+        const op = body.apply === true || isSignAction ? 'update' : 'read'
         const gate = await requireSdkGate({
           request,
           url,
@@ -6892,25 +7195,48 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           body,
           agentId: 'sdk:codemod',
           operation: op,
-          collection: 'computations',
+          collection: 'products',
           path: typeof body.targetDir === 'string' ? body.targetDir : undefined,
           requireAuth: op === 'update',
+          maxPayloadBytes: body.agencyContract !== undefined ? 262144 : undefined,
         })
         if (!gate.allowed) return gate.response
-        if (isWorkerdRuntime() || body.apply !== true) {
-          return withSdkSecurityHeaders(
-            jsonResponse({
-              phase: 'payload-codemod-v3-v4',
-              runtime: isWorkerdRuntime() ? 'workerd' : 'node',
-              dryRun: true,
-              applySupported: !isWorkerdRuntime(),
-              quantumClock: clockReceipt,
-              transforms: ['collections-v4', 'plugins-v4', 'imports-v4', 'config-v4'],
-              holds: Boolean(clockReceipt),
-            }),
-            { role: actorInfo.role, routeTag: url.pathname, noStore: true },
-          )
+        if (isSignAction) {
+          const signed = signAgencyRoleContract({
+            agencyId: typeof body.agencyId === 'string' ? body.agencyId : typeof body.agency === 'string' ? body.agency : '',
+            agentId: typeof body.agentId === 'string' && body.agentId.trim() ? body.agentId : actorInfo.actor,
+            role: typeof body.role === 'string' ? body.role : typeof body.requestedRole === 'string' ? body.requestedRole : '',
+            jurisdiction: typeof body.jurisdiction === 'string' ? body.jurisdiction : typeof body.operatingJurisdiction === 'string' ? body.operatingJurisdiction : '',
+            productHandle: typeof body.productHandle === 'string' ? body.productHandle : typeof body.handle === 'string' ? body.handle : undefined,
+            origin,
+            agentSecretKeyHex: typeof body.agentSecretKeyHex === 'string' ? body.agentSecretKeyHex : undefined,
+            agentPublicKeyHex: typeof body.agentPublicKeyHex === 'string' ? body.agentPublicKeyHex : undefined,
+            agentSignatureHex: typeof body.agentSignatureHex === 'string' ? body.agentSignatureHex : undefined,
+            agentSecretSalt: typeof body.agentSecretSalt === 'string' ? body.agentSecretSalt : undefined,
+            raidStore: SDK_QFS_STORE,
+          })
+          const ok = Boolean(signed.signed && signed.raidPersisted && signed.sealed)
+          const out = withSdkSecurityHeaders(jsonResponse({ ...signed, qfsIntegrity: verifyQfsStoreIntegrity(SDK_QFS_STORE), quantumClock: clockReceipt }, ok ? 201 : 403), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+          const hdrs = new Headers(out.headers)
+          hdrs.set('x-qpu-agency-contract', ok ? 'signed' : 'unsigned-refused')
+          hdrs.set('x-qpu-hexbit-raid', signed.raidPersisted ? 'verified' : 'unverified')
+          hdrs.set('x-qpu-contract-10d', ok && signed.encrypted10D ? 'encrypted-10d-uuid' : 'unencrypted-refused')
+          hdrs.set('x-qpu-agency-jurisdiction', ok && signed.envelope10D ? signed.envelope10D.agencyId + ':10d-encrypted' : 'none')
+          return new Response(out.body, { status: out.status, headers: hdrs })
         }
+        const bodyWords = Array.isArray(body.words) ? body.words.map((x) => String(x)).filter(Boolean) : typeof body.word === 'string' && body.word.trim() ? [body.word.trim()] : ['product', 'products']
+        const bodyHandles = Array.isArray(body.handles) ? body.handles.map((x) => String(x)).filter(Boolean) : typeof body.handle === 'string' && body.handle.trim() ? [body.handle.trim()] : typeof body.uuid === 'string' && body.uuid.trim() ? [body.uuid.trim()] : [defaultSealedRootUuid()]
+        const strictProductsOnly = Boolean(body.strictProductsOnly !== false)
+        const bodyFault = (typeof body.fault === 'string' ? body.fault : undefined) as ProductCertificationFault | undefined
+        const agencyContract = (body.agencyContract !== undefined ? body.agencyContract : typeof body.contractUuid === 'string' ? body.contractUuid : undefined) as SignedAgencyRoleContract | string | null | undefined
+        const agencyId = typeof body.agencyId === 'string' ? body.agencyId : typeof body.agency === 'string' ? body.agency : undefined
+        const agentId = typeof body.agentId === 'string' ? body.agentId : undefined
+        const requestedRole = typeof body.role === 'string' ? body.role : typeof body.requestedRole === 'string' ? body.requestedRole : undefined
+        const operatingJurisdiction = typeof body.operatingJurisdiction === 'string' ? body.operatingJurisdiction : typeof body.jurisdiction === 'string' ? body.jurisdiction : undefined
+        const contractFault = (typeof body.contractFault === 'string' ? body.contractFault : undefined) as AgencyContractVerificationFault | undefined
+        const requireAgencyContract = Boolean(body.apply === true || agencyContract !== undefined || agencyId !== undefined || agentId !== undefined || requestedRole !== undefined || operatingJurisdiction !== undefined || contractFault !== undefined)
+        const cm = runStrictCodemodeForRequest({ words: bodyWords, handles: bodyHandles, strictProductsOnly, fault: bodyFault, agencyContract, agencyId, agentId, requestedRole, operatingJurisdiction, contractFault, requireAgencyContract, op, actorInfo, origin, routeTag: url.pathname, clockReceipt })
+        if (!cm.productCodemode.holds || isWorkerdRuntime() || body.apply !== true) return cm.response
         const codemodSpecifier = ['./payload/codemod', 'index.ts'].join('/')
         const codemodMod = await import(/* @vite-ignore */ codemodSpecifier) as {
           runPayloadCodemodPlan?: (opts: Record<string, unknown>) => Promise<Record<string, unknown>> | Record<string, unknown>
@@ -6918,10 +7244,22 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
         if (typeof codemodMod.runPayloadCodemodPlan === 'function') {
           const planOut = await codemodMod.runPayloadCodemodPlan({
             ...body,
+            strictProductsOnly,
+            words: bodyWords,
+            productHandles: bodyHandles,
+            fault: bodyFault,
+            store: SDK_QFS_STORE,
+            agencyContract,
+            agencyId,
+            agentId,
+            requestedRole,
+            operatingJurisdiction,
+            contractFault,
             trustedNowMs: clockReceipt.nowMs,
             clientInput: rawBody,
           })
-          return withSdkSecurityHeaders(jsonResponse({ ...planOut, quantumClock: clockReceipt }), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+          const out = withSdkSecurityHeaders(jsonResponse({ ...planOut, wordOntologies: cm.wordOntologies, contextModels: cm.contextModels, quantumClock: clockReceipt }, planOut.holds === false ? 403 : 200), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+          return applyCodemodeHeaders(out, cm.productCodemode)
         }
         return withSdkSecurityHeaders(jsonResponse({ phase: 'payload-codemod-v3-v4', runtime: 'node', holds: Boolean(actorInfo.role) }), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
       }
@@ -7109,8 +7447,15 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
             proseSanitizer: _ps,
             ...safeMpBody
           } = body
+          const colKey = typeof safeMpBody.collection === 'string' ? safeMpBody.collection : 'pages'
+          const dId = typeof safeMpBody.docId === 'string' ? safeMpBody.docId : ''
+          const cachedDoc = dId ? QFS_REALTIME_THOUGHT_STORE.collections.get(colKey)?.get(dId) : undefined
+          const rawBase = (safeMpBody.base && typeof safeMpBody.base === 'object' ? safeMpBody.base : {}) as Record<string, unknown>
+          const hydratedBase = cachedDoc && Array.isArray(cachedDoc._sharedThoughts) && !Array.isArray(rawBase._sharedThoughts) ? { ...rawBase, _sharedThoughts: cachedDoc._sharedThoughts } : rawBase
           const merged = mergeCollabMultiplayerEdit({
             ...(safeMpBody as Parameters<typeof mergeCollabMultiplayerEdit>[0]),
+            base: hydratedBase,
+            store: QFS_REALTIME_THOUGHT_STORE,
             user: actorInfo.user,
             clientInput: rawBody,
             trustedNowMs: clockReceipt.nowMs,
@@ -7120,7 +7465,13 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
                 : doc
             ),
           })
-          return withSdkSecurityHeaders(jsonResponse({ ...merged, quantumClock: clockReceipt }), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+          const mpResp = jsonResponse({ ...merged, quantumClock: clockReceipt })
+          mpResp.headers.set('x-qpu-shared-thoughts', `${merged.thoughtsSavedCount}:${handleOf(merged.receipt)}`)
+          mpResp.headers.set('x-qpu-thought-products', `${merged.thoughtsSavedAsProductsCount}:${merged.thoughtsPersistedAsProducts ? 'products' : 'none'}`)
+          mpResp.headers.set('x-qpu-thought-10d-nist', merged.thoughts10DNistVerified ? '10d-nist-verified' : 'unverified')
+          if (merged.harmonicSuperposition?.superpositionUuid) mpResp.headers.set('x-qpu-raid-superposition', merged.harmonicSuperposition.superpositionUuid)
+          if (merged.thoughtsPersistedAsProducts) SDK_TAG_CACHE.revalidateTag('collection:products')
+          return withSdkSecurityHeaders(mpResp, { role: actorInfo.role, routeTag: url.pathname, noStore: true })
         } catch (err) {
           const msg = err instanceof Error ? err.message : 'invalid-lamport-clock'
           return withSdkSecurityHeaders(jsonResponse({ error: msg, quantumClock: clockReceipt }, 400), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
@@ -7308,7 +7659,7 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           'cloudflareOps', 'doubleTorus', 'earthAstronomy', 'discoveryLoop', 'payloadDocs', 'payloadRuntime',
           'pluginAutomation', 'goals', 'og', 'cadOg', 'nist', 'global', 'answers', 'categoryContexts',
           'openProblems', 'seo', 'attach', 'target',
-          'strictShadcnRealtime', 'splitArchitecture', 'zenodoClaims', 'forensicsEntropy', 'forensicsWitnesses', 'coordinatedReleaseSync', 'agencyReportComplete', 'energyBenchmark', 'terminalGaps', 'bitPlasma',
+          'strictShadcnRealtime', 'splitArchitecture', 'zenodoClaims', 'forensicsEntropy', 'forensicsWitnesses', 'unrealCad', 'cloudflareStress', 'coordinatedReleaseSync', 'agencyReportComplete', 'energyBenchmark', 'terminalGaps', 'bitPlasma',
           'nestedAnswers', 'seoSlugMeaning', 'ghCloudflare', 'utilityEntropyBill', 'frontendSanity', 'contextCompact', 'siteAutomation', 'next', 'challengeCheckout', 'cadCodePurge',
         ] as const
         const isReadOnlyGlobalQuery =
@@ -7330,7 +7681,7 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           operation: isReadOnlyGlobalQuery ? 'read' : 'update',
           globalSlug: second as SdkGlobal,
           requireAuth: !isReadOnlyGlobalQuery,
-          ...(isReadOnlyGlobalQuery && second === 'catalog' && (body.apiPayloads !== undefined || body.attach !== undefined || viewPost === 'strict-shadcn-realtime' || body.strictShadcnRealtime !== undefined || viewPost === 'seo-slug-meaning' || body.seoSlugMeaning !== undefined || viewPost === 'nested-answers' || body.nestedAnswers !== undefined || viewPost === 'gh-cloudflare' || body.ghCloudflare !== undefined || viewPost === 'utility-entropy-bill' || body.utilityEntropyBill !== undefined || viewPost === 'frontend-sanity' || body.frontendSanity !== undefined || viewPost === 'context-compact' || body.contextCompact !== undefined || viewPost === 'site-automation' || body.siteAutomation !== undefined || viewPost === 'next' || body.next !== undefined || viewPost === 'challenge-checkout' || body.challengeCheckout !== undefined || viewPost === 'cad-code-purge' || body.cadCodePurge !== undefined || viewPost === 'external-coverage-benchmark' || body.externalCoverageBenchmark !== undefined || viewPost === 'sla-audit' || body.slaAudit !== undefined || viewPost === 'web-attack-sanity' || body.webAttackSanity !== undefined || viewPost === 'forensics-entropy' || body.forensicsEntropy !== undefined || viewPost === 'forensics-witnesses' || body.forensicsWitnesses !== undefined || viewPost === 'coordinated-release-sync' || body.coordinatedReleaseSync !== undefined)
+          ...(isReadOnlyGlobalQuery && second === 'catalog' && (body.apiPayloads !== undefined || body.attach !== undefined || viewPost === 'strict-shadcn-realtime' || body.strictShadcnRealtime !== undefined || viewPost === 'seo-slug-meaning' || body.seoSlugMeaning !== undefined || viewPost === 'nested-answers' || body.nestedAnswers !== undefined || viewPost === 'gh-cloudflare' || body.ghCloudflare !== undefined || viewPost === 'utility-entropy-bill' || body.utilityEntropyBill !== undefined || viewPost === 'frontend-sanity' || body.frontendSanity !== undefined || viewPost === 'context-compact' || body.contextCompact !== undefined || viewPost === 'site-automation' || body.siteAutomation !== undefined || viewPost === 'next' || body.next !== undefined || viewPost === 'challenge-checkout' || body.challengeCheckout !== undefined || viewPost === 'cad-code-purge' || body.cadCodePurge !== undefined || viewPost === 'external-coverage-benchmark' || body.externalCoverageBenchmark !== undefined || viewPost === 'sla-audit' || body.slaAudit !== undefined || viewPost === 'web-attack-sanity' || body.webAttackSanity !== undefined || viewPost === 'forensics-entropy' || body.forensicsEntropy !== undefined || viewPost === 'forensics-witnesses' || body.forensicsWitnesses !== undefined || viewPost === 'unreal-cad' || body.unrealCad !== undefined || viewPost === 'cloudflare-stress' || body.cloudflareStress !== undefined || viewPost === 'coordinated-release-sync' || body.coordinatedReleaseSync !== undefined)
             ? {
                 customPayload: {
                   ...body,
@@ -7794,6 +8145,21 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           const resp = jsonResponse(res, res.refused ? 403 : 200)
           resp.headers.set('x-qpu-forensic-witnesses', `${res.experiencedCount}/${res.witnessesTotal}:${res.handle}`)
           return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + '?view=forensics-witnesses', noStore: true })
+        }
+        if (second === 'catalog' && (viewPost === 'unreal-cad' || body.unrealCad !== undefined)) {
+          const p = (typeof body.unrealCad === 'object' && body.unrealCad !== null ? body.unrealCad : body) as Record<string, unknown>
+          const res = mergeUnrealCadHexbitVariants({ origin, subject: typeof p.uuid === 'string' ? p.uuid : undefined, hexbit: typeof p.hexbit === 'number' ? p.hexbit : undefined, skin: typeof p.skin === 'string' ? p.skin as 'unreal' | 'matrix' | 'dual' : undefined, fault: typeof p.fault === 'string' ? p.fault as UnrealCadFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set('x-qpu-unreal-cad', `${res.variantsCount}/16:${res.handle}`)
+          resp.headers.set('x-qpu-doi-standard', DOI_FOUNDATION_RESOURCES.standard)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + '?view=unreal-cad', noStore: true })
+        }
+        if (second === 'catalog' && (viewPost === 'cloudflare-stress' || body.cloudflareStress !== undefined)) {
+          const p = (typeof body.cloudflareStress === 'object' && body.cloudflareStress !== null ? body.cloudflareStress : body) as Record<string, unknown>
+          const res = stressTestCloudflareProductAdapters({ origin, burst: typeof p.burst === 'number' ? p.burst : undefined, product: typeof p.product === 'string' ? p.product : undefined, fault: typeof p.fault === 'string' ? p.fault as CloudflareStressFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set('x-qpu-cf-stress', res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + '?view=cloudflare-stress', noStore: true })
         }
         if (second === 'catalog' && (viewPost === 'coordinated-release-sync' || body.coordinatedReleaseSync !== undefined)) {
           const p = (typeof body.coordinatedReleaseSync === 'object' && body.coordinatedReleaseSync !== null ? body.coordinatedReleaseSync : body) as Record<string, unknown>

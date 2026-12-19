@@ -1,7 +1,7 @@
 // Worker-safe M4 collaboration layer: fused RBAC search-chat, hardened Lexical AST, CRDT multiplayer, and referrer-authorized redirects.
 import type { Access, AccessResult, CollectionConfig, PayloadRequest, Where } from '../../../../../../../adapters/payload/index.ts'
 import { clock, stamp } from '../../../clock/index.ts'
-import { LEAN_REGISTER, canonicalText, handleOf, openGraphMediaUrl, registerWorkerCacheReleaser, seal, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
+import { LEAN_REGISTER, canonicalText, handleOf, openGraphMediaUrl, registerWorkerCacheReleaser, seal, stamp as uuidStamp, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
 import { hex, hmacSha256, sameHex, sha256, sha384, utf8 } from '../../../9/e/8/6/7/0/6/8/index.ts'
 import { checkWitnesses, superpositionWalk } from '../../../d/7/8/3/e/4/6/3/index.ts'
 import { CNSA_CORE, ML_DSA_87, ML_KEM_1024, SLH_DSA } from '../../../4/3/a/3/9/a/e/6/index.ts'
@@ -9,7 +9,8 @@ import { AUTHOR_CLAIMS, NOVELTIES, THEOREMS, THEOREM_KEYS } from '../../../3/f/0
 import { isProtectedTestInteger } from '../../../b/1/c/2/3/6/2/1/index.ts'
 import { stripTags } from '../../../3/2/b/b/2/3/c/c/index.ts'
 import { WEBSITE_ORIGIN } from '../../../4/a/1/6/6/9/b/c/index.ts'
-import { hypersphereCoordsOf, witnessRelatedProducts } from '../../../8/9/f/f/0/b/a/3/index.ts'
+import { admitHandle, buildHexbitRaidStripe, computeHexbitRaidHarmonicSuperposition, hueForDimension10D, hypersphereCoordsOf, verifyComplete10DCad, verifyHexbitRaidStripe, witnessRelatedProducts, type Cad10DFault, type HandleColor, type HandleSkuProduct, type HexbitRaidHarmonicSuperposition, type HexbitRaidStripeManifest } from '../../../8/9/f/f/0/b/a/3/index.ts'
+import { FIPS_140_3_SPEC, NIST_ACVP_LEAN_RECEIPTS } from '../../../nist/index.ts'
 import type { TheoremSkill, TheoremTeamRole } from '../../../3/2/7/5/4/2/0/1/index.ts'
 import { bindSpeechAndAnimation, localizePayloadData } from '../i18n/index.ts'
 import { trimEdgeChar, trimLeadingChar, trimTrailingSlashes } from '../../path/index.ts'
@@ -2645,12 +2646,236 @@ export type LexicalCrdtOp = {
   cursor?: CursorPosition
 }
 
+export type RealtimeThoughtInput = {
+  actor: string
+  text?: string
+  field?: string
+  lamportClock: number
+  dim?: number
+}
+
+export type RealtimeThoughtEntry = {
+  id: string
+  handle: string
+  actor: string
+  docId: string
+  field: string
+  kind: 'edit' | 'richtext' | 'thought'
+  summary: string
+  lamportClock: number
+  stampIso: string
+  dim: number
+  hueDeg: number
+  hsl: string
+  handleColor: string
+  rgba: string
+  sku: string
+  productUrl: string
+  shared: boolean
+  sealed: boolean
+}
+
+export type RealtimeThoughtProduct = {
+  '@type': 'Product'
+  id: string
+  collection: 'products'
+  kind: 'thought-product'
+  handle: string
+  slug: string
+  sku: string
+  title: string
+  summary: string
+  productUrl: string
+  apiUrl: string
+  ogImageUrl: string
+  pixelFlowUrl: string
+  color: HandleColor
+  glagolitic: HandleSkuProduct['glagolitic']
+  dim: number
+  hueDeg: number
+  hsl: string
+  actor: string
+  docId: string
+  field: string
+  thoughtKind: 'edit' | 'richtext' | 'thought'
+  lamportClock: number
+  stampIso: string
+  shared: boolean
+  sealed: boolean
+  cad10dNist: ThoughtProduct10DNistProof
+  hexbitRaid: HexbitRaidStripeManifest
+}
+
+export type ThoughtProduct10DNistProof = {
+  readonly dimensionsTotal: 10
+  readonly workingCount: number
+  readonly workingDimensions: readonly number[]
+  readonly eulerHolds: boolean
+  readonly advancedFaces: number
+  readonly stepSha256: string
+  readonly merkleRoot: string
+  readonly cadReceipt: string
+  readonly cadSealed: boolean
+  readonly nistAuthority: 'https://www.nist.gov'
+  readonly acvpCommit: string
+  readonly acvpAttestedSources: number
+  readonly acvpOkSources: number
+  readonly acvpInvalidPinsCount: number
+  readonly acvpProvedCases: number
+  readonly fips140_3AreasCount: number
+  readonly cnsaCompliant: boolean
+  readonly sha384Digest: string
+  readonly standards: readonly string[]
+  readonly remoteNistAttested: boolean
+  readonly holds: boolean
+}
+
+export const verifyThoughtProduct10DNist = (
+  subjectUuid: string,
+  fault?: { dim: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10; kind: Cad10DFault },
+): ThoughtProduct10DNistProof => {
+  const cad = verifyComplete10DCad({ subject: subjectUuid, fault })
+  const cnsa = buildCnsaComplianceStamp({ subject: subjectUuid, stepSha256: cad.stepSha256, merkleRoot: cad.merkleRoot, workingCount: cad.workingCount })
+  const acvpOk = Boolean(NIST_ACVP_LEAN_RECEIPTS.invalidPins.length === 0 && NIST_ACVP_LEAN_RECEIPTS.okSources === NIST_ACVP_LEAN_RECEIPTS.attestedSources && NIST_ACVP_LEAN_RECEIPTS.okSources > 0)
+  const holds = Boolean(cad.holds && cad.workingCount === 10 && cad.eulerHolds && cad.sealed && cnsa.compliant && acvpOk)
+  return {
+    dimensionsTotal: 10,
+    workingCount: cad.workingCount,
+    workingDimensions: cad.workingDimensions,
+    eulerHolds: Boolean(cad.eulerHolds),
+    advancedFaces: cad.advancedFaces,
+    stepSha256: cad.stepSha256,
+    merkleRoot: cad.merkleRoot,
+    cadReceipt: cad.receipt,
+    cadSealed: Boolean(cad.sealed),
+    nistAuthority: 'https://www.nist.gov',
+    acvpCommit: NIST_ACVP_LEAN_RECEIPTS.commit,
+    acvpAttestedSources: NIST_ACVP_LEAN_RECEIPTS.attestedSources,
+    acvpOkSources: NIST_ACVP_LEAN_RECEIPTS.okSources,
+    acvpInvalidPinsCount: NIST_ACVP_LEAN_RECEIPTS.invalidPins.length,
+    acvpProvedCases: NIST_ACVP_LEAN_RECEIPTS.provedCases,
+    fips140_3AreasCount: FIPS_140_3_SPEC.securityAreas.length,
+    cnsaCompliant: Boolean(cnsa.compliant),
+    sha384Digest: cnsa.sha384Digest,
+    standards: ['FIPS-180-4', 'FIPS-203', 'FIPS-204', 'FIPS-205', 'FIPS-140-3', 'ISO-10303-21-AP242'],
+    remoteNistAttested: Boolean(0),
+    holds,
+  }
+}
+
+export const buildThoughtProduct = (entry: RealtimeThoughtEntry, origin = '', fault?: { dim: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10; kind: Cad10DFault }): RealtimeThoughtProduct | null => {
+  const adm = admitHandle(entry.id, { origin })
+  if (!adm.admitted || !adm.product || !adm.color) return null
+  const cad10dNist = verifyThoughtProduct10DNist(entry.id, fault)
+  if (!cad10dNist.holds) return null
+  const hexbitRaid = buildHexbitRaidStripe({ id: entry.id, handle: adm.product.handle, sku: adm.product.sku, summary: entry.summary, actor: entry.actor, docId: entry.docId, field: entry.field, thoughtKind: entry.kind, lamportClock: entry.lamportClock, dim: entry.dim, cad10dNist })
+  if (!verifyHexbitRaidStripe(hexbitRaid).valid) return null
+  return {
+    '@type': 'Product',
+    id: entry.id,
+    collection: 'products',
+    kind: 'thought-product',
+    handle: adm.product.handle,
+    slug: adm.product.slug,
+    sku: adm.product.sku,
+    title: entry.summary,
+    summary: entry.summary,
+    productUrl: adm.product.productUrl,
+    apiUrl: adm.product.apiUrl,
+    ogImageUrl: adm.product.ogImageUrl,
+    pixelFlowUrl: adm.product.pixelFlowUrl,
+    color: adm.color,
+    glagolitic: adm.product.glagolitic,
+    dim: entry.dim,
+    hueDeg: entry.hueDeg,
+    hsl: entry.hsl,
+    actor: entry.actor,
+    docId: entry.docId,
+    field: entry.field,
+    thoughtKind: entry.kind,
+    lamportClock: entry.lamportClock,
+    stampIso: entry.stampIso,
+    shared: Boolean(entry.shared),
+    sealed: Boolean(adm.sealed && adm.product.glagolitic.roundTrip && cad10dNist.holds && verifyHexbitRaidStripe(hexbitRaid).valid),
+    cad10dNist,
+    hexbitRaid,
+  }
+}
+
+export const saveThoughtsAsProducts = (thoughts: readonly RealtimeThoughtEntry[], store?: QfsInMemoryStore, origin = '') => {
+  const products: RealtimeThoughtProduct[] = []
+  for (const th of thoughts) {
+    const built = buildThoughtProduct(th, origin)
+    if (built) products.push(built)
+  }
+  if (store && products.length > 0) {
+    let prodBucket = store.collections.get('products')
+    if (!prodBucket) { prodBucket = new Map(); store.collections.set('products', prodBucket) }
+    for (const prod of products) {
+      const existing = prodBucket.get(prod.id) as Partial<RealtimeThoughtProduct> | undefined
+      if (existing && existing.id === prod.id && existing.summary === prod.summary && existing.lamportClock === prod.lamportClock) continue
+      prodBucket.set(prod.id, prod as unknown as Record<string, unknown>)
+      recordQfsMutation(store, 'create', 'products', prod.id, prod as unknown as Record<string, unknown>)
+    }
+  }
+  const raidEntries: { id: string; hexbitRaid?: HexbitRaidStripeManifest | null }[] = []
+  if (store) {
+    const b = store.collections.get('products')
+    if (b) { for (const v of b.values()) { const r = v as Partial<RealtimeThoughtProduct>; if (r.kind === 'thought-product' && typeof r.id === 'string') raidEntries.push({ id: r.id, hexbitRaid: r.hexbitRaid }) } }
+  } else {
+    for (const prod of products) raidEntries.push({ id: prod.id, hexbitRaid: prod.hexbitRaid })
+  }
+  const harmonicSuperposition = raidEntries.length > 0 ? computeHexbitRaidHarmonicSuperposition(raidEntries) : null
+  const allSealed = Boolean(products.length === thoughts.length && products.every((prod) => prod.sealed && prod.glagolitic.roundTrip && prod.cad10dNist.holds && prod.cad10dNist.workingCount === 10 && verifyHexbitRaidStripe(prod.hexbitRaid).valid))
+  const supOk = Boolean(raidEntries.length === 0 || harmonicSuperposition?.holds)
+  return {
+    products,
+    savedCount: products.length,
+    persistedToProductsBucket: Boolean(store && products.length > 0),
+    all10DNistVerified: Boolean(allSealed),
+    harmonicSuperposition,
+    holds: Boolean(allSealed && supOk),
+  }
+}
+
+export const createAndSaveThoughtProduct = (input: { actor: string; text: string; docId?: string; field?: string; dim?: number; lamportClock?: number; origin?: string; store?: QfsInMemoryStore }) => {
+  const actor = String(input.actor ?? '').trim()
+  const summary = stripTags(String(input.text ?? '')).trim()
+  if (!actor || !summary) {
+    return { phase: 'thought-product' as const, holds: Boolean(0), entry: null, product: null, persistedToProductsBucket: Boolean(0), harmonicSuperposition: null as HexbitRaidHarmonicSuperposition | null, receipt: null }
+  }
+  const docId = String(input.docId ?? 'thoughts').trim() || 'thoughts'
+  const field = String(input.field ?? 'thought').trim() || 'thought'
+  const lamportClock = typeof input.lamportClock === 'number' && Number.isFinite(input.lamportClock) && input.lamportClock >= 1 ? Math.trunc(input.lamportClock) : 1
+  const id = uuid(canonicalText({ phase: 'realtime-thought', docId, actor, field, kind: 'thought', summary, lamportClock }))
+  const dim = typeof input.dim === 'number' && input.dim >= 1 && input.dim <= 10 ? Math.trunc(input.dim) : ((lamportClock - 1) % 10) + 1
+  const dh = hueForDimension10D(id, dim)
+  const adm = admitHandle(id, { origin: input.origin ?? '' })
+  if (!adm.admitted || !adm.color || !adm.product || !adm.sku) {
+    return { phase: 'thought-product' as const, holds: Boolean(0), entry: null, product: null, persistedToProductsBucket: Boolean(0), harmonicSuperposition: null as HexbitRaidHarmonicSuperposition | null, receipt: null }
+  }
+  const entry: RealtimeThoughtEntry = { id, handle: handleOf(id), actor, docId, field, kind: 'thought', summary, lamportClock, stampIso: uuidStamp(id), dim: dh.dim, hueDeg: dh.hueDeg, hsl: dh.hsl, handleColor: adm.color.hex8, rgba: adm.color.rgba, sku: adm.sku, productUrl: adm.product.productUrl, shared: Boolean(1), sealed: Boolean(adm.sealed) }
+  const saved = saveThoughtsAsProducts([entry], input.store, input.origin ?? '')
+  return {
+    phase: 'thought-product' as const,
+    holds: Boolean(saved.holds && saved.products.length === 1),
+    entry,
+    product: saved.products[0] ?? null,
+    persistedToProductsBucket: saved.persistedToProductsBucket,
+    harmonicSuperposition: saved.harmonicSuperposition,
+    receipt: id,
+  }
+}
+
 export type CollabMultiplayerInput = {
   docId: string
   collection?: PayloadCollectionSlug
   base: Record<string, unknown>
   edits?: readonly ScalarMultiplayerEdit[]
   richTextOps?: readonly LexicalCrdtOp[]
+  thoughts?: readonly RealtimeThoughtInput[]
+  autoShareThoughts?: boolean
+  store?: QfsInMemoryStore
   locks?: Record<string, string>
   user?: RuntimeUser | null
   context?: Record<string, unknown>
@@ -2693,6 +2918,11 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
   }
   for (const op of input.richTextOps ?? []) {
     if (typeof op.lamportClock !== 'number' || !Number.isFinite(op.lamportClock) || op.lamportClock < 0) {
+      throw new Error('invalid-lamport-clock')
+    }
+  }
+  for (const th of input.thoughts ?? []) {
+    if (typeof th.lamportClock !== 'number' || !Number.isFinite(th.lamportClock) || th.lamportClock < 0) {
       throw new Error('invalid-lamport-clock')
     }
   }
@@ -2759,6 +2989,16 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
       quantumStamp: authClock.stampIso,
       rejectedClockOverrides: rejectedOverridesOf(authClock),
       durableObjectRoom: `do:MAILBOX:doc:${input.docId}`,
+      thoughtStreamRoom: `do:MAILBOX:thoughts:${input.docId}`,
+      sharedThoughts: [] as RealtimeThoughtEntry[],
+      thoughtsSavedCount: 0,
+      thoughtsPersistedToQfs: Boolean(0),
+      thoughtProducts: [] as RealtimeThoughtProduct[],
+      thoughtsSavedAsProductsCount: 0,
+      thoughtsPersistedAsProducts: Boolean(0),
+      thoughts10DNistVerified: Boolean(0),
+      harmonicSuperposition: null as HexbitRaidHarmonicSuperposition | null,
+      autoShareThoughts: Boolean(input.autoShareThoughts !== false),
       receipt,
       holds: rejectedActors.length === 0 && typeof receipt === 'symbol',
       theorem: 'textbook_payload_enterprise_pillars' as const,
@@ -2776,6 +3016,7 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
   }
 
   const activeActors = new Set<string>()
+  const acceptedThoughts: Array<{ actor: string; field: string; kind: 'edit' | 'richtext' | 'thought'; rawText: string; lamportClock: number; dim?: number }> = []
   let conflictsResolved = 0
   let prototypePollutionAttempt = false
 
@@ -2824,6 +3065,7 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
     }
     activeActors.add(edit.actor)
     setCursorDeterministic(edit.actor, edit.lamportClock, edit.cursor)
+    acceptedThoughts.push({ actor: edit.actor, field: edit.field, kind: 'edit', rawText: typeof edit.value === 'string' ? edit.value : JSON.stringify(edit.value ?? ''), lamportClock: edit.lamportClock })
 
     const prev = fieldState.get(edit.field)
     if (!prev) {
@@ -2905,6 +3147,7 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
       }
       activeActors.add(op.actor)
       setCursorDeterministic(op.actor, op.lamportClock, op.cursor)
+      acceptedThoughts.push({ actor: op.actor, field: fieldName, kind: 'richtext', rawText: typeof op.text === 'string' ? op.text : op.type, lamportClock: op.lamportClock })
 
       const nodeMap = ensureFieldMap(fieldName)
       const nid = op.nodeId?.trim() || op.opId?.trim() || `node-${op.lamportClock}-${op.actor}`
@@ -2959,12 +3202,63 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
   if (input.proseSanitizer) {
     finalMerged = input.proseSanitizer(merged, collection)
   }
+  for (const th of input.thoughts ?? []) {
+    validateLamportClock(th.lamportClock)
+    const tField = th.field?.trim() || 'thought'
+    if (isUnsafeObjectKey(tField)) {
+      prototypePollutionAttempt = true
+      rejectedActors.push({ actor: th.actor, authenticatedActor: input.user?.id ?? null, field: tField, reason: 'prototype-pollution-refused' })
+      continue
+    }
+    if (isSpoofedActor(th.actor)) {
+      rejectedActors.push({ actor: th.actor, authenticatedActor: input.user?.id ?? null, field: tField, reason: 'actor-spoofing-denied' })
+      continue
+    }
+    activeActors.add(th.actor)
+    acceptedThoughts.push({ actor: th.actor, field: tField, kind: 'thought', rawText: String(th.text ?? ''), lamportClock: th.lamportClock, dim: th.dim })
+  }
+  const autoShareThoughts = Boolean(input.autoShareThoughts !== false)
+  const thoughtMap = new Map<string, RealtimeThoughtEntry>()
+  if (Array.isArray(input.base?._sharedThoughts)) {
+    for (const prevTh of input.base._sharedThoughts) {
+      if (prevTh && typeof prevTh === 'object' && typeof (prevTh as RealtimeThoughtEntry).id === 'string') {
+        const rec = prevTh as RealtimeThoughtEntry
+        thoughtMap.set(rec.id, rec)
+      }
+    }
+  }
+  const allowed = rbacAllowed && rejectedActors.length === 0 && !prototypePollutionAttempt
+  if (allowed && autoShareThoughts) {
+    for (const item of acceptedThoughts) {
+      const summary = stripTags(String(item.rawText ?? '')).trim()
+      if (!summary) continue
+      const id = uuid(canonicalText({ phase: 'realtime-thought', docId: input.docId, actor: item.actor, field: item.field, kind: item.kind, summary, lamportClock: item.lamportClock }))
+      const dim = typeof item.dim === 'number' && item.dim >= 1 && item.dim <= 10 ? Math.trunc(item.dim) : ((Math.max(0, Math.trunc(item.lamportClock) - 1)) % 10) + 1
+      const dh = hueForDimension10D(id, dim)
+      const adm = admitHandle(id)
+      thoughtMap.set(id, { id, handle: handleOf(id), actor: item.actor, docId: input.docId, field: item.field, kind: item.kind, summary, lamportClock: item.lamportClock, stampIso: uuidStamp(id), dim: dh.dim, hueDeg: dh.hueDeg, hsl: dh.hsl, handleColor: adm.color!.hex8, rgba: adm.color!.rgba, sku: adm.sku!, productUrl: adm.product!.productUrl, shared: Boolean(1), sealed: Boolean(seal(id).valid) })
+    }
+  }
+  const sharedThoughts = [...thoughtMap.values()].sort((a, b) => a.lamportClock - b.lamportClock || a.id.localeCompare(b.id))
+  const thoughtProductsOut = allowed && sharedThoughts.length > 0
+    ? saveThoughtsAsProducts(sharedThoughts, input.store)
+    : { products: [] as RealtimeThoughtProduct[], savedCount: 0, persistedToProductsBucket: Boolean(0), all10DNistVerified: Boolean(0), harmonicSuperposition: null as HexbitRaidHarmonicSuperposition | null, holds: Boolean(1) }
+  let thoughtsPersistedToQfs = Boolean(0)
+  if (allowed && autoShareThoughts && sharedThoughts.length > 0) {
+    setSafeProp(finalMerged, '_sharedThoughts', sharedThoughts)
+  }
+  if (allowed && input.store && sharedThoughts.length > 0) {
+    let bucket = input.store.collections.get(collection)
+    if (!bucket) { bucket = new Map(); input.store.collections.set(collection, bucket) }
+    bucket.set(input.docId, { id: input.docId, ...finalMerged })
+    recordQfsMutation(input.store, 'updateOne', collection, input.docId, { docId: input.docId, _sharedThoughts: sharedThoughts })
+    thoughtsPersistedToQfs = Boolean(1)
+  }
 
   const presence = activeActors.size > 0
     ? [...activeActors].sort()
     : [...new Set((input.edits ?? []).map((e) => e.actor))].sort()
-  const allowed = rbacAllowed && rejectedActors.length === 0 && !prototypePollutionAttempt
-  const receipt = uuid(canonicalText({ phase: 'multi-player', docId: input.docId, merged: finalMerged, presence, serverClock: currentServerClock }))
+  const receipt = uuid(canonicalText({ phase: 'multi-player', docId: input.docId, merged: finalMerged, presence, serverClock: currentServerClock, sharedThoughts }))
 
   return {
     phase: 'multi-player-editing' as const,
@@ -2983,6 +3277,16 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
     quantumStamp: authClock.stampIso,
     rejectedClockOverrides: rejectedOverridesOf(authClock),
     durableObjectRoom: `do:MAILBOX:doc:${input.docId}`,
+    thoughtStreamRoom: `do:MAILBOX:thoughts:${input.docId}`,
+    sharedThoughts,
+    thoughtsSavedCount: sharedThoughts.length,
+    thoughtsPersistedToQfs,
+    thoughtProducts: thoughtProductsOut.products,
+    thoughtsSavedAsProductsCount: thoughtProductsOut.savedCount,
+    thoughtsPersistedAsProducts: thoughtProductsOut.persistedToProductsBucket,
+    thoughts10DNistVerified: Boolean(thoughtProductsOut.holds && thoughtProductsOut.products.every((prod) => prod.cad10dNist.holds)),
+    harmonicSuperposition: thoughtProductsOut.harmonicSuperposition,
+    autoShareThoughts,
     receipt,
     holds: Boolean(input.docId.trim().length > 0 && allowed),
     theorem: 'textbook_payload_enterprise_pillars' as const,

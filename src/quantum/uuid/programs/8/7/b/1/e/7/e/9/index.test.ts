@@ -12,9 +12,22 @@ import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
 import { RECEIPT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { ui } from '../../../../../../../../c/d/6/5/1/d/5/8/index.ts'
 import { canonicalText, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { LIMITS as MAILBOX_LIMITS, callMessaging, sendMail } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
+import { callProver, packHolds, packOf, proverOf } from '../../../../../../../../6/a/b/e/3/a/d/f/index.ts'
+import { TEST_INTEGER_DECIMAL } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { createQfsInMemoryStore, createQpuPayloadEmailAdapter, recordQfsMutation, verifyQfsStoreIntegrity } from '../../../../../../../../sdk/payload/runtime/index.ts'
 
-registerHooks({ resolve: (specifier, context, next) => (specifier === 'cloudflare:workers' ? { url: 'data:text/javascript,export class DurableObject {}', shortCircuit: true } : next(specifier, context)) })
-const worker = (await import(new URL('./index.ts', import.meta.url).href) as { default: { fetch: (request: Request, env: Record<string, unknown>) => Promise<Response> } }).default
+registerHooks({ resolve: (specifier, context, next) => (specifier === 'cloudflare:workers' ? { url: 'data:text/javascript,export class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }', shortCircuit: true } : next(specifier, context)) })
+const workerMod = await import(new URL('./index.ts', import.meta.url).href) as {
+  default: {
+    fetch: (request: Request, env: Record<string, unknown>, ctx?: unknown) => Promise<Response>
+    scheduled: (controller?: unknown, env?: Record<string, unknown>) => Promise<void>
+    email: (message: Record<string, unknown>, env: Record<string, unknown>) => Promise<void>
+  }
+  Mailbox: new (ctx: unknown, env: unknown) => { post: (sender: string, recipient: string | null, text: string, at: number, limits: typeof MAILBOX_LIMITS) => { seq: number } | { refused: 'rate' }; read: (after: number, reader: string | null, limit: number) => Array<{ seq: number; from: string; to: string | null; text: string; at: string }> }
+  Prover: new (ctx: unknown, env: unknown) => { fetch: (req: Request) => Promise<Response> }
+}
+const worker = workerMod.default
 
 // the static assets as Cloudflare hands them to the Worker: an answer whose headers cannot be changed in place
 const page = () => { const r = new Response('page', { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate' } }); r.headers.set = r.headers.append = () => { throw new TypeError('immutable') }; return r }
@@ -392,4 +405,281 @@ test('Worker POST /mcp imagine next and Payload UI shadcn boundary enforcement',
   assert.equal(nxGet.headers.get('cache-control'), 'no-store')
   const outShadcn = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=strict-shadcn-realtime&fault=shadcn-outside-payload-ui'), env(page))
   assert.equal(outShadcn.status, 403)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Cloudflare Workers, Routes, Assets, Edge Cache, Workers AI, and Cron adapters survive 16-lane hexbit burst and dual QEC fault stress */
+test('Cloudflare Workers, Routes, Assets, Edge Cache, Workers AI, and Cron adapters survive 16-lane hexbit burst and dual QEC fault stress', async () => {
+  const hosts = ['qpu.uuidna.com', 'qpu.psg.bg'] as const
+  const burstReqs = Array.from({ length: 16 }, (_, i) => {
+    const h = hosts[i % 2]
+    const paths = ['/api/feed', '/api/globals/catalog?view=unreal-cad', '/api/globals/catalog?view=unreal-cad&format=glb', '/api/globals/catalog?view=unreal-cad&format=step', '/favicon.ico', '/.well-known/mta-sts.txt'] as const
+    const p = paths[i % paths.length]!
+    return worker.fetch(new Request(`https://${h}${p}`), env(page))
+  })
+  const burstRes = await Promise.all(burstReqs)
+  for (let i = 0; i < burstRes.length; i += 1) {
+    const r = burstRes[i]!
+    carries(r, `burst-${i}`)
+    assert.equal(r.headers.get('x-qpu-role'), 'backend')
+    const m = i % 6
+    if (m === 4) assert.equal(r.status, 301)
+    else assert.equal(r.status, 200)
+    if (m === 2) {
+      const buf = new Uint8Array(await r.arrayBuffer())
+      assert.equal(new DataView(buf.buffer, buf.byteOffset, buf.byteLength).getUint32(0, true), 0x46546c67)
+    } else if (m === 3) {
+      assert.ok((await r.text()).includes('ISO-10303-21;'))
+    } else if (m === 5) {
+      assert.ok((await r.text()).includes('mode: enforce'))
+    }
+  }
+
+  const miss = () => new Response('not found', { status: 404 })
+  const assetBurst = await Promise.all(Array.from({ length: 16 }, (_, i) =>
+    worker.fetch(new Request(`https://qpu.uuidna.com${i % 2 === 0 ? '/' : '/agencies/eu/cert-eu'}`, { headers: { accept: 'text/html' } }), env(i % 2 === 0 ? page : miss)),
+  ))
+  assert.ok(assetBurst.every((r) => r.status === 200))
+  const assetsCrash = await worker.fetch(new Request('https://qpu.uuidna.com/broken'), env(() => { throw new Error('secret-assets-boom') }))
+  assert.equal(assetsCrash.status, 500)
+  assert.equal(assetsCrash.headers.get('x-qpu-qec-outcome'), 'erased')
+  assert.equal(assetsCrash.headers.get('x-qpu-qec-syndrome'), '111')
+  assert.equal((await assetsCrash.text()).includes('secret-assets-boom'), false)
+
+  const prevCaches = (globalThis as { caches?: unknown }).caches
+  const edgeStore = new Map<string, { status: number; headers: [string, string][]; body: string }>()
+  try {
+    ;(globalThis as { caches?: unknown }).caches = {
+      default: {
+        match: async (req: Request) => {
+          const hit = edgeStore.get(req.url)
+          return hit ? new Response(hit.body, { status: hit.status, headers: hit.headers }) : undefined
+        },
+        put: async (req: Request, res: Response) => {
+          edgeStore.set(req.url, { status: res.status, headers: [...res.headers.entries()], body: await res.text() })
+        },
+      },
+    }
+    const cold = await worker.fetch(new Request('https://qpu.uuidna.com/api/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 'cold-0', method: 'tools/call', params: { name: 'clay', arguments: {} } }),
+    }), env(page))
+    assert.equal(cold.status, 200)
+    assert.equal(cold.headers.get('x-qpu-edge-cache'), 'MISS')
+    const etag = cold.headers.get('etag')!
+    const warmHits = await Promise.all(Array.from({ length: 16 }, (_, i) =>
+      worker.fetch(new Request('https://qpu.uuidna.com/api/mcp', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: `stress-${i}`, method: 'tools/call', params: { name: 'clay', arguments: {} } }),
+      }), env(page)),
+    ))
+    for (let i = 0; i < warmHits.length; i += 1) {
+      const r = warmHits[i]!
+      assert.equal(r.status, 200)
+      assert.equal(r.headers.get('x-qpu-edge-cache'), 'HIT')
+      assert.equal((await r.json() as { id: string }).id, `stress-${i}`)
+    }
+    const inv304 = await worker.fetch(new Request('https://qpu.uuidna.com/api/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json', 'if-none-match': etag },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 'inv-304', method: 'tools/call', params: { name: 'clay', arguments: {} } }),
+    }), env(page))
+    assert.equal(inv304.status, 304)
+    assert.equal(inv304.headers.get('x-qpu-involution'), '304')
+    ;(globalThis as { caches?: unknown }).caches = { default: { match: async () => { throw new Error('cache-down') }, put: async () => undefined } }
+    const cacheFallback = await worker.fetch(new Request('https://qpu.uuidna.com/api/feed'), env(page))
+    assert.equal(cacheFallback.status, 200)
+    assert.equal(cacheFallback.headers.get('x-qpu-qec-outcome'), 'corrected')
+    assert.equal(cacheFallback.headers.get('x-qpu-qec-syndrome'), '010')
+  } finally {
+    if (prevCaches === undefined) delete (globalThis as { caches?: unknown }).caches
+    else (globalThis as { caches?: unknown }).caches = prevCaches
+  }
+
+  const aiLiveEnv = {
+    ...env(page),
+    AI: { run: async (model: string) => ({ model, answers: { ok: { type: 'noul', noul: 0.99 } }, usage: { input_tokens: 10, output_tokens: 4 } }) },
+  }
+  const aiBurst = await Promise.all(Array.from({ length: 16 }, () =>
+    worker.fetch(new Request('https://qpu.uuidna.com/api/ai/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pipeline: 'openalex-precedence-triage', state: { theorem: 'textbook_hash_bits' } }) }), aiLiveEnv),
+  ))
+  for (const r of aiBurst) {
+    assert.equal(r.status, 200)
+    const j = await r.json() as { executionMode: string; holds: boolean }
+    assert.deepEqual([j.executionMode, j.holds], ['live-ai-binding', true])
+  }
+  const aiMissing = await worker.fetch(new Request('https://qpu.uuidna.com/api/ai/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pipeline: 'lead-routing-and-priority' }) }), env(page))
+  const aiMissingJson = await aiMissing.json() as { executionMode: string; holds: boolean }
+  assert.deepEqual([aiMissing.status, aiMissingJson.executionMode, aiMissingJson.holds], [200, 'plan-only', true])
+  const aiThrowEnv = { ...env(page), AI: { run: async () => { throw new Error('ai-down') } } }
+  const aiErr = await worker.fetch(new Request('https://qpu.uuidna.com/api/ai/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pipeline: 'lead-routing-and-priority' }) }), aiThrowEnv)
+  const aiErrJson = await aiErr.json() as { executionMode: string; holds: boolean }
+  assert.deepEqual([aiErr.status, aiErrJson.executionMode, aiErrJson.holds], [200, 'ai-binding-error', false])
+
+  await worker.scheduled({}, env(page))
+
+  const stressOk = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=cloudflare-stress&burst=16'), env(page))
+  carries(stressOk, 'cf-stress-ok')
+  assert.equal(stressOk.status, 200)
+  assert.equal(stressOk.headers.get('x-qpu-cf-stress'), 'pass')
+  assert.equal(stressOk.headers.get('cache-control'), 'no-store')
+  const stressJson = await stressOk.json() as { holds: boolean; productsTested: number; passedCount: number; failedCount: number }
+  assert.deepEqual([stressJson.holds, stressJson.productsTested, stressJson.passedCount, stressJson.failedCount], [true, 10, 10, 0])
+  for (const fault of ['pbkdf2-exceeded', 'qfs-tamper'] as const) {
+    const bad = await worker.fetch(new Request(`https://qpu.uuidna.com/api/globals/catalog?view=cloudflare-stress&fault=${fault}`), env(page))
+    assert.equal(bad.status, 403, fault)
+    assert.ok((bad.headers.get('x-qpu-cf-stress') ?? '').startsWith('fail:'), fault)
+    assert.equal((await bad.json() as { refused: boolean }).refused, true, fault)
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Cloudflare Mailbox DO, Prover DO Container, Email Routing/Sending, and QFS adapters pass concurrency, rate-limit, and dual fault stress */
+test('Cloudflare Mailbox DO, Prover DO Container, Email Routing/Sending, and QFS adapters pass concurrency, rate-limit, and dual fault stress', async () => {
+  type Row = { seq: number; sender: string; recipient: string | null; text: string; at: number }
+  const makeMailbox = () => {
+    const rows: Row[] = []
+    let nextSeq = 1
+    const sql = {
+      exec: (query: string, ...args: unknown[]) => {
+        if (query.startsWith('CREATE TABLE')) return { one: () => ({}), toArray: () => [] }
+        if (query.startsWith('SELECT COUNT(*)')) {
+          const cutoff = Number(args[0])
+          return { one: () => ({ n: rows.filter((r) => r.at > cutoff).length }), toArray: () => [] }
+        }
+        if (query.startsWith('INSERT INTO messages')) {
+          const seq = nextSeq++
+          rows.push({ seq, sender: String(args[0]), recipient: args[1] === null ? null : String(args[1]), text: String(args[2]), at: Number(args[3]) })
+          return { one: () => ({ seq }), toArray: () => [{ seq }] }
+        }
+        if (query.startsWith('DELETE FROM messages')) {
+          const minSeq = Number(args[0])
+          const minAt = Number(args[1])
+          for (let i = rows.length - 1; i >= 0; i -= 1) if (rows[i]!.seq <= minSeq || rows[i]!.at < minAt) rows.splice(i, 1)
+          return { one: () => ({}), toArray: () => [] }
+        }
+        const after = Number(args[0])
+        const reader = args[1] === null ? null : String(args[1])
+        const limit = Number(args[4])
+        const found = rows.filter((r) => r.seq > after && (reader === null || r.recipient === null || r.recipient === reader || r.sender === reader)).slice(0, limit)
+        return { one: () => found[0], toArray: () => found }
+      },
+    }
+    const ctx = { blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), storage: { sql } }
+    return new workerMod.Mailbox(ctx, {})
+  }
+  const rooms = new Map<string, ReturnType<typeof makeMailbox>>()
+  const mailboxNs = { getByName: (name: string) => { let b = rooms.get(name); if (!b) { b = makeMailbox(); rooms.set(name, b) } return b } } as unknown as Parameters<typeof callMessaging>[0]
+  const roomId = 'a'.repeat(64)
+  const baseNow = 1_760_000_000_000
+  for (let i = 0; i < MAILBOX_LIMITS.perMinute; i += 1) {
+    const res = await callMessaging(mailboxNs, 'send', { room: roomId, from: 'agent', text: `msg-${i}` }, baseNow + i)
+    assert.equal(Boolean(res.isError), false)
+  }
+  const recv = await callMessaging(mailboxNs, 'receive', { room: roomId, after: 0, limit: 100 }, baseNow + 100)
+  const recvData = (recv as unknown as { structuredContent: { messages: Array<{ seq: number; receipt: { sealed: boolean } }> } }).structuredContent
+  assert.equal(recvData.messages.length, MAILBOX_LIMITS.perMinute)
+  assert.ok(recvData.messages.every((m, idx) => m.seq === idx + 1 && m.receipt.sealed))
+  const rateHit = await callMessaging(mailboxNs, 'send', { room: roomId, from: 'agent', text: 'overflow' }, baseNow + 200)
+  assert.equal(rateHit.isError, true)
+  assert.equal((rateHit as unknown as { structuredContent: { code: string; retryAfterSeconds: number } }).structuredContent.code, 'limit_reached')
+  const badRoom = await callMessaging(mailboxNs, 'send', { room: 'short', from: 'agent', text: 'x' }, baseNow)
+  const bigText = await callMessaging(mailboxNs, 'send', { room: roomId, from: 'agent', text: 'x'.repeat(MAILBOX_LIMITS.text + 1) }, baseNow)
+  assert.deepEqual([badRoom.isError, bigText.isError], [true, true])
+
+  for (const n of [16, 64, 15000]) {
+    const packed = packOf(Array.from({ length: n }, (_, i) => i + 1))
+    assert.equal(packHolds(packed), true, `packHolds-${n}`)
+    if (n === 15000) assert.equal(new Set(packed).size, 3744)
+  }
+  assert.ok(proverOf('theorem ok : True := trivial').startsWith('lean-'))
+  let startCount = 0
+  let proverMode: 'ok' | 'timeout' | 'fail' | 'throw' = 'ok'
+  const container = {
+    running: false,
+    start: () => { startCount += 1; container.running = true },
+    setInactivityTimeout: async () => undefined,
+    getTcpPort: () => ({
+      fetch: async (req: Request | string) => {
+        const urlStr = typeof req === 'string' ? req : req.url
+        if (urlStr.endsWith('/health')) return new Response('ok', { status: 200 })
+        if (proverMode === 'throw') throw new Error('container-down')
+        if (proverMode === 'fail') return new Response('boom', { status: 500 })
+        if (proverMode === 'timeout') return Response.json({ ok: false, timedOut: true, ms: 1000, messages: [], toolchain: 'lean-test' })
+        return Response.json({ ok: true, timedOut: false, ms: 12, messages: [], toolchain: 'lean-test' })
+      },
+    }),
+  }
+  const proverDo = new workerMod.Prover({ container, blockConcurrencyWhile: (fn: () => Promise<void>) => fn() }, {})
+  const proverNs = { getByName: () => proverDo }
+  const leanBurst = await Promise.all(Array.from({ length: 16 }, (_, i) =>
+    callProver(proverNs, { source: `def x${i} : Nat := ${i}`, seconds: 5 }),
+  ))
+  assert.equal(startCount, 1)
+  assert.ok(leanBurst.every((r) => !r.isError && (r as unknown as { structuredContent: { ok: boolean; receipt: { sealed: boolean } } }).structuredContent.ok && (r as unknown as { structuredContent: { receipt: { sealed: boolean } } }).structuredContent.receipt.sealed))
+  const sorryRes = await callProver(proverNs, { source: 'theorem t : True := by sorry' })
+  assert.equal((sorryRes as unknown as { structuredContent: { attestation: { requisites: { kernel: { holds: boolean } } } } }).structuredContent.attestation.requisites.kernel.holds, false)
+  proverMode = 'timeout'
+  assert.equal((await callProver(proverNs, { source: 'def a : Nat := 1' }) as unknown as { structuredContent: { code: string } }).structuredContent.code, 'time_limit')
+  proverMode = 'fail'
+  assert.equal((await callProver(proverNs, { source: 'def b : Nat := 1' }) as unknown as { structuredContent: { code: string } }).structuredContent.code, 'prover_failed')
+  proverMode = 'throw'
+  assert.equal((await callProver(proverNs, { source: 'def c : Nat := 1' }) as unknown as { structuredContent: { code: string } }).structuredContent.code, 'prover_unavailable')
+  proverMode = 'ok'
+  const guarded = await callProver(proverNs, { source: `def n : Nat := ${TEST_INTEGER_DECIMAL}` })
+  assert.equal(guarded.isError, true)
+  assert.equal((guarded as unknown as { structuredContent: { code: string } }).structuredContent.code, 'refused')
+
+  const mailRoom = 'b'.repeat(64)
+  const makeRawEmail = (i: number, opts: { dmarc?: string; rawSize?: number } = {}) => {
+    const bodyText = `Subject: =?UTF-8?B?cXB1?= ${i}\r\nAuthentication-Results: mx; dmarc=${opts.dmarc ?? 'pass'}\r\n\r\nmail-${i}`
+    const bytes = new TextEncoder().encode(bodyText)
+    const rejected: string[] = []
+    return {
+      msg: {
+        from: 'sender@example.com',
+        to: `mail+${mailRoom}@qpu.uuidna.com`,
+        headers: { get: (k: string) => (k.toLowerCase() === 'authentication-results' && opts.dmarc ? `mx; dmarc=${opts.dmarc}` : null) },
+        raw: new ReadableStream({ start(c) { c.enqueue(bytes); c.close() } }),
+        rawSize: opts.rawSize ?? bytes.byteLength,
+        setReject: (reason: string) => { rejected.push(reason) },
+      },
+      rejected,
+    }
+  }
+  const mailEnv = { ...env(page), MAILBOX: mailboxNs }
+  const inBurst = Array.from({ length: 16 }, (_, i) => makeRawEmail(i))
+  await Promise.all(inBurst.map((m) => worker.email(m.msg, mailEnv)))
+  assert.ok(inBurst.every((m) => m.rejected.length === 0))
+  const mailRecv = await callMessaging(mailboxNs, 'receive', { room: mailRoom, limit: 100 })
+  assert.equal((mailRecv as unknown as { structuredContent: { messages: unknown[] } }).structuredContent.messages.length, 16)
+  const badDmarc = makeRawEmail(99, { dmarc: 'fail' })
+  await worker.email(badDmarc.msg, mailEnv)
+  assert.equal(badDmarc.rejected[0], '550 5.7.1 DMARC fail')
+  const tooBig = makeRawEmail(100, { rawSize: 26 * 1024 * 1024 })
+  await worker.email(tooBig.msg, mailEnv)
+  assert.equal(tooBig.rejected[0], '552 5.3.4 size')
+  await assert.rejects(() => worker.email(makeRawEmail(101).msg, { ...env(page), MAILBOX: { getByName: () => ({ post: async () => { throw new Error('do-down') } }) } }), /email_erasure:/)
+
+  const sentHeaders: Array<Record<string, string>> = []
+  const emailBinding = { send: async (m: Record<string, unknown>) => { sentHeaders.push(m.headers as Record<string, string>); return { messageId: `id-${sentHeaders.length}` } } }
+  const outBurst = await Promise.all(Array.from({ length: 16 }, (_, i) => sendMail(emailBinding, { from: 'ops@qpu.uuidna.com', to: 'team@uuidna.com', subject: `stress-${i}`, text: `ok-${i}` }, baseNow + i)))
+  assert.equal(outBurst.every((r) => 'messageId' in r), true)
+  assert.equal(sentHeaders.every((h) => Boolean(h['X-QPU-Receipt']) && h['Auto-Submitted'] === 'auto-generated'), true)
+  assert.equal((await sendMail(emailBinding, { from: 'ops@qpu.uuidna.com', to: 'team@uuidna.com', subject: 'a\r\nb', text: 'x' }) as { refused: string }).refused, 'crlf')
+  assert.equal((await sendMail(emailBinding, { from: 'ops@qpu.uuidna.com', to: 'team@uuidna.com', subject: 're', text: 'x', inReplyToAuto: true }) as { refused: string }).refused, 'loop')
+  assert.equal((await sendMail(emailBinding, { from: 'user@evil.invalid', to: 'team@uuidna.com', subject: 'x', text: 'x' }) as { refused: string }).refused, 'domain')
+  assert.equal((await sendMail(emailBinding, { from: 'ops@qpu.uuidna.com', to: Array.from({ length: 51 }, (_, i) => `u${i}@uuidna.com`), subject: 'x', text: 'x' }) as { refused: string }).refused, 'recipients')
+
+  const qfs = createQfsInMemoryStore()
+  const bucket = new Map<string, Record<string, unknown>>()
+  qfs.collections.set('products', bucket)
+  for (let i = 0; i < 16; i += 1) {
+    const id = uuid(canonicalText({ phase: 'worker-qfs-stress', i }))
+    const doc = { id, title: `qfs-${i}` }
+    bucket.set(id, doc)
+    recordQfsMutation(qfs, 'create', 'products', id, doc)
+  }
+  assert.equal(verifyQfsStoreIntegrity(qfs).holds, true)
+  assert.equal(createQpuPayloadEmailAdapter()({ payload: {} as never }).name, 'qpu-payload-email')
 })

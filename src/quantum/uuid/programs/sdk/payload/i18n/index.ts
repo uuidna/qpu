@@ -7,7 +7,7 @@ import {
   toGlagolitic,
   translate,
 } from '../../../e/d/4/0/8/8/7/9/index.ts'
-import { canonicalText, seal, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, handleOf, seal, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
 import { clock, stamp } from '../../../clock/index.ts'
 
 export {
@@ -647,3 +647,137 @@ export const buildPayloadLocalizationConfig = () => ({
   defaultLocale: 'en',
   fallback: true,
 })
+
+export const GLAGOLITIC_LETTER_NAMES: Readonly<Record<string, { readonly value: number; readonly nameEn: string; readonly nameBg: string; readonly ipa: string }>> = {
+  'Ⰰ': { value: 1, nameEn: 'Az', nameBg: 'Аз', ipa: 'az' },
+  'Ⰱ': { value: 2, nameEn: 'Buki', nameBg: 'Буки', ipa: 'ˈbuki' },
+  'Ⰲ': { value: 3, nameEn: 'Vedi', nameBg: 'Веди', ipa: 'ˈvɛdi' },
+  'Ⰳ': { value: 4, nameEn: 'Glagoli', nameBg: 'Глаголи', ipa: 'ɡlaˈɡoli' },
+  'Ⰴ': { value: 5, nameEn: 'Dobro', nameBg: 'Добро', ipa: 'dɔˈbrɔ' },
+  'Ⰵ': { value: 6, nameEn: 'Est', nameBg: 'Ест', ipa: 'ɛst' },
+  'Ⰶ': { value: 7, nameEn: 'Zhivete', nameBg: 'Живете', ipa: 'ʒiˈvɛtɛ' },
+  'Ⰷ': { value: 8, nameEn: 'Dzelo', nameBg: 'Зело', ipa: 'ˈdzɛlɔ' },
+  'Ⰸ': { value: 9, nameEn: 'Zemlya', nameBg: 'Земля', ipa: 'ˈzɛmlja' },
+  'Ⰺ': { value: 10, nameEn: 'Izhe', nameBg: 'Иже', ipa: 'ˈiʒɛ' },
+  '·': { value: 0, nameEn: 'Pause', nameBg: 'Тишина', ipa: '‖' },
+} as const
+
+export type GlagoliticHandleNibble = {
+  readonly at: number
+  readonly digit: string
+  readonly value: number
+  readonly glagolitic: string
+  readonly glyphs: readonly string[]
+  readonly spokenEn: string
+  readonly spokenBg: string
+  readonly ipa: string
+}
+
+export type GlagoliticHandleSpeech = {
+  readonly phase: 'handle-glagolitic-speech'
+  readonly holds: boolean
+  readonly reason: 'ok' | 'invalid-handle' | 'degenerate-handle'
+  readonly handle: string | null
+  readonly uuid: string | null
+  readonly glagolitic: string | null
+  readonly compactGlagolitic: string | null
+  readonly readBack: string | null
+  readonly roundTrip: boolean
+  readonly silentCount: number
+  readonly nibbles: readonly GlagoliticHandleNibble[]
+  readonly spokenEn: string | null
+  readonly spokenBg: string | null
+  readonly spokenText: string | null
+  readonly ipa: string | null
+  readonly locale: SupportedPayloadLocale | null
+  readonly dialect: DialectSpeechProfileId | null
+  readonly speech: (ReturnType<typeof bindSpeechAndAnimation>['speech'] & { readonly utterance: { readonly text: string; readonly lang: string; readonly rate: number; readonly pitch: string; readonly voice: string } }) | null
+  readonly animation: ReturnType<typeof bindSpeechAndAnimation>['animation'] | null
+  readonly receipt: string | null
+  readonly sealed: boolean
+  readonly theorem: 'textbook_glagolitic_round_trip'
+}
+
+export const speakHandleGlagolitic = (
+  handleOrUuid: string,
+  opts: { readonly dialect?: string; readonly locale?: string; readonly octant?: string; readonly speedFactor?: number } = {},
+): GlagoliticHandleSpeech => {
+  const raw = String(handleOrUuid ?? '').trim().replace(/^(?:#|qpu-)+/i, '')
+  const sealedInput = seal(raw).valid
+  const handle = sealedInput ? handleOf(raw.toLowerCase()) : /^[0-9a-f]{8}$/i.test(raw) ? raw.toLowerCase() : null
+  if (!handle) {
+    return {
+      phase: 'handle-glagolitic-speech', holds: Boolean(0), reason: 'invalid-handle',
+      handle: null, uuid: null, glagolitic: null, compactGlagolitic: null, readBack: null,
+      roundTrip: Boolean(0), silentCount: 0, nibbles: [], spokenEn: null, spokenBg: null,
+      spokenText: null, ipa: null, locale: null, dialect: null, speech: null, animation: null,
+      receipt: null, sealed: Boolean(0), theorem: 'textbook_glagolitic_round_trip',
+    }
+  }
+  if (handle === '00000000' || handle === 'ffffffff') {
+    return {
+      phase: 'handle-glagolitic-speech', holds: Boolean(0), reason: 'degenerate-handle',
+      handle, uuid: sealedInput ? raw.toLowerCase() : null, glagolitic: null, compactGlagolitic: null,
+      readBack: null, roundTrip: Boolean(0), silentCount: 0, nibbles: [], spokenEn: null,
+      spokenBg: null, spokenText: null, ipa: null, locale: null, dialect: null, speech: null,
+      animation: null, receipt: null, sealed: Boolean(0), theorem: 'textbook_glagolitic_round_trip',
+    }
+  }
+  const hexGlag = speakHex(handle)
+  const nibbles: GlagoliticHandleNibble[] = hexGlag.letters.map((l) => {
+    const glyphs = l.spoken ? [...l.spoken] : ['·']
+    const entries = glyphs.map((g) => GLAGOLITIC_LETTER_NAMES[g] ?? GLAGOLITIC_LETTER_NAMES['·']!)
+    return {
+      at: l.at,
+      digit: l.digit,
+      value: l.value,
+      glagolitic: l.spoken || '·',
+      glyphs,
+      spokenEn: entries.map((e) => e.nameEn).join(' '),
+      spokenBg: entries.map((e) => e.nameBg).join(' '),
+      ipa: entries.map((e) => e.ipa).join(' '),
+    }
+  })
+  const spokenEn = nibbles.map((n) => n.spokenEn).join(', ')
+  const spokenBg = nibbles.map((n) => n.spokenBg).join(', ')
+  const ipa = '/' + nibbles.map((n) => n.ipa).join(' | ') + '/'
+  const profile = resolveProfile(opts.dialect ?? opts.locale ?? 'cu-Glag')
+  const isSlavic = profile.baseLocale === 'bg' || profile.baseLocale === 'cu'
+  const spokenText = isSlavic ? spokenBg : spokenEn
+  const speechLang = isSlavic ? 'bg-BG' : profile.id
+  const anim = bindSpeechAndAnimation({ text: spokenText, from: isSlavic ? 'bg' : 'en', dialect: profile.id, octant: opts.octant, speedFactor: opts.speedFactor })
+  return {
+    phase: 'handle-glagolitic-speech',
+    holds: Boolean(hexGlag.roundTrip && anim.holds),
+    reason: 'ok',
+    handle,
+    uuid: sealedInput ? raw.toLowerCase() : null,
+    glagolitic: hexGlag.spoken,
+    compactGlagolitic: hexGlag.letters.map((l) => l.spoken || '·').join(''),
+    readBack: hexGlag.read,
+    roundTrip: Boolean(hexGlag.roundTrip),
+    silentCount: hexGlag.silent,
+    nibbles,
+    spokenEn,
+    spokenBg,
+    spokenText,
+    ipa,
+    locale: profile.baseLocale,
+    dialect: profile.id,
+    speech: {
+      ...anim.speech,
+      lang: speechLang,
+      utterance: {
+        text: spokenText,
+        lang: speechLang,
+        rate: anim.speech.rate,
+        pitch: anim.speech.pitch,
+        voice: anim.speech.voice,
+      },
+    },
+    animation: anim.animation,
+    receipt: anim.receipt,
+    sealed: Boolean(anim.sealed),
+    theorem: 'textbook_glagolitic_round_trip',
+  }
+}

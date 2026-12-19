@@ -123,7 +123,147 @@ const terminalProducts = (origin = "") => {
   const variants = specs.map((s) => ({ id: uuid(`variant:${s.slug}`), product: uuid(`product:${s.slug}`), title: `${s.slug}-${s.skin}`, options: { skin: s.skin, script: s.script, shader: s.shader, cascade: s.cascade, palette: s.palette, receiptGate: s.receiptGate, gltfExt: s.gltfExt }, extensions: [...EXTENSIONS] }))
   return { phase: "terminal-skins" as const, schema: "schema.org/Product" as const, variantTypes, variantOptions, products, variants, sealed: products.every((p) => seal(p.id).valid) && variants.every((v) => seal(v.id).valid), theorems: ["textbook_gltf_required_extensions", "textbook_glagolitic_round_trip", "textbook_commit_green"] as const }
 }
-const unreal = { EXTENSIONS, asset, loadable, terminalSkin, matrixSkin, dualSkin, selectSkin, products: terminalProducts }
+
+export type UnrealCadGeometryInput = {
+  readonly subject: string
+  readonly vertices: readonly { readonly id: number; readonly x: number; readonly y: number; readonly z: number }[]
+  readonly edges: readonly { readonly from: number; readonly to: number }[]
+  readonly advancedFaces: number
+  readonly dimensions: number
+  readonly stepSha256: string
+  readonly parameters: { readonly majorRadiusMm: number; readonly tubeRadiusMm: number; readonly lobeOffsetMm: number; readonly cuboctahedronEdgeMm: number; readonly wallThicknessMm: number }
+  readonly dimensionSpecs: readonly { readonly dim: number; readonly id: string; readonly durSeconds: number; readonly spin: number | string; readonly radiusMm: number }[]
+  readonly baseHue?: number
+  readonly doi?: string
+  readonly doiHandleApiUrl?: string
+}
+
+const CUBOCTAHEDRON_TRIANGLES: readonly [number, number, number][] = [
+  [0, 4, 1], [1, 5, 0], [2, 6, 3], [3, 7, 2],
+  [0, 8, 2], [2, 9, 0], [1, 10, 3], [3, 11, 1],
+  [4, 8, 6], [6, 10, 4], [5, 9, 7], [7, 11, 5],
+  [0, 8, 4], [0, 5, 9], [1, 4, 10], [1, 11, 5],
+  [2, 6, 8], [2, 9, 7], [3, 10, 6], [3, 7, 11],
+]
+
+/** Compile ISO-10303-21 STEP AP242 CAD geometry into an Unreal glTF 2.0 scene with 16 hexbit material variants. */
+export const compileUnrealCadGltf = (input: UnrealCadGeometryInput, opts: { skin?: 'unreal' | 'matrix' | 'dual'; hexbit?: number; dropVariant?: boolean; emptyPrimitives?: boolean; extraExtension?: string; stepSha256Override?: string } = {}) => {
+  const skin = opts.skin ?? 'unreal'
+  const activeHexbit = Number.isInteger(opts.hexbit) && opts.hexbit! >= 0 && opts.hexbit! <= 15 ? opts.hexbit! : 0
+  const variantCount = opts.dropVariant ? 15 : 16
+  const baseHue = Number.isFinite(input.baseHue) ? Number(input.baseHue) : 210
+  const dimDur = Math.max(1, input.dimensionSpecs[0]?.durSeconds ?? 12)
+  const quantized = input.vertices.map((v) => [Math.round(v.x * 1000), Math.round(v.y * 1000), Math.round(v.z * 1000)] as const)
+  const indices = CUBOCTAHEDRON_TRIANGLES.flat()
+  const variants = Array.from({ length: variantCount }, (_, i) => ({ name: `hexbit-${i.toString(16)}` }))
+  const materials = Array.from({ length: variantCount }, (_, i) => {
+    const hue = (baseHue + i * 22.5) % 360
+    const rad = (hue * Math.PI) / 180
+    const r = Number((0.5 + 0.45 * Math.cos(rad)).toFixed(3))
+    const g = Number((0.5 + 0.45 * Math.cos(rad - (2 * Math.PI) / 3)).toFixed(3))
+    const b = Number((0.5 + 0.45 * Math.cos(rad - (4 * Math.PI) / 3)).toFixed(3))
+    const phase = Number(((i / 16) / dimDur).toFixed(4))
+    return {
+      name: `hexbit-${i.toString(16)}`,
+      pbrMetallicRoughness: { baseColorFactor: [r, g, b, 1], metallicFactor: skin === 'matrix' ? 0.15 : 0.72, roughnessFactor: skin === 'unreal' ? 0.24 : 0.38 },
+      extensions: {
+        KHR_materials_clearcoat: { clearcoatFactor: 0.85, clearcoatRoughnessFactor: 0.12 },
+        KHR_texture_transform: { offset: [phase, Number((1 - phase).toFixed(4))], rotation: Number(((i / 16) * Math.PI * 2).toFixed(4)), scale: [1, 1] },
+      },
+    }
+  })
+  const mappings = variants.map((_, i) => ({ material: i, variants: [i] }))
+  const extensionsUsed = [...EXTENSIONS, ...(opts.extraExtension ? [opts.extraExtension] : [])]
+  const extensionsRequired = ['KHR_materials_variants', 'KHR_mesh_quantization', ...(opts.extraExtension ? [opts.extraExtension] : [])]
+  const gltf = {
+    asset: {
+      version: '2.0' as const,
+      generator: 'qpu-unreal-cad',
+      extras: {
+        plugin: '@[plugin:cad]',
+        standard: 'ISO-10303-21-AP242',
+        doiStandard: 'ISO-26324',
+        doi: input.doi ?? null,
+        doiResourcesUrl: 'https://www.doi.org/the-identifier/resources/',
+        doiHandleApiUrl: input.doiHandleApiUrl ?? null,
+        programUuid: input.subject,
+        stepSha256: opts.stepSha256Override ?? input.stepSha256,
+        dimensions: input.dimensions,
+        advancedFaces: input.advancedFaces,
+        verticesCount: input.vertices.length,
+        edgesCount: input.edges.length,
+        hexbitClusters: materials.length,
+        skin,
+      },
+    },
+    extensionsUsed,
+    extensionsRequired,
+    extensions: {
+      KHR_materials_variants: { variants },
+      KHR_lights_punctual: {
+        lights: [
+          { name: 'lumen-zenith', type: 'point', color: [0.35, 0.85, 1], intensity: 1200 },
+          { name: 'lumen-nadir', type: 'point', color: [1, 0.77, 0.24], intensity: 900 },
+        ],
+      },
+    },
+    scenes: [{ name: `qpu-${input.subject.slice(0, 8)}`, nodes: [0, 1, 2, 3, 4] }],
+    nodes: [
+      { name: 'cuboctahedron-14', mesh: 0 },
+      { name: 'double-torus-left', translation: [-input.parameters.lobeOffsetMm, 0, 0] },
+      { name: 'double-torus-right', translation: [input.parameters.lobeOffsetMm, 0, 0] },
+      { name: 'light-zenith', translation: [0, input.parameters.majorRadiusMm, 0], extensions: { KHR_lights_punctual: { light: 0 } } },
+      { name: 'light-nadir', translation: [0, -input.parameters.majorRadiusMm, 0], extensions: { KHR_lights_punctual: { light: 1 } } },
+    ],
+    meshes: [
+      {
+        name: 'cuboctahedron-14',
+        primitives: opts.emptyPrimitives ? [] : [{ mode: 4, attributes: { POSITION: 0 }, indices: 1, material: Math.min(activeHexbit, materials.length - 1), extensions: { KHR_materials_variants: { mappings } } }],
+      },
+    ],
+    materials,
+    accessors: [
+      { bufferView: 0, componentType: 5122, count: quantized.length, type: 'VEC3', extras: { quantizedScaleMm: 0.001 } },
+      { bufferView: 1, componentType: 5123, count: indices.length, type: 'SCALAR' },
+    ],
+    bufferViews: [
+      { buffer: 0, byteOffset: 0, byteLength: quantized.length * 6, target: 34962 },
+      { buffer: 0, byteOffset: quantized.length * 6, byteLength: indices.length * 2, target: 34963 },
+    ],
+    buffers: [{ byteLength: quantized.length * 6 + indices.length * 2 }],
+  }
+  return { gltf, check: loadable(gltf) }
+}
+
+/** Encode a glTF 2.0 JSON object into a valid Khronos binary GLB container (magic 0x46546C67, JSON chunk 0x4E4F534A). */
+export const encodeGlbContainer = (gltf: Record<string, unknown>) => {
+  const raw = new TextEncoder().encode(JSON.stringify(gltf))
+  const pad = (4 - (raw.byteLength % 4)) % 4
+  const jsonLen = raw.byteLength + pad
+  const totalLen = 12 + 8 + jsonLen
+  const bytes = new Uint8Array(totalLen)
+  const view = new DataView(bytes.buffer)
+  view.setUint32(0, 0x46546C67, true)
+  view.setUint32(4, 2, true)
+  view.setUint32(8, totalLen, true)
+  view.setUint32(12, jsonLen, true)
+  view.setUint32(16, 0x4E4F534A, true)
+  bytes.set(raw, 20)
+  for (let i = 0; i < pad; i += 1) bytes[20 + raw.byteLength + i] = 0x20
+  return {
+    magic: 0x46546C67 as const,
+    version: 2 as const,
+    headerBytes: 12 as const,
+    chunkHeaderBytes: 8 as const,
+    jsonChunkType: 0x4E4F534A as const,
+    byteLength: bytes.byteLength,
+    bytes,
+    base64: Buffer.from(bytes).toString('base64'),
+    theorem: 'textbook_gltf_required_extensions' as const,
+  }
+}
+
+const unreal = { EXTENSIONS, asset, loadable, terminalSkin, matrixSkin, dualSkin, selectSkin, products: terminalProducts, compileUnrealCadGltf, encodeGlbContainer }
 
 export { EXTENSIONS, asset, loadable }
 export default unreal

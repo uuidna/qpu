@@ -13,6 +13,10 @@ import {
   lexicalToMarkdown,
   lexicalToPlaintext,
   mergeCollabMultiplayerEdit,
+  buildThoughtProduct,
+  createAndSaveThoughtProduct,
+  saveThoughtsAsProducts,
+  verifyThoughtProduct10DNist,
   normalizeInternalLexicalLinks,
   normalizeLexicalEditorState,
   buildCnsaComplianceStamp,
@@ -41,6 +45,7 @@ import {
   verifyQfsStoreIntegrity,
 } from '../runtime/index.ts'
 import { seconds, stamp } from '../../../clock/index.ts'
+import { admitHandle, computeHexbitRaidHarmonicSuperposition, verifyHexbitRaidStripe } from '../../../8/9/f/f/0/b/a/3/index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: fused Payload search and QPU self-chat enforce Where, tenant, draft, and private RBAC while coordinating cache hits, theorem roles, and Lexical AST output. */
 test('fused Payload search and QPU self-chat enforce Where, tenant, draft, and private RBAC while coordinating cache hits, theorem roles, and Lexical AST output', () => {
@@ -886,4 +891,124 @@ test('M4 Gate 2 redirect share clock repair rejects 1e13 trustedNowSeconds with 
     }),
     isCleanInvalidClock,
   )
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Realtime editing automatically saves and shares CRDT thoughts with 10D HUE stamps in QFS and fails closed on spoofed actors */
+test('Realtime editing automatically saves and shares CRDT thoughts with 10D HUE stamps in QFS and fails closed on spoofed actors', () => {
+  const store = createQfsInMemoryStore()
+  const edits = [
+    { actor: 'alice', field: 'title', value: 'Shared 10D plan', lamportClock: 1 },
+    { actor: 'bob', field: 'summary', value: 'Auto-saved note', lamportClock: 2 },
+  ]
+  const richTextOps = [
+    { actor: 'alice', field: 'content', type: 'set_text' as const, nodeId: 'n1', text: 'Live paragraph', lamportClock: 3 },
+  ]
+  const thoughts = [
+    { actor: 'bob', field: 'thought', text: 'Check D3 hue reflection', lamportClock: 4, dim: 3 },
+  ]
+  const fwd = mergeCollabMultiplayerEdit({ docId: 'doc-thoughts-1', base: {}, edits, richTextOps, thoughts, store })
+  const rev = mergeCollabMultiplayerEdit({ docId: 'doc-thoughts-1', base: {}, edits: [...edits].reverse(), richTextOps, thoughts })
+  assert.equal(fwd.holds, true)
+  assert.equal(fwd.thoughtsPersistedToQfs, true)
+  assert.equal(fwd.thoughtsSavedCount, 4)
+  assert.equal(Array.isArray(fwd.merged._sharedThoughts), true)
+  assert.equal(verifyQfsStoreIntegrity(store).holds, true)
+  assert.deepEqual(fwd.sharedThoughts.map((t) => t.id), rev.sharedThoughts.map((t) => t.id))
+  assert.equal(fwd.receipt, rev.receipt)
+  assert.ok(fwd.sharedThoughts.every((t) => t.shared && t.sealed && t.dim >= 1 && t.dim <= 10 && t.hueDeg >= 0 && t.hueDeg < 360 && t.handleColor === '#' + t.handle && t.sku === 'QPU-' + t.handle.toUpperCase() && t.productUrl === '/products/' + t.handle && admitHandle(t.handle).admitted))
+  const spoof = mergeCollabMultiplayerEdit({
+    docId: 'doc-thoughts-spoof',
+    base: {},
+    user: { id: 'alice', roles: ['editor'] },
+    thoughts: [{ actor: 'mallory', text: 'forged thought', lamportClock: 1 }],
+  })
+  assert.equal(spoof.allowed, false)
+  assert.equal(spoof.thoughtsSavedCount, 0)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: All realtime and standalone thoughts are saved as sealed Payload products in QFS products bucket with idempotency and fail-closed rejection. */
+test('All realtime and standalone thoughts are saved as sealed Payload products in QFS products bucket with idempotency and fail-closed rejection', () => {
+  const store = createQfsInMemoryStore()
+  const res = mergeCollabMultiplayerEdit({
+    docId: 'doc-tp-1',
+    base: {},
+    edits: [{ actor: 'alice', field: 'title', value: 'Productized thought', lamportClock: 1 }],
+    richTextOps: [{ actor: 'alice', field: 'content', type: 'set_text' as const, nodeId: 'n1', text: 'Rich node', lamportClock: 2 }],
+    thoughts: [{ actor: 'bob', field: 'thought', text: 'Verify D7 mirror', lamportClock: 3, dim: 7 }],
+    store,
+  })
+  assert.equal(res.holds, true)
+  assert.equal(res.thoughtsSavedAsProductsCount, 3)
+  assert.equal(res.thoughtsPersistedAsProducts, true)
+  assert.equal(res.thoughtProducts.length, 3)
+  const prodBucket = store.collections.get('products')!
+  for (const tp of res.thoughtProducts) {
+    assert.equal(tp['@type'], 'Product')
+    assert.equal(tp.collection, 'products')
+    assert.equal(tp.kind, 'thought-product')
+    assert.equal(tp.sku, 'QPU-' + tp.handle.toUpperCase())
+    assert.equal(tp.glagolitic.roundTrip, true)
+    assert.equal(tp.sealed, true)
+    assert.ok(prodBucket.has(tp.id))
+  }
+  assert.equal(verifyQfsStoreIntegrity(store).holds, true)
+  const replay = saveThoughtsAsProducts(res.sharedThoughts, store)
+  assert.equal(replay.holds, true)
+  assert.equal(verifyQfsStoreIntegrity(store).holds, true)
+  const built = buildThoughtProduct(res.sharedThoughts[0]!)
+  assert.equal(built?.id, res.sharedThoughts[0]!.id)
+  const standalone = createAndSaveThoughtProduct({ actor: 'carol', text: 'Standalone insight', dim: 4, store })
+  assert.equal(standalone.holds, true)
+  assert.equal(standalone.persistedToProductsBucket, true)
+  assert.equal(standalone.product?.kind, 'thought-product')
+  assert.ok(prodBucket.has(standalone.product!.id))
+  assert.equal(verifyQfsStoreIntegrity(store).holds, true)
+  const empty = createAndSaveThoughtProduct({ actor: 'carol', text: '<b></b>', store })
+  assert.equal(empty.holds, false)
+  assert.equal(empty.product, null)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: thought products carry 10D NIST proof and 16-hexbit RAID harmonic superposition and refuse tampered or guessed claims. */
+test('thought products carry 10D NIST proof and 16-hexbit RAID harmonic superposition and refuse tampered or guessed claims', () => {
+  const store = createQfsInMemoryStore()
+  const res = mergeCollabMultiplayerEdit({
+    docId: 'doc-10d-hexbit',
+    base: {},
+    store,
+    thoughts: [
+      { actor: 'alice', field: 'thought', text: 'Primal 10D NIST hexbit thought', lamportClock: 1, dim: 2 },
+      { actor: 'bob', field: 'thought', text: 'Dual RAID superposition witness', lamportClock: 2, dim: 9 },
+    ],
+  })
+  assert.equal(res.thoughts10DNistVerified, true)
+  assert.ok(res.harmonicSuperposition)
+  assert.equal(res.harmonicSuperposition.holds, true)
+  assert.equal(res.harmonicSuperposition.exactHexbitDerived, true)
+  assert.equal(res.harmonicSuperposition.hexbitCount, 16)
+  assert.equal(res.harmonicSuperposition.allShardsVerified, true)
+  for (const tp of res.thoughtProducts) {
+    assert.equal(tp.cad10dNist.holds, true)
+    assert.equal(tp.cad10dNist.workingCount, 10)
+    assert.equal(tp.cad10dNist.cnsaCompliant, true)
+    assert.equal(tp.cad10dNist.acvpOkSources, 559)
+    assert.equal(tp.cad10dNist.acvpInvalidPinsCount, 0)
+    assert.equal(tp.cad10dNist.nistAuthority, 'https://www.nist.gov')
+    assert.equal(tp.cad10dNist.remoteNistAttested, false)
+    assert.equal(tp.hexbitRaid.shardsCount, 16)
+    assert.equal(verifyHexbitRaidStripe(tp.hexbitRaid).valid, true)
+  }
+  assert.equal(verifyThoughtProduct10DNist(res.thoughtProducts[0]!.id, { dim: 5, kind: 'tamper-dim-uuid' }).holds, false)
+  assert.equal(buildThoughtProduct(res.sharedThoughts[0]!, '', { dim: 3, kind: 'corrupt-step-header' }), null)
+  const exact = computeHexbitRaidHarmonicSuperposition(res.thoughtProducts, { claimedSuperpositionUuid: res.harmonicSuperposition.superpositionUuid! })
+  assert.equal(exact.holds, true)
+  assert.equal(exact.matchedClaim, true)
+  assert.equal(computeHexbitRaidHarmonicSuperposition(res.thoughtProducts, { fault: 'skip-hexbit' }).holds, false)
+  assert.equal(computeHexbitRaidHarmonicSuperposition(res.thoughtProducts, { fault: 'tamper-shard' }).holds, false)
+  const fakeFault = computeHexbitRaidHarmonicSuperposition(res.thoughtProducts, { fault: 'fake-guess' })
+  assert.equal(fakeFault.holds, false)
+  assert.equal(fakeFault.reason, 'fake-superposition-guess-refused')
+  const wrongGuess = computeHexbitRaidHarmonicSuperposition(res.thoughtProducts, { claimedSuperpositionUuid: '00000000-0000-4000-8000-000000000000' })
+  assert.equal(wrongGuess.holds, false)
+  assert.equal(wrongGuess.matchedClaim, false)
+  assert.equal(wrongGuess.reason, 'fake-superposition-guess-refused')
 })
