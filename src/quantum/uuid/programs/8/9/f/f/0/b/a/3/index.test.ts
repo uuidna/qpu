@@ -5,7 +5,7 @@ import { cadInspectStep } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { createQfsInMemoryStore, verifyQfsStoreIntegrity } from '../../../../../../../../sdk/payload/runtime/index.ts'
-import { QPU_LOGO_DIMENSIONS, admitHandle, buildQuantumOsCadModel, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, createAgentContractKeypair, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToGlagoliticSpeech, handleToSkuProduct, qpuCoreLogoSvg, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, verifyCadDimension, verifyComplete10DCad } from './index.ts'
+import { QPU_LOGO_DIMENSIONS, admitHandle, auditHarmonicMovieSafety, buildQuantumOsCadModel, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, createAgentContractKeypair, doubleTorusClayParity, doubleTorusMovieScript, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToGlagoliticSpeech, handleToSkuProduct, qpuCoreLogoSvg, quantumOsBrowserRuntimeScript, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, verifyCadDimension, verifyComplete10DCad } from './index.ts'
 
 const THEOREM_SET = new Set(THEOREMS.map((t) => t.key))
 
@@ -285,4 +285,36 @@ test('admitted handle SKU product exposes round-trip Glagolitic speech and handl
   assert.equal(g.glagolitic, 'ⰊⰄ Ⰷ Ⰵ Ⰰ Ⰵ Ⰲ Ⰵ Ⰴ')
   assert.equal(g.roundTrip, true)
   assert.equal(g.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: ceccec.psg.bg background movie renders and audits verified 10D projection and fails closed on incomplete-10d-movie. */
+test('ceccec.psg.bg background movie renders and audits verified 10D projection and fails closed on incomplete-10d-movie', () => {
+  const movie = doubleTorusMovieScript()
+  const rt = quantumOsBrowserRuntimeScript()
+  assert.ok(movie.includes('project10D'))
+  assert.ok(movie.includes('drawTenDimensionalLayers'))
+  assert.ok(movie.includes('DIMS_10D'))
+  assert.ok(movie.includes('qpuMovieDimensions'))
+  for (const dm of QPU_LOGO_DIMENSIONS) assert.ok(movie.includes(dm.id), dm.id)
+  assert.ok(rt.includes('dimensions: 10'))
+  assert.ok(rt.includes('project10D'))
+  assert.ok(rt.includes('ceccec.psg.bg'))
+  const parity = doubleTorusClayParity()
+  assert.equal(parity.holds, true)
+  assert.equal(parity.dimensions10D, 10)
+  assert.equal(parity.dimensionsWorkingCount, 10)
+  assert.equal(parity.cad10dHolds, true)
+  const harm = auditHarmonicMovieSafety()
+  assert.equal(harm.holds, true)
+  assert.equal(harm.source, 'ceccec.psg.bg')
+  assert.equal(harm.dimensions, 10)
+  assert.equal(harm.dimensionLayersCount, 10)
+  assert.equal(harm.dimensions10DVerified, true)
+  const bad = auditHarmonicMovieSafety({ faultInject: 'incomplete-10d-movie' })
+  assert.equal(bad.holds, false)
+  assert.equal(bad.dimensions10DVerified, false)
+  assert.ok(bad.violations.includes('incomplete-10d-movie'))
+  const badParity = doubleTorusClayParity(undefined, undefined, movie.replaceAll('project10D', 'proj3'))
+  assert.equal(badParity.holds, false)
+  assert.ok(badParity.gaps.includes('movie-missing-10d-projection'))
 })

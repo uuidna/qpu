@@ -3410,6 +3410,26 @@ const humanFrontend = {
   },
   backgroundMovie: {
     source: 'ceccec.psg.bg',
+    dimensions: 10,
+    dimensionLayers: ${JSON.stringify(QPU_LOGO_DIMENSIONS)},
+    project10D: (v, p) => {
+      const a = Array.from({ length: 10 }, (_, i) => Number((v && v[i]) || 0));
+      const ph = Number(p || 0) * Math.PI * 2;
+      for (let k = 0; k < 5; k += 1) {
+        const j = 9 - k, ang = ph * (k + 1) * 0.25;
+        const c = Math.cos(ang), s = Math.sin(ang);
+        const ak = a[k], aj = a[j];
+        a[k] = ak * c - aj * s;
+        a[j] = ak * s + aj * c;
+      }
+      const w10 = 1 / Math.max(0.5, 2.2 - (a[3] + a[6]) * 0.22);
+      return {
+        x: (a[0] + a[4] * 0.32 - a[9] * 0.24) * w10,
+        y: (a[1] + a[5] * 0.32 - a[8] * 0.24) * w10,
+        z: (a[2] + a[7] * 0.28) * w10,
+        w10,
+      };
+    },
     heroCycleMs: 108000,
     attunementTierCycles: [1, 2, 3, 5, 8, 13, 21],
     neuralBands: [
@@ -3812,6 +3832,36 @@ const ctx = c.getContext('2d');
 if (!ctx) return;
 const layers = ${JSON.stringify(DOUBLE_TORUS_CLAY_LAYERS)};
 const FIELD_LAYERS = ${JSON.stringify(CECCEC_FIELD_LAYER_DOMAINS)};
+const DIMS_10D = ${JSON.stringify(QPU_LOGO_DIMENSIONS)};
+const project10D = (v, ph) => (qos && qos.humanFrontend && qos.humanFrontend.backgroundMovie && qos.humanFrontend.backgroundMovie.project10D ? qos.humanFrontend.backgroundMovie.project10D(v, ph) : { x: Number(v[0] || 0), y: Number(v[1] || 0), z: Number(v[2] || 0), w10: 1 });
+const drawTenDimensionalLayers = (cx, cy, sc, p, t, hue, dark) => {
+  if (document && document.documentElement) {
+    document.documentElement.style.setProperty('--qpu-movie-dimensions', '10');
+    document.documentElement.dataset.qpuMovieDimensions = '10';
+  }
+  const nodes = [];
+  for (let i = 0; i < DIMS_10D.length; i += 1) {
+    const dm = DIMS_10D[i], base = (i / 10) * TAU + p * TAU / Math.max(1, dm.harmonicDivisor);
+    const v10 = Array.from({ length: 10 }, (_, k) => k === i ? Math.cos(base) : k === (9 - i) ? Math.sin(base) : 0.08 * Math.sin(t * 0.1 + i + k));
+    const pr = project10D(v10, p * (dm.spin === '-1' ? -1 : 1));
+    const zp = perspective(pr.z);
+    const dHue = (hue + Math.round(((dm.dim - 1) * 16) / 10) * 22.5) % 360;
+    nodes.push({ x: cx + pr.x * zp * sc * 0.85, y: cy + pr.y * zp * sc * 0.85, zp, dHue, r: sc * (0.18 + dm.dim * 0.075), ang: base * 0.2 });
+  }
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 5; i += 1) {
+    const a = nodes[i], b = nodes[9 - i];
+    ctx.strokeStyle = hslaCol(a.dHue, 0.22, dark, dark ? 64 : 38);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  for (let i = 0; i < nodes.length; i += 1) {
+    const n = nodes[i];
+    ctx.strokeStyle = hslaCol(n.dHue, 0.15, dark, dark ? 62 : 36);
+    ctx.beginPath(); ctx.ellipse(cx, cy, n.r * 1.25, n.r * 0.7, n.ang, 0, TAU); ctx.stroke();
+    ctx.fillStyle = hslaCol(n.dHue, 0.74, dark, dark ? 70 : 34);
+    ctx.beginPath(); ctx.arc(n.x, n.y, Math.max(1.5, n.zp * 2.2), 0, TAU); ctx.fill();
+  }
+};
 const A432_NEURAL_BANDS = ${JSON.stringify(CECCEC_A432_NEURAL_BANDS)};
 const ATTUNEMENT_TIER_CYCLES = ${JSON.stringify(CECCEC_ATTUNEMENT_TIER_CYCLES)};
 const cadMesh = qos && qos.cadCuboctahedronEdges ? qos.cadCuboctahedronEdges(1) : { verts: [], edges: [] };
@@ -4017,6 +4067,7 @@ const frame = (now) => {
   ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
   drawFusedForceLayers(w, h, cx, cy, span, p, harm.t, harm.hue, dark);
   drawTwoBySevenMorph(cx, cy, sc * 0.95, p, harm.hue, dark);
+  drawTenDimensionalLayers(cx, cy, sc, p, harm.t, harm.hue, dark);
   if (cadMesh.edges.length) {
     const cv = cadMesh.verts.map((v) => { const rv = rot3(v[0] * 0.68, v[1] * 0.68, v[2] * 0.68, ang * 0.05, TILT); const zp = perspective(rv.Z); return { x: cx + rv.X * zp * sc, y: cy + rv.Y * zp * sc }; });
     ctx.strokeStyle = dark ? 'rgba(125, 211, 252, 0.22)' : 'rgba(14, 116, 144, 0.20)';
@@ -4027,7 +4078,9 @@ const frame = (now) => {
   for (let i = 0; i < 64; i += 1) {
     const lobe = i < 32 ? -1 : 1, d = nibs[i % 32], th = (i / 32) * TAU, ph = lobe * th * 2 + ang * 0.25;
     const s = doubleTorusSurface(th, ph, d, lobe);
-    const rv = rot3(s.x / EXT, s.y / EXT, s.z / EXT, ang * (lobe < 0 ? 1 : -1) * 0.08, TILT);
+    const v10 = [s.x / EXT, s.y / EXT, s.z / EXT, Math.cos(th + p * TAU) * 0.18, Math.sin(ph) * 0.18, (d / 15 - 0.5) * 0.25, lobe * 0.15, Math.sin(th * 2) * 0.12, Math.cos(ph * 2) * 0.12, Math.sin((i / 64) * TAU + p * TAU) * 0.15];
+    const p10 = project10D(v10, p * (lobe < 0 ? 1 : -1) * 0.15);
+    const rv = rot3(p10.x, p10.y, p10.z, ang * (lobe < 0 ? 1 : -1) * 0.08, TILT);
     const zp = perspective(rv.Z);
     pts.push({ x: cx + rv.X * zp * sc, y: cy + rv.Y * zp * sc, z: zp, d, lobe, hue: (d * 22.5 + harm.hue) % 360 });
   }
@@ -4095,6 +4148,10 @@ export const doubleTorusClayParity = (
   for (const sym of ['harmonizeField', 'drawFusedForceLayers', 'drawTwoBySevenMorph', 'drawDeathCounterFlow', 'drawWiredUuidStreams', 'drawPlasmaBall', 'heroInkColor', 'heroFieldCenterY', 'cardFieldScroll', 'Math.min(100,', 'prefers-reduced-motion: reduce', '+ 540) % 360) - 180']) {
     if (!movieScript.includes(sym)) gaps.push(`movie-missing-harmonic:${sym}`)
   }
+  for (const dm of QPU_LOGO_DIMENSIONS) { if (!movieScript.includes(dm.id)) gaps.push(`movie-missing-10d-dim:${dm.id}`) }
+  if (!movieScript.includes('project10D') || !movieScript.includes('drawTenDimensionalLayers') || !movieScript.includes('DIMS_10D')) gaps.push('movie-missing-10d-projection')
+  const cad10d = verifyComplete10DCad({ subject: subjectUuid })
+  if (!cad10d.holds || cad10d.workingCount !== 10) gaps.push('cad-10d-incomplete')
   return {
     phase: 'double-torus-clay-parity' as const,
     uuid: subjectUuid,
@@ -4104,6 +4161,9 @@ export const doubleTorusClayParity = (
     resolved: [...resolvedIds],
     layersCount: DOUBLE_TORUS_CLAY_LAYERS.length,
     layers: DOUBLE_TORUS_CLAY_LAYERS,
+    dimensions10D: 10 as const,
+    dimensionsWorkingCount: cad10d.workingCount,
+    cad10dHolds: Boolean(cad10d.holds && cad10d.workingCount === 10),
     gaps,
     holds: gaps.length === 0,
     theorem: 'textbook_double_torus' as const,
@@ -4117,6 +4177,7 @@ export type HarmonicMovieFault =
   | 'unharmonic-frequency'
   | 'missing-reduced-motion'
   | 'missing-homeostasis-inflow'
+  | 'incomplete-10d-movie'
 
 /** Fail-closed harmonic movie auditor: verifies zero code unharmonics and zero ceccec.psg.bg gaps. */
 export const auditHarmonicMovieSafety = (opts: {
@@ -4131,6 +4192,7 @@ export const auditHarmonicMovieSafety = (opts: {
   if (fault === 'phase-discontinuity') effectiveScript = effectiveScript.replace('Math.min(100,', 'Math.max(0,')
   if (fault === 'missing-reduced-motion') effectiveScript = effectiveScript.replaceAll('prefers-reduced-motion: reduce', 'none')
   if (fault === 'missing-homeostasis-inflow') effectiveScript = effectiveScript.replaceAll('drawDeathCounterFlow', 'noopFlow')
+  if (fault === 'incomplete-10d-movie') effectiveScript = effectiveScript.replaceAll('project10D', 'noopProj').replaceAll('drawTenDimensionalLayers', 'noop10D')
 
   const sampleHues = [0, 60, 119.9, 120, 120.1, 240, 300, 359.9]
   const hueProbes = sampleHues.map((hue) => harmonizeCeccecField(
@@ -4160,6 +4222,8 @@ export const auditHarmonicMovieSafety = (opts: {
   if (!effectiveScript.includes('Math.min(100,')) violations.push('phase-discontinuity-gap')
   if (!effectiveScript.includes('prefers-reduced-motion: reduce')) violations.push('missing-reduced-motion-guard')
   if (!effectiveScript.includes('drawDeathCounterFlow')) violations.push('unbounded-outflow-no-homeostasis')
+  const cad10d = verifyComplete10DCad({ subject: LICENSE.address })
+  if (!cad10d.holds || cad10d.workingCount !== 10 || !effectiveScript.includes('project10D') || !effectiveScript.includes('drawTenDimensionalLayers')) violations.push('incomplete-10d-movie')
   for (const g of parity.gaps) violations.push(g)
 
   const receiptUuid = uuid(canonicalText({
@@ -4183,6 +4247,9 @@ export const auditHarmonicMovieSafety = (opts: {
     bandsCount: bandsCheck.length,
     bands: bandsCheck,
     layersCount: CECCEC_FIELD_LAYER_DOMAINS.length,
+    dimensions: 10 as const,
+    dimensionLayersCount: QPU_LOGO_DIMENSIONS.length,
+    dimensions10DVerified: Boolean(cad10d.holds && cad10d.workingCount === 10 && !violations.includes('incomplete-10d-movie')),
     clayParityHolds: parity.holds,
     gaps: parity.gaps,
     violations,
