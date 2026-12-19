@@ -13,6 +13,9 @@ import {
   lexicalToMarkdown,
   lexicalToPlaintext,
   mergeCollabMultiplayerEdit,
+  buildThoughtProduct,
+  createAndSaveThoughtProduct,
+  saveThoughtsAsProducts,
   normalizeInternalLexicalLinks,
   normalizeLexicalEditorState,
   buildCnsaComplianceStamp,
@@ -920,4 +923,46 @@ test('Realtime editing automatically saves and shares CRDT thoughts with 10D HUE
   })
   assert.equal(spoof.allowed, false)
   assert.equal(spoof.thoughtsSavedCount, 0)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: All realtime and standalone thoughts are saved as sealed Payload products in QFS products bucket with idempotency and fail-closed rejection. */
+test('All realtime and standalone thoughts are saved as sealed Payload products in QFS products bucket with idempotency and fail-closed rejection', () => {
+  const store = createQfsInMemoryStore()
+  const res = mergeCollabMultiplayerEdit({
+    docId: 'doc-tp-1',
+    base: {},
+    edits: [{ actor: 'alice', field: 'title', value: 'Productized thought', lamportClock: 1 }],
+    richTextOps: [{ actor: 'alice', field: 'content', type: 'set_text' as const, nodeId: 'n1', text: 'Rich node', lamportClock: 2 }],
+    thoughts: [{ actor: 'bob', field: 'thought', text: 'Verify D7 mirror', lamportClock: 3, dim: 7 }],
+    store,
+  })
+  assert.equal(res.holds, true)
+  assert.equal(res.thoughtsSavedAsProductsCount, 3)
+  assert.equal(res.thoughtsPersistedAsProducts, true)
+  assert.equal(res.thoughtProducts.length, 3)
+  const prodBucket = store.collections.get('products')!
+  for (const tp of res.thoughtProducts) {
+    assert.equal(tp['@type'], 'Product')
+    assert.equal(tp.collection, 'products')
+    assert.equal(tp.kind, 'thought-product')
+    assert.equal(tp.sku, 'QPU-' + tp.handle.toUpperCase())
+    assert.equal(tp.glagolitic.roundTrip, true)
+    assert.equal(tp.sealed, true)
+    assert.ok(prodBucket.has(tp.id))
+  }
+  assert.equal(verifyQfsStoreIntegrity(store).holds, true)
+  const replay = saveThoughtsAsProducts(res.sharedThoughts, store)
+  assert.equal(replay.holds, true)
+  assert.equal(verifyQfsStoreIntegrity(store).holds, true)
+  const built = buildThoughtProduct(res.sharedThoughts[0]!)
+  assert.equal(built?.id, res.sharedThoughts[0]!.id)
+  const standalone = createAndSaveThoughtProduct({ actor: 'carol', text: 'Standalone insight', dim: 4, store })
+  assert.equal(standalone.holds, true)
+  assert.equal(standalone.persistedToProductsBucket, true)
+  assert.equal(standalone.product?.kind, 'thought-product')
+  assert.ok(prodBucket.has(standalone.product!.id))
+  assert.equal(verifyQfsStoreIntegrity(store).holds, true)
+  const empty = createAndSaveThoughtProduct({ actor: 'carol', text: '<b></b>', store })
+  assert.equal(empty.holds, false)
+  assert.equal(empty.product, null)
 })

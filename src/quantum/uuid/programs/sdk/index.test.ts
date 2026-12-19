@@ -2842,3 +2842,43 @@ test('/api/i18n/speak and pixel-flow convert handles into round-trip Glagolitic 
   assert.ok((pf.headers.get('x-qpu-handle-spoken') ?? '').length > 0)
   assert.ok((pf.headers.get('x-qpu-handle-glagolitic') ?? '').length > 0)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: /api/enterprise/multiplayer saves thoughts as products retrievable via /api/products and catalog thought-products view. */
+test('/api/enterprise/multiplayer saves thoughts as products retrievable via /api/products and catalog thought-products view', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const tok = 'thought-products-admin-token-01'
+  const env = { QPU_ADMIN_TOKEN: tok, QPU_ADMIN_ACTOR: 'alice' }
+  const mp = await serveSdk(new Request(`${origin}/api/enterprise/multiplayer`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${tok}` },
+    body: JSON.stringify({
+      docId: 'doc-tp-http',
+      base: {},
+      thoughts: [{ actor: 'alice', field: 'thought', text: 'Persist thought as product', lamportClock: 1, dim: 5 }],
+    }),
+  }), env)
+  assert.equal(mp.status, 200)
+  assert.equal(mp.headers.get('x-qpu-thought-products'), '1:products')
+  const mpJson = await mp.json() as { thoughtsSavedAsProductsCount: number; thoughtsPersistedAsProducts: boolean; thoughtProducts: { id: string; handle: string; kind: string; sealed: boolean }[] }
+  assert.equal(mpJson.thoughtsSavedAsProductsCount, 1)
+  assert.equal(mpJson.thoughtsPersistedAsProducts, true)
+  const tp = mpJson.thoughtProducts[0]!
+  assert.equal(tp.kind, 'thought-product')
+  assert.equal(tp.sealed, true)
+  const byId = await serveSdk(new Request(`${origin}/api/products/${tp.id}`), env)
+  assert.equal(byId.status, 200)
+  assert.equal((await byId.json() as { id: string }).id, tp.id)
+  const byHandle = await serveSdk(new Request(`${origin}/api/products/${tp.handle}`), env)
+  assert.equal(byHandle.status, 200)
+  assert.equal((await byHandle.json() as { id: string }).id, tp.id)
+  const listRes = await serveSdk(new Request(`${origin}/api/products?kind=thought-product`), env)
+  assert.equal(listRes.status, 200)
+  assert.equal(listRes.headers.get('x-qpu-thought-products')?.endsWith(':products'), true)
+  const listJson = await listRes.json() as { docs: { id: string }[] }
+  assert.ok(listJson.docs.some((d) => d.id === tp.id))
+  const viewRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=thought-products`), env)
+  assert.equal(viewRes.status, 200)
+  const viewJson = await viewRes.json() as { qfsIntegrity: boolean; docs: { id: string }[] }
+  assert.equal(viewJson.qfsIntegrity, true)
+  assert.ok(viewJson.docs.some((d) => d.id === tp.id))
+})

@@ -9,7 +9,7 @@ import { AUTHOR_CLAIMS, NOVELTIES, THEOREMS, THEOREM_KEYS } from '../../../3/f/0
 import { isProtectedTestInteger } from '../../../b/1/c/2/3/6/2/1/index.ts'
 import { stripTags } from '../../../3/2/b/b/2/3/c/c/index.ts'
 import { WEBSITE_ORIGIN } from '../../../4/a/1/6/6/9/b/c/index.ts'
-import { admitHandle, hueForDimension10D, hypersphereCoordsOf, witnessRelatedProducts } from '../../../8/9/f/f/0/b/a/3/index.ts'
+import { admitHandle, hueForDimension10D, hypersphereCoordsOf, witnessRelatedProducts, type HandleColor, type HandleSkuProduct } from '../../../8/9/f/f/0/b/a/3/index.ts'
 import type { TheoremSkill, TheoremTeamRole } from '../../../3/2/7/5/4/2/0/1/index.ts'
 import { bindSpeechAndAnimation, localizePayloadData } from '../i18n/index.ts'
 import { trimEdgeChar, trimLeadingChar, trimTrailingSlashes } from '../../path/index.ts'
@@ -2674,6 +2674,121 @@ export type RealtimeThoughtEntry = {
   sealed: boolean
 }
 
+export type RealtimeThoughtProduct = {
+  '@type': 'Product'
+  id: string
+  collection: 'products'
+  kind: 'thought-product'
+  handle: string
+  slug: string
+  sku: string
+  title: string
+  summary: string
+  productUrl: string
+  apiUrl: string
+  ogImageUrl: string
+  pixelFlowUrl: string
+  color: HandleColor
+  glagolitic: HandleSkuProduct['glagolitic']
+  dim: number
+  hueDeg: number
+  hsl: string
+  actor: string
+  docId: string
+  field: string
+  thoughtKind: 'edit' | 'richtext' | 'thought'
+  lamportClock: number
+  stampIso: string
+  shared: boolean
+  sealed: boolean
+}
+
+export const buildThoughtProduct = (entry: RealtimeThoughtEntry, origin = ''): RealtimeThoughtProduct | null => {
+  const adm = admitHandle(entry.id, { origin })
+  if (!adm.admitted || !adm.product || !adm.color) return null
+  return {
+    '@type': 'Product',
+    id: entry.id,
+    collection: 'products',
+    kind: 'thought-product',
+    handle: adm.product.handle,
+    slug: adm.product.slug,
+    sku: adm.product.sku,
+    title: entry.summary,
+    summary: entry.summary,
+    productUrl: adm.product.productUrl,
+    apiUrl: adm.product.apiUrl,
+    ogImageUrl: adm.product.ogImageUrl,
+    pixelFlowUrl: adm.product.pixelFlowUrl,
+    color: adm.color,
+    glagolitic: adm.product.glagolitic,
+    dim: entry.dim,
+    hueDeg: entry.hueDeg,
+    hsl: entry.hsl,
+    actor: entry.actor,
+    docId: entry.docId,
+    field: entry.field,
+    thoughtKind: entry.kind,
+    lamportClock: entry.lamportClock,
+    stampIso: entry.stampIso,
+    shared: Boolean(entry.shared),
+    sealed: Boolean(adm.sealed && adm.product.glagolitic.roundTrip),
+  }
+}
+
+export const saveThoughtsAsProducts = (thoughts: readonly RealtimeThoughtEntry[], store?: QfsInMemoryStore, origin = '') => {
+  const products: RealtimeThoughtProduct[] = []
+  for (const th of thoughts) {
+    const built = buildThoughtProduct(th, origin)
+    if (built) products.push(built)
+  }
+  if (store && products.length > 0) {
+    let prodBucket = store.collections.get('products')
+    if (!prodBucket) { prodBucket = new Map(); store.collections.set('products', prodBucket) }
+    for (const prod of products) {
+      const existing = prodBucket.get(prod.id) as Partial<RealtimeThoughtProduct> | undefined
+      if (existing && existing.id === prod.id && existing.summary === prod.summary && existing.lamportClock === prod.lamportClock) continue
+      prodBucket.set(prod.id, prod as unknown as Record<string, unknown>)
+      recordQfsMutation(store, 'create', 'products', prod.id, prod as unknown as Record<string, unknown>)
+    }
+  }
+  const allSealed = products.length === thoughts.length && products.every((prod) => prod.sealed && prod.glagolitic.roundTrip)
+  return {
+    products,
+    savedCount: products.length,
+    persistedToProductsBucket: Boolean(store && products.length > 0),
+    holds: Boolean(allSealed),
+  }
+}
+
+export const createAndSaveThoughtProduct = (input: { actor: string; text: string; docId?: string; field?: string; dim?: number; lamportClock?: number; origin?: string; store?: QfsInMemoryStore }) => {
+  const actor = String(input.actor ?? '').trim()
+  const summary = stripTags(String(input.text ?? '')).trim()
+  if (!actor || !summary) {
+    return { phase: 'thought-product' as const, holds: Boolean(0), entry: null, product: null, persistedToProductsBucket: Boolean(0), receipt: null }
+  }
+  const docId = String(input.docId ?? 'thoughts').trim() || 'thoughts'
+  const field = String(input.field ?? 'thought').trim() || 'thought'
+  const lamportClock = typeof input.lamportClock === 'number' && Number.isFinite(input.lamportClock) && input.lamportClock >= 1 ? Math.trunc(input.lamportClock) : 1
+  const id = uuid(canonicalText({ phase: 'realtime-thought', docId, actor, field, kind: 'thought', summary, lamportClock }))
+  const dim = typeof input.dim === 'number' && input.dim >= 1 && input.dim <= 10 ? Math.trunc(input.dim) : ((lamportClock - 1) % 10) + 1
+  const dh = hueForDimension10D(id, dim)
+  const adm = admitHandle(id, { origin: input.origin ?? '' })
+  if (!adm.admitted || !adm.color || !adm.product || !adm.sku) {
+    return { phase: 'thought-product' as const, holds: Boolean(0), entry: null, product: null, persistedToProductsBucket: Boolean(0), receipt: null }
+  }
+  const entry: RealtimeThoughtEntry = { id, handle: handleOf(id), actor, docId, field, kind: 'thought', summary, lamportClock, stampIso: uuidStamp(id), dim: dh.dim, hueDeg: dh.hueDeg, hsl: dh.hsl, handleColor: adm.color.hex8, rgba: adm.color.rgba, sku: adm.sku, productUrl: adm.product.productUrl, shared: Boolean(1), sealed: Boolean(adm.sealed) }
+  const saved = saveThoughtsAsProducts([entry], input.store, input.origin ?? '')
+  return {
+    phase: 'thought-product' as const,
+    holds: Boolean(saved.holds && saved.products.length === 1),
+    entry,
+    product: saved.products[0] ?? null,
+    persistedToProductsBucket: saved.persistedToProductsBucket,
+    receipt: id,
+  }
+}
+
 export type CollabMultiplayerInput = {
   docId: string
   collection?: PayloadCollectionSlug
@@ -2800,6 +2915,9 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
       sharedThoughts: [] as RealtimeThoughtEntry[],
       thoughtsSavedCount: 0,
       thoughtsPersistedToQfs: Boolean(0),
+      thoughtProducts: [] as RealtimeThoughtProduct[],
+      thoughtsSavedAsProductsCount: 0,
+      thoughtsPersistedAsProducts: Boolean(0),
       autoShareThoughts: Boolean(input.autoShareThoughts !== false),
       receipt,
       holds: rejectedActors.length === 0 && typeof receipt === 'symbol',
@@ -3042,6 +3160,9 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
     }
   }
   const sharedThoughts = [...thoughtMap.values()].sort((a, b) => a.lamportClock - b.lamportClock || a.id.localeCompare(b.id))
+  const thoughtProductsOut = allowed && sharedThoughts.length > 0
+    ? saveThoughtsAsProducts(sharedThoughts, input.store)
+    : { products: [] as RealtimeThoughtProduct[], savedCount: 0, persistedToProductsBucket: Boolean(0), holds: Boolean(1) }
   let thoughtsPersistedToQfs = Boolean(0)
   if (allowed && autoShareThoughts && sharedThoughts.length > 0) {
     setSafeProp(finalMerged, '_sharedThoughts', sharedThoughts)
@@ -3080,6 +3201,9 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
     sharedThoughts,
     thoughtsSavedCount: sharedThoughts.length,
     thoughtsPersistedToQfs,
+    thoughtProducts: thoughtProductsOut.products,
+    thoughtsSavedAsProductsCount: thoughtProductsOut.savedCount,
+    thoughtsPersistedAsProducts: thoughtProductsOut.persistedToProductsBucket,
     autoShareThoughts,
     receipt,
     holds: Boolean(input.docId.trim().length > 0 && allowed),

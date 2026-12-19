@@ -94,8 +94,12 @@ import {
   createEnterpriseAutoEmbedder,
   evaluateEnterpriseSso,
   mergeMultiplayerEdit,
+  buildThoughtProduct,
+  saveThoughtsAsProducts,
+  createAndSaveThoughtProduct,
   type RealtimeThoughtInput,
   type RealtimeThoughtEntry,
+  type RealtimeThoughtProduct,
   runEnterpriseAiAssist,
   MEANINGFUL_PROGRAM_BINDINGS,
   collapseFilenameEntropy,
@@ -990,8 +994,12 @@ export {
   type SignedAgencyRoleContract,
   type AgencyContractVerificationFault,
   type AgencyContractVerificationResult,
+  buildThoughtProduct,
+  saveThoughtsAsProducts,
+  createAndSaveThoughtProduct,
   type RealtimeThoughtInput,
   type RealtimeThoughtEntry,
+  type RealtimeThoughtProduct,
   runEnterpriseAiAssist,
   MEANINGFUL_PROGRAM_BINDINGS,
   collapseFilenameEntropy,
@@ -1334,7 +1342,10 @@ export const sdkFindById = <C extends SdkCollection>(collection: C, id: string, 
         })),
         mcpTools: p.mcpTools,
       } as unknown as PayloadRecord<SdkDocMap[C]> & Record<string, unknown>
-    } catch { return null }
+    } catch {
+      const tp = findSavedThoughtProduct(id)
+      return tp ? (tp as unknown as PayloadRecord<SdkDocMap[C]> & Record<string, unknown>) : null
+    }
   }
   if (collection === 'computations') {
     const docs = allComputations()
@@ -1499,7 +1510,7 @@ export const sdkProductRoutes = (): VitePressRouteDoc<CatalogRouteParams>[] => (
 
 const SDK_COLLECTION_SET: ReadonlySet<string> = new Set(SDK_COLLECTIONS)
 const SDK_GLOBAL_SET: ReadonlySet<string> = new Set(SDK_GLOBALS)
-const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-QPU-Role', 'X-QPU-Backend-Origin', 'X-QPU-Frontend-Origin', 'X-QPU-Backend-Fallback', 'X-QPU-Shadcn-Gate', 'X-QPU-Payload-UI-Shadcn', 'X-QPU-Nested-Slug', 'X-QPU-Answers-Count', 'X-QPU-Seo-Meaning', 'X-QPU-GH-CF', 'X-QPU-Perspective', 'X-QPU-Entropy-Bill', 'X-QPU-Sanity-MCP', 'X-QPU-Context-Compact', 'X-QPU-Extra-Tokens', 'X-QPU-Surrounding-Superpositions', 'X-QPU-Site-Automation', 'X-QPU-Internal-Links', 'X-QPU-Next-Programs', 'X-QPU-Next-Variants', 'X-QPU-Next-Primes', 'X-QPU-Next-Face', 'X-QPU-Next-Params-UUID', 'X-QPU-Next-SLO', 'X-QPU-Next-Improvements', 'X-QPU-Next-Cache-Hit', 'X-QPU-Speedup', 'X-QPU-Uuid-Space-Sealed', 'X-QPU-RAM-UUID-Products', 'X-QPU-RAM-UUID-Resident', 'X-QPU-RAM-UUID-Bytes', 'X-QPU-Dialect', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'X-QPU-Open-Graph', 'X-QPU-Battery-Anim', 'X-QPU-CAD-SVG', 'X-QPU-CAD-10D-Dimensions', 'X-QPU-CAD-10D-Verified', 'X-QPU-Payload-Website', 'X-QPU-Challenge-Order', 'X-QPU-Commercial-Contract', 'X-QPU-Monetisation-Origin', 'X-QPU-Technical-Origin', 'X-QPU-External-Coverage', 'X-QPU-Timeout-Forensics', 'X-QPU-Forensic-Witnesses', 'X-QPU-Coordinated-Release-Sync', 'X-QPU-Unreal-CAD', 'X-QPU-DOI-Standard', 'X-QPU-CF-Stress', 'X-QPU-Shared-Thoughts', 'X-QPU-Handle-Color', 'X-QPU-Handle-SKU', 'X-QPU-Handle-Glagolitic', 'X-QPU-Handle-Spoken', 'X-QPU-Codemode-Products-Only', 'X-QPU-Agency-Contract', 'X-QPU-Agency-Jurisdiction', 'X-QPU-Hexbit-RAID', 'X-QPU-Contract-10D', 'Link', 'ETag'].join(', ')
+const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-QPU-Role', 'X-QPU-Backend-Origin', 'X-QPU-Frontend-Origin', 'X-QPU-Backend-Fallback', 'X-QPU-Shadcn-Gate', 'X-QPU-Payload-UI-Shadcn', 'X-QPU-Nested-Slug', 'X-QPU-Answers-Count', 'X-QPU-Seo-Meaning', 'X-QPU-GH-CF', 'X-QPU-Perspective', 'X-QPU-Entropy-Bill', 'X-QPU-Sanity-MCP', 'X-QPU-Context-Compact', 'X-QPU-Extra-Tokens', 'X-QPU-Surrounding-Superpositions', 'X-QPU-Site-Automation', 'X-QPU-Internal-Links', 'X-QPU-Next-Programs', 'X-QPU-Next-Variants', 'X-QPU-Next-Primes', 'X-QPU-Next-Face', 'X-QPU-Next-Params-UUID', 'X-QPU-Next-SLO', 'X-QPU-Next-Improvements', 'X-QPU-Next-Cache-Hit', 'X-QPU-Speedup', 'X-QPU-Uuid-Space-Sealed', 'X-QPU-RAM-UUID-Products', 'X-QPU-RAM-UUID-Resident', 'X-QPU-RAM-UUID-Bytes', 'X-QPU-Dialect', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'X-QPU-Open-Graph', 'X-QPU-Battery-Anim', 'X-QPU-CAD-SVG', 'X-QPU-CAD-10D-Dimensions', 'X-QPU-CAD-10D-Verified', 'X-QPU-Payload-Website', 'X-QPU-Challenge-Order', 'X-QPU-Commercial-Contract', 'X-QPU-Monetisation-Origin', 'X-QPU-Technical-Origin', 'X-QPU-External-Coverage', 'X-QPU-Timeout-Forensics', 'X-QPU-Forensic-Witnesses', 'X-QPU-Coordinated-Release-Sync', 'X-QPU-Unreal-CAD', 'X-QPU-DOI-Standard', 'X-QPU-CF-Stress', 'X-QPU-Shared-Thoughts', 'X-QPU-Thought-Products', 'X-QPU-Handle-Color', 'X-QPU-Handle-SKU', 'X-QPU-Handle-Glagolitic', 'X-QPU-Handle-Spoken', 'X-QPU-Codemode-Products-Only', 'X-QPU-Agency-Contract', 'X-QPU-Agency-Jurisdiction', 'X-QPU-Hexbit-RAID', 'X-QPU-Contract-10D', 'Link', 'ETag'].join(', ')
 const payloadUiShadcnTag = (clean: boolean) => (clean ? 'natural-extension' : 'rejected-outside-payload-ui')
 const respondHandleGlagolitic = (input: string, opts: { locale: string; dialect: string; fallbackDialect: string; octant?: string; speedFactor?: number; role: string; routeTag: string; noStore: boolean; clockReceipt: unknown }) => {
   const hRes = speakHandleGlagolitic(input, { locale: opts.locale, dialect: opts.dialect, octant: opts.octant, speedFactor: opts.speedFactor })
@@ -4144,9 +4155,25 @@ const isWorkerdRuntime = (): boolean =>
   typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers'
 
 const SDK_QFS_STORE: QfsInMemoryStore = createQfsInMemoryStore()
-const QFS_REALTIME_THOUGHT_STORE: QfsInMemoryStore = createQfsInMemoryStore()
+const QFS_REALTIME_THOUGHT_STORE: QfsInMemoryStore = SDK_QFS_STORE
 const SDK_REDIRECT_SHARE_STORE: QfsInMemoryStore = SDK_QFS_STORE
 const SDK_WALLETS_STORE: QfsInMemoryStore = SDK_QFS_STORE
+const listSavedThoughtProducts = (): RealtimeThoughtProduct[] => {
+  const bucket = SDK_QFS_STORE.collections.get('products')
+  if (!bucket) return []
+  const out: RealtimeThoughtProduct[] = []
+  for (const val of bucket.values()) {
+    const rec = val as Partial<RealtimeThoughtProduct>
+    if (rec.kind === 'thought-product' && rec.sealed === true && typeof rec.id === 'string') out.push(rec as RealtimeThoughtProduct)
+  }
+  return out.sort((a, b) => a.lamportClock - b.lamportClock || a.id.localeCompare(b.id))
+}
+const findSavedThoughtProduct = (ref: string): RealtimeThoughtProduct | null => {
+  const target = String(ref ?? '').trim().replace(/^(?:#|qpu-)+/i, '').toLowerCase()
+  if (!target) return null
+  const raw = String(ref ?? '').trim().toLowerCase()
+  return listSavedThoughtProducts().find((p) => p.id.toLowerCase() === raw || p.handle.toLowerCase() === target || p.slug.toLowerCase() === target || p.sku.toLowerCase() === raw) ?? null
+}
 registerGrantDataProvider({
   institutionalTracks: INSTITUTIONAL_GRANT_TRACKS,
   pqcRewardTracks: CRYPTO_PQC_REWARD_TRACKS,
@@ -5966,6 +5993,15 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           }
           return new Response(out.body, { status: out.status, headers: h })
         }
+        if (second === 'catalog' && viewParam === 'thought-products') {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const docs = listSavedThoughtProducts()
+          const qfsOk = Boolean(verifyQfsStoreIntegrity(SDK_QFS_STORE).holds)
+          const out = withSdkSecurityHeaders(jsonResponse({ phase: 'thought-products', collection: 'products', totalDocs: docs.length, docs, qfsIntegrity: qfsOk, holds: qfsOk }, 200), { role: actorInfo.role, routeTag: url.pathname + '?view=thought-products', noStore: Boolean(1) })
+          const h = new Headers(out.headers)
+          h.set('x-qpu-thought-products', `${docs.length}:products`)
+          return new Response(out.body, { status: out.status, headers: h })
+        }
         if (second === 'catalog' && viewParam === 'external-coverage-benchmark') {
           const actorInfo = resolveSdkActor(request, env, url.hostname)
           const live = url.searchParams.get('live') === 'true'
@@ -6313,6 +6349,13 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           ? (teamVerdict?.allowed && teamVerdict.teamId ? `team:${teamVerdict.teamId}` : 'no-team')
           : 'public'
         if (!second) {
+          if (col === 'products' && url.searchParams.get('kind') === 'thought-product') {
+            const docs = listSavedThoughtProducts()
+            const tpRes = withSdkSecurityHeaders(jsonResponse({ docs, totalDocs: docs.length, limit: Math.max(1, docs.length), page: 1, totalPages: 1, hasNextPage: Boolean(0), hasPrevPage: Boolean(0), collection: 'products' }, 200), { role: actorInfo.role, routeTag: url.pathname, noStore: Boolean(1) })
+            const tpHdrs = new Headers(tpRes.headers)
+            tpHdrs.set('x-qpu-thought-products', `${docs.length}:products`)
+            return new Response(tpRes.body, { status: tpRes.status, headers: tpHdrs })
+          }
           const whereRaw = url.searchParams.get('where')
           const sort = url.searchParams.get('sort') ?? undefined
           const selectRaw = url.searchParams.get('select')
@@ -7371,6 +7414,8 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           })
           const mpResp = jsonResponse({ ...merged, quantumClock: clockReceipt })
           mpResp.headers.set('x-qpu-shared-thoughts', `${merged.thoughtsSavedCount}:${handleOf(merged.receipt)}`)
+          mpResp.headers.set('x-qpu-thought-products', `${merged.thoughtsSavedAsProductsCount}:${merged.thoughtsPersistedAsProducts ? 'products' : 'none'}`)
+          if (merged.thoughtsPersistedAsProducts) SDK_TAG_CACHE.revalidateTag('collection:products')
           return withSdkSecurityHeaders(mpResp, { role: actorInfo.role, routeTag: url.pathname, noStore: true })
         } catch (err) {
           const msg = err instanceof Error ? err.message : 'invalid-lamport-clock'
