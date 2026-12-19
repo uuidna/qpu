@@ -29,7 +29,8 @@ import { ALL_MESH_PLUGINS, PAYLOAD_TEMPLATE_PRESETS, QOS_PARTS } from '../../../
 import { PLUGIN_ADMIN_UI_PROJECTIONS } from '../../../../../../../../sdk/payload/admin/index.ts'
 import { QPU_HARDWARE_LANES } from '../../../../../../../../sdk/payload/torus/index.ts'
 import { TOKENS_PER_COIN } from '../../../../../../../../sdk/payload/wallets/index.ts'
-import { DIALECT_SPEECH_PROFILES, FRAMEWORK_UI_TRANSLATIONS, SUPPORTED_PAYLOAD_LOCALES, TABLES as I18N_TABLES } from '../../../../../../../../sdk/payload/i18n/index.ts'
+import { DIALECT_SPEECH_PROFILES, FRAMEWORK_UI_TRANSLATIONS, GLAGOLITIC_LETTER_NAMES, SUPPORTED_PAYLOAD_LOCALES, TABLES as I18N_TABLES, speakHandleGlagolitic, type GlagoliticHandleSpeech } from '../../../../../../../../sdk/payload/i18n/index.ts'
+export { GLAGOLITIC_LETTER_NAMES, speakHandleGlagolitic as handleToGlagoliticSpeech, type GlagoliticHandleSpeech }
 import { PROTECTED_TEST_INTEGERS } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 
 /** Usage rated by the chain's combinatorics: a stream of n samples is a chain of n − 1 links; every full period (36 frames, 35 links) is one call;
@@ -324,6 +325,7 @@ export type HandleSkuProduct = {
   ogImageUrl: string
   pixelFlowUrl: string
   color: HandleColor
+  glagolitic: { readonly spoken: string; readonly readAloud: string; readonly readAloudBg: string; readonly roundTrip: boolean }
   sealed: boolean
 }
 export type HandleAdmissionResult = {
@@ -463,7 +465,9 @@ export const handleToColor = (handleOrUuid: string): HandleColor => {
     mirrorHueDeg,
   }
 }
-const buildHandleSkuProduct = (u: string, h: string, origin = ''): HandleSkuProduct => ({
+const buildHandleSkuProduct = (u: string, h: string, origin = ''): HandleSkuProduct => {
+  const g = speakHandleGlagolitic(h, { dialect: 'cu-Glag' })
+  return {
   '@type': 'Product',
   uuid: u,
   handle: h,
@@ -475,8 +479,10 @@ const buildHandleSkuProduct = (u: string, h: string, origin = ''): HandleSkuProd
   ogImageUrl: origin + '/api/globals/catalog?view=og&format=svg&uuid=' + u,
   pixelFlowUrl: origin + '/api/globals/catalog?view=pixel-flow&handle=' + h,
   color: handleToColor(h),
+  glagolitic: { spoken: g.glagolitic ?? '', readAloud: g.spokenEn ?? '', readAloudBg: g.spokenBg ?? '', roundTrip: Boolean(g.roundTrip) },
   sealed: Boolean(seal(u).valid),
-})
+  }
+}
 const CANONICAL_SEALED_ROOT_UUID = seal(LICENSE.address).valid ? LICENSE.address.toLowerCase() : uuid(LICENSE.address)
 const denyHandle = (reason: HandleAdmissionReason): HandleAdmissionResult => ({
   admitted: Boolean(0),
@@ -2958,6 +2964,8 @@ const hardware = {
 const dialectProfiles = ${JSON.stringify(DIALECT_SPEECH_PROFILES)};
 const uiLexicon = ${JSON.stringify(FRAMEWORK_UI_TRANSLATIONS)};
 const bgVocab = ${JSON.stringify(I18N_TABLES.bg)};
+const glagLetterNames = ${JSON.stringify(GLAGOLITIC_LETTER_NAMES)};
+const glagHexDigitMap = ['·', 'Ⰰ', 'Ⰱ', 'Ⰲ', 'Ⰳ', 'Ⰴ', 'Ⰵ', 'Ⰶ', 'Ⰷ', 'Ⰸ', 'Ⰺ', 'ⰊⰀ', 'ⰊⰁ', 'ⰊⰂ', 'ⰊⰃ', 'ⰊⰄ'];
 const glagMap = { a: 'Ⰰ', b: 'Ⰱ', c: 'Ⱌ', d: 'Ⰴ', e: 'Ⰵ', f: 'Ⱇ', g: 'Ⰳ', h: 'Ⱈ', i: 'Ⰹ', k: 'Ⰽ', l: 'Ⰾ', m: 'Ⰿ', n: 'Ⱀ', o: 'Ⱁ', p: 'Ⱂ', r: 'Ⱃ', s: 'Ⱄ', t: 'Ⱅ', u: 'Ⱆ', v: 'Ⰲ', z: 'Ⰷ', а: 'Ⰰ', б: 'Ⰱ', в: 'Ⰲ', г: 'Ⰳ', д: 'Ⰴ', е: 'Ⰵ', ж: 'Ⰶ', з: 'Ⰷ', и: 'Ⰹ', к: 'Ⰽ', л: 'Ⰾ', м: 'Ⰿ', н: 'Ⱀ', о: 'Ⱁ', п: 'Ⱂ', р: 'Ⱃ', с: 'Ⱄ', т: 'Ⱅ', у: 'Ⱆ', ф: 'Ⱇ', х: 'Ⱈ', ц: 'Ⱌ', ч: 'Ⱍ', ш: 'Ⱎ', ъ: 'Ⱏ', я: 'Ⱑ' };
 const toGlag = (s) => String(s || '').split('').map((c) => glagMap[c.toLowerCase()] || c).join('');
 const escXml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -2999,6 +3007,24 @@ const i18n = {
       } catch {}
     }
     return { phase: 'quantum-os-i18n-speech', ...tr, speech: { voice: prof.voice, rate: prof.speechRate, pitch: prof.pitch, cadence: prof.cadence, ssml, browserSpoken }, animation: anim, holds: Boolean(anim && tr) };
+  },
+  speakHandle: (handleOrUuid, opts) => {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const raw = String(handleOrUuid || '').trim().replace(/^#/, '').replace(/^qpu-/i, '').replace(/-/g, '').toLowerCase();
+    const h = /^[0-9a-f]{8}/.test(raw) ? raw.slice(0, 8) : '';
+    if (!h) return { phase: 'handle-glagolitic-speech', holds: Boolean(h), handle: null, glagolitic: null, spokenText: null, browserSpoken: false };
+    const nibbles = h.split('').map((ch) => { const g = glagHexDigitMap[parseInt(ch, 16)] || '·'; const gs = g.split(''); return { digit: ch, glagolitic: g, spokenEn: gs.map((x) => (glagLetterNames[x] && glagLetterNames[x].nameEn) || x).join(' '), spokenBg: gs.map((x) => (glagLetterNames[x] && glagLetterNames[x].nameBg) || x).join(' ') }; });
+    const glagolitic = nibbles.map((n) => n.glagolitic).join(' ');
+    const dKey = String(o.dialect || o.to || 'cu-Glag');
+    const prof = dialectProfiles[dKey] || dialectProfiles['cu-Glag'];
+    const isSlavic = prof.baseLocale === 'bg' || prof.baseLocale === 'cu';
+    const spokenText = nibbles.map((n) => (isSlavic ? n.spokenBg : n.spokenEn)).join(', ');
+    const lang = isSlavic ? 'bg-BG' : prof.id;
+    let browserSpoken = false;
+    if (o.play !== false && typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined') {
+      try { const u = new SpeechSynthesisUtterance(spokenText); u.lang = lang; u.rate = prof.speechRate; speechSynthesis.speak(u); browserSpoken = true; } catch {}
+    }
+    return { phase: 'handle-glagolitic-speech', holds: Boolean(h.length === 8 && nibbles.length === 8), handle: h, glagolitic, spokenEn: nibbles.map((n) => n.spokenEn).join(', '), spokenBg: nibbles.map((n) => n.spokenBg).join(', '), spokenText, lang, dialect: prof.id, browserSpoken };
   },
 };
 const animations = {

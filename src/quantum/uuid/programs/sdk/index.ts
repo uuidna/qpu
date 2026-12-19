@@ -25,7 +25,7 @@ import { SHADCN_DESIGN } from '../3/3/f/b/b/6/0/1/index.ts'
 import { HOST_SHADCN_SITES, auditZeroManualOverrides, deriveNaturalHostBrand, observeHostBehavior, renderDesignTemplate, resolveDesignTemplate, resolveHostShadcnCreate, simulateCreateAgent } from '../shadcn/create/index.ts'
 import { OFFICIAL_PAYLOAD_WEBSITE_BLOCKS, OFFICIAL_PAYLOAD_WEBSITE_GLOBALS, PAYLOAD_UI_COMPLETE_ELEMENTS, SHADCN_FOR_PAYLOAD_UI_GAPS_ONLY, renderPayloadWebsiteBlock } from '../shadcn/create/index.ts'
 import { QPU_LOGO_DIMENSIONS, auditAndPurgeCodebaseCad, buildQuantumOsCadModel, enforceStrictCadSvg, purgeNonCadSvgs, representCodeAsStrictCad, verifyCadDimension, verifyComplete10DCad, type Cad10DFault, type CadDimensionEntity } from '../8/9/f/f/0/b/a/3/index.ts'
-import { CODEMOD_AGENCY_JURISDICTIONS, CODEMOD_AGENCY_ROLES, admitHandle, advanceWitnessColorFlow, agencyContractIssuerPublicKey, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, createAgentContractKeypair, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToSkuProduct, hueForDimension10D, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, type AgencyContractVerificationFault, type AgencyContractVerificationResult, type AgencyJurisdictionPolicy, type AgencyRoleContractClaims, type CodemodAgencyRole, type Contract10DLayerReceipt, type Contract10DUuidEnvelope, type HandleAdmissionReason, type HandleAdmissionResult, type HandleColor, type HandleSkuProduct, type HexbitRaidShard, type HexbitRaidStripeManifest, type ProductCertificationFault, type SignedAgencyRoleContract, type StrictProductCodemodeResult, type WitnessColorFace, type WordOntologyClassification } from '../8/9/f/f/0/b/a/3/index.ts'
+import { CODEMOD_AGENCY_JURISDICTIONS, CODEMOD_AGENCY_ROLES, admitHandle, advanceWitnessColorFlow, agencyContractIssuerPublicKey, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, createAgentContractKeypair, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToGlagoliticSpeech, handleToSkuProduct, hueForDimension10D, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, type AgencyContractVerificationFault, type AgencyContractVerificationResult, type AgencyJurisdictionPolicy, type AgencyRoleContractClaims, type CodemodAgencyRole, type Contract10DLayerReceipt, type Contract10DUuidEnvelope, type HandleAdmissionReason, type HandleAdmissionResult, type HandleColor, type HandleSkuProduct, type HexbitRaidShard, type HexbitRaidStripeManifest, type ProductCertificationFault, type SignedAgencyRoleContract, type StrictProductCodemodeResult, type WitnessColorFace, type WordOntologyClassification } from '../8/9/f/f/0/b/a/3/index.ts'
 import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '../gqai/index.ts'
 import { catalogFillGaps, clay1000CmiGoogleProof, clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp, assessExternalLinkCompleteness, type ExternalUxAnchorSpec } from '../seo/index.ts'
@@ -187,13 +187,17 @@ import {
   transferWalletCoins,
   verifyQfsStoreIntegrity,
   DIALECT_SPEECH_PROFILES,
+  GLAGOLITIC_LETTER_NAMES,
   SUPPORTED_PAYLOAD_LOCALES,
   bindSpeechAndAnimation,
   evaluateGrantWinReadiness,
   localizePayloadData,
   registerGrantDataProvider,
   resolveRequestLocale,
+  speakHandleGlagolitic,
   translateFrameworkKey,
+  type GlagoliticHandleNibble,
+  type GlagoliticHandleSpeech,
   type QpuHardwareLaneId,
   type WalletCurrency,
   computeQubitFreeInventoryCapacity,
@@ -950,7 +954,12 @@ export {
   admitHandle,
   handleToColor,
   colorToHandle,
+  handleToGlagoliticSpeech,
   handleToSkuProduct,
+  GLAGOLITIC_LETTER_NAMES,
+  speakHandleGlagolitic,
+  type GlagoliticHandleNibble,
+  type GlagoliticHandleSpeech,
   exposePixelWitnessDimensions,
   advanceWitnessColorFlow,
   streamWitnessColorFlow,
@@ -1490,8 +1499,17 @@ export const sdkProductRoutes = (): VitePressRouteDoc<CatalogRouteParams>[] => (
 
 const SDK_COLLECTION_SET: ReadonlySet<string> = new Set(SDK_COLLECTIONS)
 const SDK_GLOBAL_SET: ReadonlySet<string> = new Set(SDK_GLOBALS)
-const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-QPU-Role', 'X-QPU-Backend-Origin', 'X-QPU-Frontend-Origin', 'X-QPU-Backend-Fallback', 'X-QPU-Shadcn-Gate', 'X-QPU-Payload-UI-Shadcn', 'X-QPU-Nested-Slug', 'X-QPU-Answers-Count', 'X-QPU-Seo-Meaning', 'X-QPU-GH-CF', 'X-QPU-Perspective', 'X-QPU-Entropy-Bill', 'X-QPU-Sanity-MCP', 'X-QPU-Context-Compact', 'X-QPU-Extra-Tokens', 'X-QPU-Surrounding-Superpositions', 'X-QPU-Site-Automation', 'X-QPU-Internal-Links', 'X-QPU-Next-Programs', 'X-QPU-Next-Variants', 'X-QPU-Next-Primes', 'X-QPU-Next-Face', 'X-QPU-Next-Params-UUID', 'X-QPU-Next-SLO', 'X-QPU-Next-Improvements', 'X-QPU-Next-Cache-Hit', 'X-QPU-Speedup', 'X-QPU-Uuid-Space-Sealed', 'X-QPU-RAM-UUID-Products', 'X-QPU-RAM-UUID-Resident', 'X-QPU-RAM-UUID-Bytes', 'X-QPU-Dialect', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'X-QPU-Open-Graph', 'X-QPU-Battery-Anim', 'X-QPU-CAD-SVG', 'X-QPU-CAD-10D-Dimensions', 'X-QPU-CAD-10D-Verified', 'X-QPU-Payload-Website', 'X-QPU-Challenge-Order', 'X-QPU-Commercial-Contract', 'X-QPU-Monetisation-Origin', 'X-QPU-Technical-Origin', 'X-QPU-External-Coverage', 'X-QPU-Timeout-Forensics', 'X-QPU-Forensic-Witnesses', 'X-QPU-Coordinated-Release-Sync', 'X-QPU-Unreal-CAD', 'X-QPU-DOI-Standard', 'X-QPU-CF-Stress', 'X-QPU-Shared-Thoughts', 'X-QPU-Handle-Color', 'X-QPU-Handle-SKU', 'X-QPU-Codemode-Products-Only', 'X-QPU-Agency-Contract', 'X-QPU-Agency-Jurisdiction', 'X-QPU-Hexbit-RAID', 'X-QPU-Contract-10D', 'Link', 'ETag'].join(', ')
+const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-QPU-Role', 'X-QPU-Backend-Origin', 'X-QPU-Frontend-Origin', 'X-QPU-Backend-Fallback', 'X-QPU-Shadcn-Gate', 'X-QPU-Payload-UI-Shadcn', 'X-QPU-Nested-Slug', 'X-QPU-Answers-Count', 'X-QPU-Seo-Meaning', 'X-QPU-GH-CF', 'X-QPU-Perspective', 'X-QPU-Entropy-Bill', 'X-QPU-Sanity-MCP', 'X-QPU-Context-Compact', 'X-QPU-Extra-Tokens', 'X-QPU-Surrounding-Superpositions', 'X-QPU-Site-Automation', 'X-QPU-Internal-Links', 'X-QPU-Next-Programs', 'X-QPU-Next-Variants', 'X-QPU-Next-Primes', 'X-QPU-Next-Face', 'X-QPU-Next-Params-UUID', 'X-QPU-Next-SLO', 'X-QPU-Next-Improvements', 'X-QPU-Next-Cache-Hit', 'X-QPU-Speedup', 'X-QPU-Uuid-Space-Sealed', 'X-QPU-RAM-UUID-Products', 'X-QPU-RAM-UUID-Resident', 'X-QPU-RAM-UUID-Bytes', 'X-QPU-Dialect', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'X-QPU-Open-Graph', 'X-QPU-Battery-Anim', 'X-QPU-CAD-SVG', 'X-QPU-CAD-10D-Dimensions', 'X-QPU-CAD-10D-Verified', 'X-QPU-Payload-Website', 'X-QPU-Challenge-Order', 'X-QPU-Commercial-Contract', 'X-QPU-Monetisation-Origin', 'X-QPU-Technical-Origin', 'X-QPU-External-Coverage', 'X-QPU-Timeout-Forensics', 'X-QPU-Forensic-Witnesses', 'X-QPU-Coordinated-Release-Sync', 'X-QPU-Unreal-CAD', 'X-QPU-DOI-Standard', 'X-QPU-CF-Stress', 'X-QPU-Shared-Thoughts', 'X-QPU-Handle-Color', 'X-QPU-Handle-SKU', 'X-QPU-Handle-Glagolitic', 'X-QPU-Handle-Spoken', 'X-QPU-Codemode-Products-Only', 'X-QPU-Agency-Contract', 'X-QPU-Agency-Jurisdiction', 'X-QPU-Hexbit-RAID', 'X-QPU-Contract-10D', 'Link', 'ETag'].join(', ')
 const payloadUiShadcnTag = (clean: boolean) => (clean ? 'natural-extension' : 'rejected-outside-payload-ui')
+const respondHandleGlagolitic = (input: string, opts: { locale: string; dialect: string; fallbackDialect: string; octant?: string; speedFactor?: number; role: string; routeTag: string; noStore: boolean; clockReceipt: unknown }) => {
+  const hRes = speakHandleGlagolitic(input, { locale: opts.locale, dialect: opts.dialect, octant: opts.octant, speedFactor: opts.speedFactor })
+  const out = withSdkSecurityHeaders(jsonResponse({ ...hRes, supportedLocales: SUPPORTED_PAYLOAD_LOCALES, dialects: Object.keys(DIALECT_SPEECH_PROFILES), quantumClock: opts.clockReceipt }, hRes.holds ? 200 : 400), { role: opts.role, routeTag: opts.routeTag, noStore: opts.noStore })
+  const hdrs = new Headers(out.headers)
+  hdrs.set('content-language', hRes.dialect ?? opts.fallbackDialect)
+  if (hRes.glagolitic) hdrs.set('x-qpu-handle-glagolitic', encodeURIComponent(hRes.glagolitic))
+  if (hRes.spokenEn) hdrs.set('x-qpu-handle-spoken', hRes.spokenEn)
+  return new Response(out.body, { status: out.status, headers: hdrs })
+}
 const parseNextObservability = (raw: Record<string, unknown>): NextObservabilityInput | undefined => {
   const rawObs = raw.observability
   const nested = rawObs && typeof rawObs === 'object' ? rawObs as Record<string, unknown> : typeof rawObs === 'string' && rawObs.trim().startsWith('{') ? (() => { try { const p = JSON.parse(rawObs); return p && typeof p === 'object' ? p as Record<string, unknown> : undefined } catch { return undefined } })() : undefined
@@ -5938,10 +5956,14 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           for (let i = 0; i < steps; i += 1) frames.push(gen.next().value)
           const first = frames[0]!
           const last = frames[frames.length - 1]!
-          const out = withSdkSecurityHeaders(jsonResponse({ phase: 'pixel-flow', admitted: Boolean(1), refused: Boolean(0), seed: adm.uuid, handle: first.handle, sku: first.sku, color: first.color, product: first.product, steps: frames.length, endless: Boolean(1), frames, nextCursor: last.nextUuid, nextUrl: origin + '/api/globals/catalog?view=pixel-flow&uuid=' + last.nextUuid + '&steps=' + steps }, 200), { role: actorInfo.role, routeTag: url.pathname + '?view=pixel-flow', noStore: Boolean(1) })
+          const out = withSdkSecurityHeaders(jsonResponse({ phase: 'pixel-flow', admitted: Boolean(1), refused: Boolean(0), seed: adm.uuid, handle: first.handle, sku: first.sku, color: first.color, product: first.product, glagolitic: first.product?.glagolitic ?? null, steps: frames.length, endless: Boolean(1), frames, nextCursor: last.nextUuid, nextUrl: origin + '/api/globals/catalog?view=pixel-flow&uuid=' + last.nextUuid + '&steps=' + steps }, 200), { role: actorInfo.role, routeTag: url.pathname + '?view=pixel-flow', noStore: Boolean(1) })
           const h = new Headers(out.headers)
           if (first.color) h.set('x-qpu-handle-color', first.color.hex8)
           if (first.sku) h.set('x-qpu-handle-sku', first.sku)
+          if (first.product?.glagolitic) {
+            h.set('x-qpu-handle-glagolitic', encodeURIComponent(first.product.glagolitic.spoken))
+            h.set('x-qpu-handle-spoken', first.product.glagolitic.readAloud)
+          }
           return new Response(out.body, { status: out.status, headers: h })
         }
         if (second === 'catalog' && viewParam === 'external-coverage-benchmark') {
@@ -6132,6 +6154,8 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           dialect: url.searchParams.get('dialect') ?? undefined,
           headers: request.headers,
         })
+        const handleParam = url.searchParams.get('handle') ?? url.searchParams.get('uuid') ?? url.searchParams.get('sku')
+        if (handleParam !== null) return respondHandleGlagolitic(handleParam, { locale: locInfo.locale, dialect: url.searchParams.get('dialect') ?? url.searchParams.get('locale') ?? url.searchParams.get('to') ?? 'cu-Glag', fallbackDialect: locInfo.dialect, octant: url.searchParams.get('octant') ?? undefined, role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated, clockReceipt })
         const rawText = url.searchParams.get('text') ?? url.searchParams.get('key') ?? 'welcome'
         const framework = url.searchParams.get('key') ? translateFrameworkKey(url.searchParams.get('key')!, locInfo.dialect) : null
         const speechAnim = bindSpeechAndAnimation({
@@ -6963,6 +6987,8 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           dialect: typeof body.dialect === 'string' ? body.dialect : undefined,
           headers: request.headers,
         })
+        const handleBody = typeof body.handle === 'string' ? body.handle : typeof body.uuid === 'string' ? body.uuid : typeof body.sku === 'string' ? body.sku : null
+        if (handleBody !== null) return respondHandleGlagolitic(handleBody, { locale: locInfo.locale, dialect: typeof body.dialect === 'string' ? body.dialect : typeof body.locale === 'string' ? body.locale : typeof body.to === 'string' ? body.to : 'cu-Glag', fallbackDialect: locInfo.dialect, octant: typeof body.octant === 'string' ? body.octant : undefined, speedFactor: typeof body.speedFactor === 'number' ? body.speedFactor : undefined, role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated, clockReceipt })
         const rawText = typeof body.text === 'string' ? body.text : (typeof body.key === 'string' ? body.key : 'welcome')
         const framework = typeof body.key === 'string' ? translateFrameworkKey(body.key, locInfo.dialect) : null
         const speechAnim = bindSpeechAndAnimation({

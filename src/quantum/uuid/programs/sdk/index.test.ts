@@ -2811,3 +2811,34 @@ test('QPU-PIXEL-FLOW-001 pixel-flow and strict products-only codemode enforce ha
   const thCmJson = await thCm.json() as { strictProductsOnly: boolean; holds: boolean }
   assert.deepEqual([thCmJson.strictProductsOnly, thCmJson.holds], [true, true])
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: /api/i18n/speak and pixel-flow convert handles into round-trip Glagolitic speech with headers and fail closed on invalid handles. */
+test('/api/i18n/speak and pixel-flow convert handles into round-trip Glagolitic speech with headers and fail closed on invalid handles', async () => {
+  const getSpeak = await serveSdk(new Request('https://qpu.uuidna.com/api/i18n/speak?handle=f8616365&dialect=cu-Glag'))
+  assert.equal(getSpeak.status, 200)
+  assert.equal(getSpeak.headers.get('x-qpu-handle-glagolitic'), encodeURIComponent('ⰊⰄ Ⰷ Ⰵ Ⰰ Ⰵ Ⰲ Ⰵ Ⰴ'))
+  assert.equal(getSpeak.headers.get('x-qpu-handle-spoken'), 'Izhe Dobro, Dzelo, Est, Az, Est, Vedi, Est, Dobro')
+  const getJson = await getSpeak.json() as { holds: boolean; roundTrip: boolean; glagolitic: string; speech: { utterance: { lang: string } } }
+  assert.equal(getJson.holds, true)
+  assert.equal(getJson.roundTrip, true)
+  assert.equal(getJson.glagolitic, 'ⰊⰄ Ⰷ Ⰵ Ⰰ Ⰵ Ⰲ Ⰵ Ⰴ')
+  assert.equal(getJson.speech.utterance.lang, 'bg-BG')
+  const postSpeak = await serveSdk(new Request('https://qpu.uuidna.com/api/i18n/speak', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ handle: 'f8616365', dialect: 'en-US' }),
+  }))
+  assert.equal(postSpeak.status, 200)
+  const postJson = await postSpeak.json() as { holds: boolean; speech: { utterance: { lang: string } } }
+  assert.equal(postJson.holds, true)
+  assert.equal(postJson.speech.utterance.lang, 'en-US')
+  const badSpeak = await serveSdk(new Request('https://qpu.uuidna.com/api/i18n/speak?handle=not-hex!'))
+  assert.equal(badSpeak.status, 400)
+  const badJson = await badSpeak.json() as { holds: boolean; reason: string }
+  assert.equal(badJson.holds, false)
+  assert.equal(badJson.reason, 'invalid-handle')
+  const pf = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=pixel-flow&handle=ddcdead7&steps=1'))
+  assert.equal(pf.status, 200)
+  assert.ok((pf.headers.get('x-qpu-handle-spoken') ?? '').length > 0)
+  assert.ok((pf.headers.get('x-qpu-handle-glagolitic') ?? '').length > 0)
+})

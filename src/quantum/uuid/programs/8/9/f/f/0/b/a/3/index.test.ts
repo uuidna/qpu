@@ -5,7 +5,7 @@ import { cadInspectStep } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { createQfsInMemoryStore, verifyQfsStoreIntegrity } from '../../../../../../../../sdk/payload/runtime/index.ts'
-import { QPU_LOGO_DIMENSIONS, admitHandle, buildQuantumOsCadModel, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, createAgentContractKeypair, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToSkuProduct, qpuCoreLogoSvg, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, verifyCadDimension, verifyComplete10DCad } from './index.ts'
+import { QPU_LOGO_DIMENSIONS, admitHandle, buildQuantumOsCadModel, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, createAgentContractKeypair, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToGlagoliticSpeech, handleToSkuProduct, qpuCoreLogoSvg, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, verifyCadDimension, verifyComplete10DCad } from './index.ts'
 
 const THEOREM_SET = new Set(THEOREMS.map((t) => t.key))
 
@@ -271,4 +271,18 @@ test('codemode enforces dual ML-DSA-87 agency contracts persisted on 16-hexbit R
   assert.equal(tamperedCheck.raidVerified, false)
   assert.equal(tamperedCheck.roleGranted, false)
   assert.ok(tamperedCheck.violations.includes('hexbit-raid-integrity-failed'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: admitted handle SKU product exposes round-trip Glagolitic speech and handleToGlagoliticSpeech matches f8616365. */
+test('admitted handle SKU product exposes round-trip Glagolitic speech and handleToGlagoliticSpeech matches f8616365', () => {
+  const adm = admitHandle('ddcdead7')
+  assert.equal(adm.admitted, true)
+  assert.equal(adm.product?.glagolitic.roundTrip, true)
+  assert.ok((adm.product?.glagolitic.spoken.length ?? 0) > 0)
+  assert.ok((adm.product?.glagolitic.readAloud.length ?? 0) > 0)
+  assert.ok((adm.product?.glagolitic.readAloudBg.length ?? 0) > 0)
+  const g = handleToGlagoliticSpeech('f8616365', { dialect: 'cu-Glag' })
+  assert.equal(g.glagolitic, 'ⰊⰄ Ⰷ Ⰵ Ⰰ Ⰵ Ⰲ Ⰵ Ⰴ')
+  assert.equal(g.roundTrip, true)
+  assert.equal(g.holds, true)
 })
