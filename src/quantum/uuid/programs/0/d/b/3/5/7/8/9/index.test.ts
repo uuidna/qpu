@@ -5,9 +5,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, 
 import { EOL, availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { answeredFrom, assertStepPathContained, chainVerdict, lanesNow, resumeAction, runNext, sealAnswer, sealedAnswer, stagedOf, stageWritten, takeGenerated, unlinkedOnDisk, validateStepChildArtifacts, writtenState } from './index.ts'
+import { answeredFrom, assertStepPathContained, chainVerdict, classifyReapCandidate, hexbitWaveLanes, lanesNow, persistTimeoutForensics, resumeAction, runNext, sealAnswer, sealedAnswer, stagedOf, stageWritten, swapUsageBytes, takeGenerated, unlinkedOnDisk, validateStepChildArtifacts, writtenState } from './index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
-import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import unreal from "../../../../../../../../5/3/9/1/9/c/9/f/index.ts"
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 
@@ -561,4 +562,85 @@ test('validateStepChildArtifacts and assertStepPathContained block traversal, en
     rmSync(dir, { recursive: true, force: true })
     rmSync(outside, { recursive: true, force: true })
   }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: lanesNow swap clamp and reap filter — swap pressure clamps lanesNow to 1 and classifyReapCandidate protects ancestors and desktop apps. */
+test('lanesNow swap clamp and reap filter', () => {
+  assert.ok(swapUsageBytes() >= 0)
+  assert.equal(lanesNow(0, 512 * 1024 * 1024, 256 * 1024 * 1024), 1)
+  assert.equal(lanesNow(0, 0, 1), 1)
+  assert.ok(lanesNow(0, 512 * 1024 * 1024, 16 * 1024 * 1024 * 1024) >= Math.min(2, availableParallelism()))
+  const cwd = '/repo/qpu'
+  const protectedPids = new Set([100])
+  assert.equal(classifyReapCandidate({ pid: 200, ppid: 1, rssKb: 400000, etime: '02:30', comm: 'node', args: 'node /repo/qpu/scripts/site.ts' }, { protectedPids, cwd, minRssMb: 256, minAgeSec: 60 }).match, true)
+  assert.equal(classifyReapCandidate({ pid: 100, ppid: 1, rssKb: 900000, etime: '20:00', comm: 'node', args: 'node /repo/qpu/scripts/site.ts' }, { protectedPids, cwd, minRssMb: 256, minAgeSec: 60 }).match, false)
+  assert.equal(classifyReapCandidate({ pid: 300, ppid: 1, rssKb: 900000, etime: '20:00', comm: 'Electron', args: 'Antigravity' }, { protectedPids, cwd, minRssMb: 256, minAgeSec: 60 }).match, false)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: unreal UE5 and Glagolitic Matrix skins animate sealed receipts and reflect products. */
+test("unreal UE5 and Glagolitic Matrix skins animate sealed receipts and reflect products", async () => {
+  const glagRe = /[\u2C00-\u2C5F]/, kanaRe = /[\u30A0-\u30FF]/, esc = String.fromCharCode(27)
+  const skin = unreal.selectSkin()
+  assert.equal(skin.mode, "dual")
+  assert.equal(unreal.loadable(skin.viewportScene("test:a.test.ts", 1).gltf).loadable, true)
+  const cascade = unreal.matrixSkin.rainCascade("matrix", 2, 18, 3, false)
+  assert.equal(cascade.length, 3)
+  assert.ok(cascade.some((row) => glagRe.test(row)) && cascade.every((row) => !kanaRe.test(row)))
+  const ttyLine = skin.hudStepLine({ name: "a", ok: true, cached: true, ms: 500, receipt: uuid("a"), speedup: 4.5, savedMs: 500, frame: 2, tty: true })
+  const plainLine = skin.hudStepLine({ name: "a", ok: true, cached: true, ms: 500, receipt: uuid("a"), speedup: 4.5, savedMs: 500, frame: 2, tty: false })
+  assert.ok(ttyLine.rendered.includes(`${esc}[38;2;`) && !plainLine.rendered.includes(esc))
+  const cat = unreal.products()
+  assert.equal(cat.sealed, true)
+  assert.deepEqual(cat.products.map((p) => p.slug), ["qpu-unreal-terminal-skin", "qpu-glagolitic-matrix-skin", "qpu-sealed-receipt-gate"])
+  assert.ok(cat.products.every((p) => seal(p.id).valid) && cat.variants.every((v) => seal(v.id).valid))
+  const repo = mkdtempSync(join(tmpdir(), "qpu-skin-receipt-")), prevCtx = process.env.NODE_TEST_CONTEXT
+  try {
+    delete process.env.NODE_TEST_CONTEXT
+    const git = (...a: string[]) => execFileSync("git", a, { cwd: repo, encoding: "utf8" })
+    git("init", "-q"); git("config", "user.email", "s@example.invalid"); git("config", "user.name", "s"); git("config", "commit.gpgsign", "false")
+    writeFileSync(join(repo, "package.json"), JSON.stringify({ name: "skin-test", type: "module", scripts: { test: "node --test *.test.ts" } }))
+    writeFileSync(join(repo, "a.test.ts"), `import { test } from "node:test"; test("ok", () => {})`)
+    git("add", "."); git("commit", "-q", "-m", "init")
+    const lines1: string[] = [], r1 = await runNext({ cwd: repo, only: ["test"], onLine: (l) => lines1.push(l) })
+    const st1 = r1.steps.find((s) => s.name === "test:a.test.ts")!
+    assert.ok(st1.receipt && seal(st1.receipt).valid && st1.cached === false)
+    assert.ok(lines1.some((l) => l.includes(`receipt ${st1.receipt}`) && l.includes("UE5") && glagRe.test(l) && l.includes("× [")))
+    assert.ok(lines1.some((l) => l.startsWith("⚡ UE5 ") && l.includes("speedup")))
+    const lines2: string[] = [], r2 = await runNext({ cwd: repo, only: ["test"], onLine: (l) => lines2.push(l) })
+    const st2 = r2.steps.find((s) => s.name === "test:a.test.ts")!
+    assert.ok(st2.receipt === st1.receipt && st2.cached === true && lines2.some((l) => l.startsWith("✓ test:a.test.ts (receipt ")))
+    const cacheFile = join(repo, ".qpu", "receipts", `${st1.receipt}.json`)
+    writeFileSync(cacheFile, JSON.stringify({ name: "test:a.test.ts", status: "green", ms: 1, receipt: "00000000-0000-4000-8000-000000000000" }))
+    const r3 = await runNext({ cwd: repo, only: ["test"] })
+    assert.equal(r3.steps.find((s) => s.name === "test:a.test.ts")!.cached, false)
+  } finally { if (prevCtx !== undefined) process.env.NODE_TEST_CONTEXT = prevCtx; rmSync(repo, { recursive: true, force: true }) }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: hexbitWaveLanes preserves wave concurrency under CI-like load while clamping on swap or low RAM */
+test('hexbitWaveLanes preserves wave concurrency under CI-like load while clamping on swap or low RAM', () => {
+  const mem = 16 * 1024 * 1024 * 1024
+  const avail = 8 * 1024 * 1024 * 1024
+  assert.equal(hexbitWaveLanes(4, 0, avail, 4, mem), 4)
+  assert.equal(hexbitWaveLanes(2, 0, avail, 4, mem), 4)
+  assert.equal(hexbitWaveLanes(12, 0, avail, 4, mem), 1)
+  assert.equal(hexbitWaveLanes(1, avail + 1, avail, 4, mem), 1)
+  assert.equal(hexbitWaveLanes(1, 0, mem * 0.05, 4, mem), 1)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: persistTimeoutForensics writes sealed forensic receipts for timeouts */
+test('persistTimeoutForensics writes sealed forensic receipts for timeouts', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'qpu-fx-test-'))
+  try {
+    const clean = await persistTimeoutForensics(dir, [], { commonDir: dir })
+    assert.equal(clean.holds, true)
+    assert.equal(clean.timedOutCount, 0)
+    const report = await persistTimeoutForensics(dir, [{ source: 'step', target: 'test:timeout', budgetMs: 5000, elapsedMs: 5500, signal: 'SIGKILL', tail: 'killed' }], { commonDir: dir })
+    assert.equal(report.holds, false)
+    assert.equal(report.timedOutCount, 1)
+    assert.ok(seal(report.receipt).valid)
+    const file = join(dir, '.qpu', 'forensics', `${report.receipt}.json`)
+    assert.equal(existsSync(file), true)
+    const saved = JSON.parse(readFileSync(file, 'utf8')) as { receipt: string; timedOutCount: number; sealed: boolean; witnessInterrogation: { askedCount: number; experiencedCount: number } }
+    assert.deepEqual([saved.receipt, saved.timedOutCount, saved.sealed, saved.witnessInterrogation.askedCount, saved.witnessInterrogation.experiencedCount], [report.receipt, 1, true, 14, 14])
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 })

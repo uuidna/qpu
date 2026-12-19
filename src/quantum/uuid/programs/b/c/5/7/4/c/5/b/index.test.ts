@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { balancerSnapshot, call, heldBytes, heldOf, unheld } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { balancerRamStatus, balancerSnapshot, call, configureBalancerRamBudget, heldBytes, heldOf, unheld } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { ANSWER_MEMORY_BYTES } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 
@@ -81,4 +81,16 @@ test('an answer is held as its text, deflated where zlib is at hand, and counted
   for (let k = 0; k < 12; k++) call('fold', { text: walk(k), bound: 4194304 })
   const after = bytes()
   assert.ok(after.balancerBytes <= after.balancerBound && after.balancerForgotten > forgotten, `${after.balancerBytes} of ${after.balancerBound}, ${after.balancerForgotten} forgotten`)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Node runtime dynamically expands balancer RAM bound from available RAM and resets cleanly to ANSWER_MEMORY_BYTES. */
+test('Node runtime dynamically expands balancer RAM bound from available RAM and resets cleanly to ANSWER_MEMORY_BYTES', () => {
+  try {
+    const expanded = configureBalancerRamBudget(16 * 1024 * 1024 * 1024)
+    assert.ok(expanded > ANSWER_MEMORY_BYTES, `Expected expanded RAM budget > ${ANSWER_MEMORY_BYTES}, got ${expanded}`)
+    assert.equal(balancerRamStatus().boundBytes, expanded)
+  } finally {
+    assert.equal(configureBalancerRamBudget(null), ANSWER_MEMORY_BYTES)
+    assert.equal(balancerRamStatus().boundBytes, ANSWER_MEMORY_BYTES)
+  }
 })

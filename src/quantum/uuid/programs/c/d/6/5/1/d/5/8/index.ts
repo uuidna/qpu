@@ -329,6 +329,25 @@ ${tool === 'chat' ? '<div data-slot="message-scroller-provider"><div id="view" d
   var goalBtn = document.getElementById('goalBtn')
   if (goalBtn) goalBtn.onclick = function () { var fam = goalBtn.getAttribute('data-family'); var nist = fam ? { goals: true, family: fam } : { goals: true }; var id = ++seq; pending[id] = function (m) { if (m && m.result) render(m.result) }; send({ id: id, method: 'tools/call', params: { name: 'imagine', arguments: { catalog: { nist: nist } } } }) }
   if (k && ok) { k.onkeydown = function (e) { if (e.key === 'Enter') accept() }; ok.onclick = accept }
+  var shadcnPal = new Set(['slate','gray','zinc','neutral','stone','red','orange','amber','yellow','lime','green','emerald','teal','cyan','sky','blue','indigo','violet','purple','fuchsia','pink','rose'])
+  var shadcnPfx = new Set(['bg','text','border','ring','fill','stroke']), shadcnBw = new Set(['white','black']), shadcnObs = false
+  var gateShadcnNode = function (el) {
+    if (!el || el.nodeType !== 1 || !el.getAttribute) return 0
+    var n = 0, st = el.getAttribute('style'), cn = el.getAttribute('class')
+    if (st) { var keep = st.split(';').map(function (d) { return d.trim() }).filter(function (d) { return d.indexOf('--') === 0 }).join(';'); if (keep !== st.trim()) { if (keep) el.setAttribute('style', keep); else el.removeAttribute('style'); n++ } }
+    if (cn && typeof cn === 'string') {
+      var toks = cn.split(/\\s+/).filter(Boolean), kept = toks.filter(function (t) {
+        var ps = t.split('-'); var raw = (shadcnPfx.has(ps[0]) && ps.length >= 3 && shadcnPal.has(ps[1])) || ((ps[0] === 'bg' || ps[0] === 'text') && ps.length === 2 && shadcnBw.has(ps[1]))
+        var sp = ps[0] === 'space' && (ps[1] === 'x' || ps[1] === 'y'); var dk = t.slice(0, 5) === 'dark:' && shadcnPfx.has(t.slice(5).split('-')[0])
+        return !(raw || sp || dk)
+      })
+      if (kept.length !== toks.length) { el.setAttribute('class', kept.join(' ')); n += toks.length - kept.length }
+    }
+    return n
+  }
+  var gateShadcnDom = function (root) { if (shadcnObs || !root || !root.querySelectorAll) return; shadcnObs = true; try { var hits = gateShadcnNode(root); var list = root.querySelectorAll('[style],[class]'); for (var i = 0; i < list.length; i++) hits += gateShadcnNode(list[i]); document.documentElement.setAttribute('data-shadcn-gate', hits ? 'remediated:' + hits : 'strict') } finally { shadcnObs = false } }
+  if (typeof MutationObserver === 'function') new MutationObserver(function () { gateShadcnDom(document.documentElement) }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class'] })
+  gateShadcnDom(document.documentElement)
   applyHostContext({})
   send({ id: ++seq, method: 'ui/initialize', params: { protocolVersion: '${PROTOCOL_VERSION}', appCapabilities: { availableDisplayModes: ['inline'] }, appInfo: { name: 'qpu', version: '${VERSION}' } } })
   new ResizeObserver(size).observe(document.documentElement)

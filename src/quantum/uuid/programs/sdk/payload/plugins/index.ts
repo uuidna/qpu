@@ -10,6 +10,7 @@ import type {
   Where,
 } from '../../../../../../../adapters/payload/index.ts'
 import { isPlainObject } from '../../../../../../../adapters/payload/index.ts'
+import { trimLeadingChar, trimTrailingSlashes } from '../../path/index.ts'
 import { canonicalText, LEAN_REGISTER, openGraphMediaUrl, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
 import { hex, sameHex, sha384, utf8 } from '../../../9/e/8/6/7/0/6/8/index.ts'
 import { OFFICIAL_PLUGINS, TENANTS } from '../../../d/e/a/3/e/d/e/1/index.ts'
@@ -73,6 +74,37 @@ export type { PluginMeshStageId }
 export const PAYLOAD_PLUGIN_BETA_VERSION = '4.0.0-beta.14' as const
 export const DEFAULT_SANDBOX_EXPORT_PREFIXES = ['sandbox-exports/'] as const
 export const PAYLOAD_SANDBOX_ALLOWED_HOSTS: readonly string[] = [...RUNTIME_ALLOWED_HOSTS]
+
+const isPrivateIpv4Host = (host: string): boolean => {
+  const parts = host.split('.')
+  if (parts.length !== 4) return false
+  const nums = parts.map((p) => (/^\d{1,3}$/.test(p) ? Number(p) : -1))
+  if (nums.some((n) => n < 0 || n > 255)) return false
+  const [a, b] = nums as [number, number, number, number]
+  if (a === 0 || a === 10 || a === 127) return true
+  if (a === 169 && b === 254) return true
+  if (a === 172 && b >= 16 && b <= 31) return true
+  if (a === 192 && b === 168) return true
+  if (a === 100 && b >= 64 && b <= 127) return true
+  return false
+}
+
+/** Reject loopback, private RFC1918, cloud metadata (169.254/16), CGNAT (100.64/10), IPv6 ULA/link-local, and *.local/*.internal hosts. */
+export const isPrivateOrLoopbackHost = (rawHostname: string): boolean => {
+  let host = String(rawHostname ?? '').trim().toLowerCase()
+  if (host.startsWith('[') && host.endsWith(']')) host = host.slice(1, -1)
+  while (host.endsWith('.')) host = host.slice(0, -1)
+  if (!host) return true
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) return true
+  if (isPrivateIpv4Host(host)) return true
+  if (host === '::1' || host === '::' || host === '0:0:0:0:0:0:0:1') return true
+  if (host.startsWith('::ffff:')) {
+    const mapped = host.slice(7)
+    if (isPrivateIpv4Host(mapped)) return true
+  }
+  if (/^(?:fc|fd)[0-9a-f]{2}:/.test(host) || /^fe[89ab][0-9a-f]:/.test(host)) return true
+  return false
+}
 
 type CollectionHooksObj = NonNullable<CollectionConfig['hooks']>
 type HookStageKey = keyof CollectionHooksObj
@@ -444,7 +476,7 @@ const OS_ROOT_PREFIXES = [
   '/library/',
 ] as const
 
-const SAFE_VIRTUAL_ROUTE_PREFIXES = ['/catalog/', '/api/', '/legacy/', '/pages/'] as const
+const SAFE_VIRTUAL_ROUTE_PREFIXES = ['/catalog/', '/api/', '/legacy/', '/pages/', '/agencies/', '/forensics/', '/receipts/', '/partnerships/'] as const
 
 export type CandidateSandboxPath = {
   field: string
@@ -792,7 +824,7 @@ export const inspectSandboxPaths = (
         } catch {
           parsed = null
         }
-        if (!parsed || !allowedHostSet.has(parsed.hostname.toLowerCase())) {
+        if (!parsed || isPrivateOrLoopbackHost(parsed.hostname) || !allowedHostSet.has(parsed.hostname.toLowerCase())) {
           addFinding(cand.field, cand.value, cleanDec, 'egress-host-refused', 'url-host-not-allowlisted')
         } else if (parsed.pathname.includes('..')) {
           addFinding(cand.field, cand.value, cleanDec, 'path-traversal-refused', 'url-pathname-traversal')
@@ -807,15 +839,15 @@ export const inspectSandboxPaths = (
     }
 
     const noQuery = (cleanDec.split(/[?#]/)[0] ?? cleanDec).trim()
-    const trimmedSlash = noQuery.replace(/^\.\//, '').replace(/\/+$/, '')
-    const parts = trimmedSlash.replace(/^\/+/, '').split('/').filter(Boolean).map((p) => p.trim())
+    const trimmedSlash = trimTrailingSlashes(noQuery.startsWith('./') ? noQuery.slice(2) : noQuery)
+    const parts = trimLeadingChar(trimmedSlash, '/').split('/').filter(Boolean).map((p) => p.trim())
     const topSeg = (parts[0] ?? '').toLowerCase()
     const baseName = (parts[parts.length - 1] ?? '').toLowerCase()
     const isMdTarget = /\.(?:md|mdx|mdown|markdown)$/i.test(baseName)
     const allowedByProtectedOverride =
       !cleanDec.startsWith('/')
       && allowedProtectedPrefixes.some((p) => {
-        const norm = p.replace(/^\.\//, '').replace(/^\/+/, '')
+        const norm = trimLeadingChar(p.startsWith('./') ? p.slice(2) : p, '/')
         return norm.length > 0 && trimmedSlash.startsWith(norm)
       })
     const isProtected = !allowedByProtectedOverride && (PROTECTED_TOP_SEGMENTS.has(topSeg) || PROTECTED_FILENAMES.has(baseName))
@@ -1180,7 +1212,7 @@ export const hardenedSandboxEvaluate = (
       } catch {
         parsed = null
       }
-      if (!parsed || parsed.protocol !== 'https:' || !allowedHostSet.has(parsed.hostname.toLowerCase())) {
+      if (!parsed || parsed.protocol !== 'https:' || isPrivateOrLoopbackHost(parsed.hostname) || !allowedHostSet.has(parsed.hostname.toLowerCase())) {
         pushViolation('egress-host-refused')
         break
       }

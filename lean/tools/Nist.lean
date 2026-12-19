@@ -552,6 +552,141 @@ private def crossVerifyUrl (dom : String) : String :=
     , ("installedPluginSuites", .num installedPluginSuiteCount)
     , ("witnesses", Json.arr (#["Nist.lab_disciplines_complete"].map .str)) ]
 
+  -- Read committed NIST ACVP pins, Lean vector receipts, catalog entries, and port files directly in Lean
+  let isHex64 (s : String) : Bool :=
+    s.length == 64 && s.toList.all (fun c => ('0' ≤ c && c ≤ '9') || ('a' ≤ c && c ≤ 'f'))
+  let acvpRaw ← IO.FS.readFile ("vectors" / "nist" / "acvp.json")
+  let acvpJson ← match Json.parse acvpRaw with
+    | .ok j => pure j
+    | .error err => throwError s!"failed to parse vectors/nist/acvp.json: {err}"
+  let acvpCommit := (acvpJson.getObjValAs? String "commit").toOption.getD ""
+  let acvpFilesObj ← match acvpJson.getObjVal? "files" with
+    | .ok (.obj m) => pure m
+    | _ => throwError "vectors/nist/acvp.json missing files object"
+  let mut pinnedIds : Array String := #[]
+  let mut invalidPins : Array String := #[]
+  for (id, val) in acvpFilesObj.toArray do
+    pinnedIds := pinnedIds.push id
+    let src := (val.getObjValAs? String "source").toOption.getD ""
+    let bytes := (val.getObjValAs? Nat "bytes").toOption.getD 0
+    let sha := (val.getObjValAs? String "sha256").toOption.getD ""
+    let file := (val.getObjValAs? String "file").toOption.getD ""
+    unless src.startsWith "https://" && bytes > 0 && isHex64 sha && !file.isEmpty do
+      invalidPins := invalidPins.push id
+  pinnedIds := pinnedIds.qsort (· < ·)
+  invalidPins := invalidPins.qsort (· < ·)
+
+  let extractQuotedAfter (line prefixStr : String) : Option String :=
+    let trimmed := line.trimAscii.toString
+    if trimmed.startsWith prefixStr then
+      let rest := (trimmed.drop prefixStr.length).toString
+      let value := (rest.takeWhile (· != '"')).toString
+      some value
+    else none
+
+  let receiptsRaw ← IO.FS.readFile ("lean" / "vectors" / "receipts.json")
+  let mut attestedSources := 0
+  let mut okSources := 0
+  let mut provedCases := 0
+  let mut receiptHandles : Std.HashSet String := {}
+  let mut productStats : Std.HashMap String (Nat × Nat) := {}
+  let mut curProduct := ""
+  let mut curOk := false
+  let mut curHasReceipt := false
+  let mut inCases := false
+  for line in receiptsRaw.splitOn "\n" do
+    let tr := line.trimAscii.toString
+    if tr.startsWith "\"product\": \"" then
+      if let some p := extractQuotedAfter tr "\"product\": \"" then
+        curProduct := p
+        curOk := false
+        curHasReceipt := false
+    else if tr == "\"cases\": [" then
+      inCases := true
+    else if inCases && (tr == "]," || tr == "]") then
+      inCases := false
+    else if inCases && tr.startsWith "\"" then
+      provedCases := provedCases + 1
+    else if tr == "\"ok\": true," || tr == "\"ok\": true" then
+      curOk := true
+    else if tr.startsWith "\"receipt\": \"" then
+      if let some recUuid := extractQuotedAfter tr "\"receipt\": \"" then
+        attestedSources := attestedSources + 1
+        if curOk then okSources := okSources + 1
+        if recUuid.length >= 8 then
+          receiptHandles := receiptHandles.insert ((recUuid.take 8).toString)
+        let (tot, okCnt) := productStats.getD curProduct (0, 0)
+        productStats := productStats.insert curProduct (tot + 1, okCnt + (if curOk then 1 else 0))
+        curHasReceipt := true
+
+  let attestedProducts : Array String :=
+    (productStats.toList.toArray.filter (fun (_, (tot, okCnt)) => tot > 0 && tot == okCnt)).map (·.1)
+      |>.qsort (· < ·)
+  let unattestedPinnedFiles : Array String :=
+    pinnedIds.filter (fun id => !attestedProducts.contains id)
+
+  let catalogRaw ← IO.FS.readFile ("lean" / "vectors" / "receipts" / "catalog.json")
+  let mut catalogTcIds := 0
+  for line in catalogRaw.splitOn "\n" do
+    if line.startsWith " \"" then
+      catalogTcIds := catalogTcIds + 1
+
+  let portEntries ← System.FilePath.readDir ("lean" / "vectors" / "port")
+  let ports : Array String :=
+    (portEntries.filterMap fun e =>
+      if e.fileName.endsWith ".lean" then some ((e.fileName.dropEnd 5).toString) else none).qsort (· < ·)
+
+  let portPrefixes : String → List String
+    | "AesGcm" => ["ACVP-AES-GCM"]
+    | "Ecdsa" => ["ECDSA-", "DetECDSA-"]
+    | "Ed25519" => ["EDDSA-"]
+    | "Ed448" => ["ED448-"]
+    | "Lms" => ["LMS-"]
+    | "MlDsa" => ["ML-DSA-"]
+    | "MlKem" => ["ML-KEM-"]
+    | "Sha512" => ["SHA2-384", "SHA2-512-1"]
+    | "XWing" => ["X-WING-", "xwing-"]
+    | other => [other]
+
+  let unprovedPorts : Array String :=
+    ports.filter fun port =>
+      let prefixes := portPrefixes port
+      !attestedProducts.any (fun prod => prefixes.any (fun p => prod.startsWith p))
+
+  let allPortPrefixes : List String := ports.toList.flatMap portPrefixes
+  let familyOfPin (id : String) : Option String :=
+    if id == "CODATA-2022-allascii" || id == "nobel-2.1-physics" || id == "gcmtestvectors" then none
+    else if id.startsWith "SLH-DSA-" then some "SLH-DSA"
+    else if id.startsWith "HMAC-" then some "HMAC"
+    else if id.startsWith "PBKDF-" then some "PBKDF"
+    else if id.startsWith "XECDH-" then some "XECDH"
+    else if id.startsWith "SHA3-" then some "SHA3"
+    else if id.startsWith "SHAKE-" then some "SHAKE"
+    else if id.startsWith "SHA2-224" || id.startsWith "SHA2-256" || id.startsWith "SHA2-512-224" || id.startsWith "SHA2-512-256" then some "SHA2-256-family"
+    else none
+  let mut unportedFamiliesSet : Array String := #[]
+  for id in pinnedIds do
+    if !allPortPrefixes.any (fun p => id.startsWith p) then
+      if let some fam := familyOfPin id then
+        unless unportedFamiliesSet.contains fam do
+          unportedFamiliesSet := unportedFamiliesSet.push fam
+  unportedFamiliesSet := unportedFamiliesSet.qsort (· < ·)
+
+  let acvpLeanReceiptsSpec := Json.mkObj
+    [ ("commit", .str acvpCommit)
+    , ("pinnedFiles", .num pinnedIds.size)
+    , ("invalidPins", Json.arr (invalidPins.map .str))
+    , ("attestedSources", .num attestedSources)
+    , ("okSources", .num okSources)
+    , ("uniqueReceiptHandles", .num receiptHandles.size)
+    , ("provedCases", .num provedCases)
+    , ("catalogTcIds", .num catalogTcIds)
+    , ("attestedProducts", Json.arr (attestedProducts.map .str))
+    , ("unattestedPinnedFiles", Json.arr (unattestedPinnedFiles.map .str))
+    , ("ports", Json.arr (ports.map .str))
+    , ("unprovedPorts", Json.arr (unprovedPorts.map .str))
+    , ("unportedAcvpFamilies", Json.arr (unportedFamiliesSet.map .str)) ]
+
   let text := "\n".intercalate (
     [ "// GENERATED by lake run index from Qpu.General.Nist. Do not edit: Lean is the author and the kernel decides."
     , "/** The sixteen live paginated public NIST registries ported into QPU from Qpu.General.Nist. */"
@@ -596,6 +731,8 @@ private def crossVerifyUrl (dom : String) : String :=
     , s!"export const CNSA3_CLEAN_AUDIT_SPEC = {cnsa3CleanAuditSpec.compress} as const"
     , "/** NIST ACVP vector coverage bounds proved via decide +kernel in Qpu.General.Nist. */"
     , s!"export const NIST_VECTOR_COVERAGE_SPEC = {nistVectorCoverageSpec.compress} as const"
+    , "/** Real committed NIST ACVP pins and Lean kernel vector receipts read directly from disk at Lean index time. */"
+    , s!"export const NIST_ACVP_LEAN_RECEIPTS = {acvpLeanReceiptsSpec.compress} as const"
     , "/** FIPS 140-3 CMVP/CSTL readiness, FSM, entropy health, and SP 800-208 NV counter bounds proved via decide +kernel in Qpu.General.Nist. */"
     , s!"export const FIPS_140_3_SPEC = {fips140_3Spec.compress} as const"
     , "/** Universal lab disciplines and installed Antigravity plugin suite registry proved via decide +kernel in Qpu.General.Nist. */"

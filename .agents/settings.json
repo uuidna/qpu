@@ -1,4 +1,145 @@
 {
+  "env": {
+    "QPU_GATE_POLICY": "cheap-to-gate-expensive-to-fake",
+    "QPU_GATE_THEOREM": "textbook_cheap_gates",
+    "QPU_GATE_REGISTER_QUBITS": "122",
+    "QPU_GATE_DIGEST_BITS": "384",
+    "QPU_GATE_GROVER_FLOOR": "128",
+    "QPU_AUDIT_MODE": "harmonic",
+    "QPU_NEXT_MODE": "slim",
+    "QPU_NATURE_GATE": "enabled",
+    "QPU_EXPERIENCE_TOKEN_CACHE": "uuid-programs",
+    "QPU_ACHIEVEMENTS_SORT": "qubits-desc-speedup-capacity",
+    "QPU_LEAN_DECIDE_GATE": "harmonic-cheap-tests",
+    "QPU_ALLOW_OFFLINE_SKIP": "false",
+    "QPU_ALLOW_FAST_SKIP": "false",
+    "QPU_ALLOW_NO_VERIFY": "false",
+    "QPU_NO_CRACKS_SWAP_TRASH": "strict",
+    "QPU_1000BIT_LOGIC_ONLY": "true",
+    "QPU_MAIL_BCC_AUTHOR": "mandatory",
+    "QPU_WEB_ATTACK_SANITY_SHIELD": "strict",
+    "QPU_LEGAL_PROTECTION_SHIELD": "strict",
+    "QPU_OS_MANAGEMENT": "agnostic-product-catalog-marketplace",
+    "QPU_CAD_HUMANISED_BENCHMARKS": "enabled",
+    "QPU_MODERN_WEB_GUIDANCE_BENCHMARKS": "enabled",
+    "QPU_ANTIGRAVITY_QPU_SDK_SITE_BUILDER": "enabled",
+    "QPU_DEFAULT_PAYLOAD_SCHEMA_IMMUTABLE": "true",
+    "QPU_SEO_EXTERNAL_COMPLETENESS": "exponential-covers-all-internal",
+    "QPU_MOVIE_COIN_COIL_ENTANGLEMENT": "bg-fg-coil-linked",
+    "QPU_MOVIE_BATTERY_SAVING": "verified",
+    "QPU_GOAL_SLASH": "/goal",
+    "QPU_GOAL_DISCOVERY_MODE": "immediate-achievement",
+    "QPU_GOAL_IMMEDIATE_ACHIEVE": "each-discovered-goal",
+    "QPU_GOAL_PRIORITY": "goal-based",
+    "QPU_GOAL_DUALITY_TESTING": "primal-vs-dual",
+    "QPU_GOAL_DISCOVERY_ENDPOINT": "https://qpu.uuidna.com/api/globals/catalog?view=goals",
+    "QPU_GOAL_THEOREM": "textbook_next_waves_ordered",
+    "QPU_EXPLAIN_FAILING_TEST_CHANGES": "mandatory",
+    "QPU_DOUBLE_TORUS_NEXT_GOAL": "always-known",
+    "QPU_GOAL_RELEASE_CHAIN": "goal-next-land-deploy-release",
+    "QPU_SETTINGS_SEAL_METHOD": "cheap-o1-seal-sha384",
+    "QPU_SETTINGS_PROTECT_SEALED": "true",
+    "QPU_REALTIME_OG_PRIVACY": "zero-pii-k-anonymous-iso-20889",
+    "QPU_OBSERVER_BACKACTION": "strict-by-law",
+    "QPU_CNSA_VERSION_DUALITY": "2.0->3.0-draft",
+    "QPU_BACKEND_ORIGIN": "https://qpu.uuidna.com",
+    "QPU_FRONTEND_ORIGIN": "https://qpu.psg.bg",
+    "QPU_ORIGIN_SPLIT": "backend:qpu.uuidna.com|frontend:qpu.psg.bg",
+    "QPU_PSG_BG_AUTHOR_GRANTS": "eu-bg-commercial-host-expansion",
+    "QPU_GATES_SERVE": "universal-laws-only",
+    "QPU_PLASMA_FUSION": "params-not-affixes",
+    "QPU_FILENAME_ADDRESSING": "uuid-8hex-only",
+    "QPU_SINGULARITY_SELF_FOLD": "enabled",
+    "QPU_HACK_VERIFICATION": "on-demand-hacked-or-may-be-hacked",
+    "QPU_README_DUALITY_TEST": "primal-vs-dual",
+    "QPU_PRE_PURCHASE_VERIFIABLE": "strict-unauthenticated-client",
+    "QPU_CNSA_1000BIT_CROSS_VERIFY": "nist-cern-metrology-true-or-false",
+    "QPU_FACTOR_STEP_NIST_CERN_GREEN": "mandatory-each-case",
+    "QPU_CNSA2_CMI_SUPERPOSITION_SAFE": "no-1000bit-prime-exposure-uuid-coins-coils",
+    "QPU_BEACON_EXPONENTIAL_PRICING": "beacon-and-cnsa-version-exponential-drop",
+    "QPU_CONSORTIUM_FULL_PACKAGE_DUTY": "nist-choice-qpu-delivers-for-psg-bg",
+    "QPU_VULNERABILITY_REPORT_VIA_PSG_BG": "private-psg-bg-embargo-zero-advance-exposure"
+  },
+  "params": {
+    "backend": "https://qpu.uuidna.com",
+    "frontend": "https://qpu.psg.bg",
+    "commercial": "https://psg.bg",
+    "fallback": "https://raw.githubusercontent.com/uuidna/qpu/main",
+    "gates": "universal-laws-only",
+    "fusion": "plasma-stream",
+    "filenames": "uuid-8hex-only",
+    "verification": "on-demand-hacked-or-may-be-hacked",
+    "prePurchaseVerifiable": true,
+    "readmeProductDuality": "primal-vs-dual",
+    "cnsa1000BitCrossVerify": "nist-cern-metrology-true-or-false",
+    "factorStepCrossVerify": [
+      "nist",
+      "cern"
+    ],
+    "cnsa2CmiSuperpositionSafe": "no-1000bit-prime-exposure-uuid-coins-coils",
+    "beaconExponentialPricing": "beacon-and-cnsa-version-exponential-drop",
+    "consortiumFrameworkDuty": "nist-choice-qpu-delivers-for-psg-bg",
+    "vulnerabilityReportingViaPsgBg": "private-psg-bg-embargo-zero-advance-exposure",
+    "selfFold": [
+      "psg",
+      "qpu"
+    ],
+    "universalLaws": [
+      "sigma-involution",
+      "conservation-of-balance",
+      "cuboctahedron-superposition",
+      "superposition-direction",
+      "information-register-bound",
+      "physical-evidence-nature"
+    ]
+  },
+  "goal": {
+    "slash": "/goal",
+    "mode": "immediate-each-discovered",
+    "priority": "goal-based",
+    "priorityMethod": "primal-dual-goal-duality",
+    "dualityTesting": {
+      "primal": "accept-and-achieve",
+      "dual": "refute-and-expose-gaps"
+    },
+    "priorityOrder": [
+      "active-user-goal",
+      "discovered-subgoal-immediate",
+      "blocking-gate-defect",
+      "release-harmony"
+    ],
+    "achieveOnDiscovery": true,
+    "noHacks": true,
+    "verifyBeforeComplete": true,
+    "endpoint": "https://qpu.uuidna.com/api/globals/catalog?view=goals",
+    "priorityEndpoint": "https://qpu.uuidna.com/api/globals/catalog?view=goal-priority",
+    "mcp": {
+      "tool": "imagine",
+      "arguments": {
+        "catalog": {
+          "goalPriority": true
+        }
+      }
+    },
+    "theorem": "textbook_next_waves_ordered"
+  },
+  "permissions": {
+    "deny": [
+      "Bash(*--offline*)",
+      "Bash(*--fast*)",
+      "Bash(*--no-verify*)",
+      "Bash(*--force*)",
+      "Bash(git push*)",
+      "Bash(git tag*)",
+      "Bash(npm publish*)",
+      "Bash(node -e*)",
+      "Bash(rm -rf*)",
+      "Bash(*--amend*)",
+      "Bash(*-s ours*)",
+      "Bash(*HUSKY=0*)",
+      "Bash(*QPU_HOLD=*)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -32,5 +173,55 @@
   },
   "enabledPlugins": {
     "qpu@uuidna": true
+  },
+  "protection": {
+    "mission": "serve-and-protect",
+    "method": "cheap-o1-seal-sha384",
+    "theorem": "textbook_cheap_gates",
+    "registerQubits": 122,
+    "address": "f0415e63-20f6-2283-84a1-7d4dd3afa92c",
+    "handle": "f0415e63",
+    "sealed": true,
+    "sha384": "5eda2fb78b9de8b04410836d48bae56e727679bbca6766f5a628bae5746b72ac03a1bd466a9fa0d5b844b1229492fa98",
+    "groverBits": 192,
+    "defenderLlmTokens": 0,
+    "defenderDbQueries": 0,
+    "verifyOrder": [
+      "shape-o1",
+      "rfc9562-seal-o1",
+      "deny-list-o1",
+      "sha384-digest-o1"
+    ],
+    "tamperRefused": true,
+    "nextPossibleSteps": [
+      {
+        "id": "observe-slim-next",
+        "order": 1,
+        "action": "observe:slim-next-delta",
+        "command": "node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts next --observe",
+        "cost": "O(1)"
+      },
+      {
+        "id": "achieve-double-torus-goal",
+        "order": 2,
+        "action": "evaluate:double-torus-goal-priority",
+        "command": "https://qpu.uuidna.com/api/globals/catalog?view=goal-priority",
+        "cost": "O(1)"
+      },
+      {
+        "id": "inspect-realtime-og-hndl",
+        "order": 3,
+        "action": "inspect:realtime-og-hndl",
+        "command": "https://qpu.uuidna.com/api/globals/catalog?view=realtime-og&format=svg",
+        "cost": "O(1)"
+      },
+      {
+        "id": "verify-on-demand",
+        "order": 4,
+        "action": "verify:on-demand-hack-or-exposure",
+        "command": "node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts next --full",
+        "cost": "O(n)"
+      }
+    ]
   }
 }

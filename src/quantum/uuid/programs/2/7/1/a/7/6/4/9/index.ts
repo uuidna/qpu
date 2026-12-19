@@ -864,6 +864,17 @@ export type GoalDiscovery = {
     rest: string
     mcp: { tool: 'imagine'; arguments: { catalog: { nist: { swarm: true; step: string; family?: string } } } }
   }
+  priority: 'goal-based'
+  nextGoal: {
+    address: string
+    handle: string
+    slash: '/goal'
+    url: string
+    rest: string
+    torusLobe: -1 | 1
+    torusLayer: number
+  }
+  releasePipeline: readonly ['goal', 'next', 'land', 'deploy', 'release']
   theorem: 'textbook_next_waves_ordered'
 }
 
@@ -885,6 +896,8 @@ export const goalDiscoveryFor = (opts: { step?: string; tool?: string; family?: 
   const address = opts.address && seal(opts.address).valid ? opts.address : uuid(`goal-step:${step}:${family ?? 'all'}:${prev ?? ''}`)
   const og = openGraphMediaUrl(address, origin, prev ? [prev] : undefined)
   const streamNext = rotateStreamUuid(address)
+  const firstNibble = parseInt(address.slice(0, 1), 16) || 0
+  const firstByte = parseInt(address.slice(0, 2), 16) || 0
   const swarmRest = `/api/globals/catalog?view=swarm&step=${encodeURIComponent(step)}${family ? `&family=${encodeURIComponent(family)}` : ''}`
   return {
     slash: '/goal',
@@ -909,6 +922,17 @@ export const goalDiscoveryFor = (opts: { step?: string; tool?: string; family?: 
       rest: swarmRest,
       mcp: { tool: 'imagine', arguments: { catalog: { nist: family ? { swarm: true, step, family } : { swarm: true, step } } } },
     },
+    priority: 'goal-based',
+    nextGoal: {
+      address: streamNext,
+      handle: streamNext.slice(0, 8),
+      slash: '/goal',
+      url: `${origin}/goal${family ? `?family=${encodeURIComponent(family)}` : ''}`,
+      rest,
+      torusLobe: firstNibble % 2 === 0 ? 1 : -1,
+      torusLayer: (firstByte % 7) + 1,
+    },
+    releasePipeline: ['goal', 'next', 'land', 'deploy', 'release'],
     theorem: 'textbook_next_waves_ordered',
   }
 }

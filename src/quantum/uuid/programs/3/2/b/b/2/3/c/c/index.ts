@@ -6,7 +6,7 @@ import { PROSE } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import type { WILLOW } from '../../../../../../../../f/7/e/3/6/2/f/6/index.ts'
 import { QUANTUM_ECHOES } from '../../../../../../../../a/7/e/6/0/d/5/7/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
-import { fullRegisterCapacity } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { fullRegisterCapacity, openGraphMediaUrl, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { getCss } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { SHADCN_COMPONENTS } from '../../../../../../../../shadcn/index.ts'
 import { auditZeroManualOverrides } from '../../../../../../../../shadcn/create/index.ts'
@@ -603,7 +603,7 @@ export const auditStrictShadcnWidgets = () => {
     clayProductsWidget: clayWidget({ products: [{ title: 'P', taxonomy: ['t'], variants: [1], variations: [1], price: { coins: 1, superposition: 2 } }], total: 1 }),
     ledgerWidget: ledgerWidget({ total: 1, held: 1, witnessed: 1, underclaimed: 0, cost: '0 qubits', rows: [{ witness: 'w', claimed: 'c', status: 'served', aspects: [{ via: 'lean', theorem: 'textbook_ui_deterministic', example: null }], next: null }] }),
     verifyWidget: verifyWidget({ uuid: '00000000-0000-0000-0000-000000000000', valid: sampleOk, decided: 1, cost: '0 qubits', checks: [{ check: 'seal', passed: sampleOk, evidence: 'valid' }] }),
-    verifyAnimationWidget: verifyWidget({ phase: 'animation-verify', mode: 'verified', verified: 1, total: 1, cracked: 0, periodMs: 3888, holds: sampleOk, svg: '<svg role="img" aria-label="10D core"><title>10D core</title></svg>', cracks: [] }),
+    verifyAnimationWidget: verifyWidget({ phase: 'animation-verify', mode: 'verified', verified: 1, total: 1, cracked: 0, periodMs: 3888, holds: sampleOk, svg: `<img data-qpu-og-img="true" src="${openGraphMediaUrl(uuid('3/2/b/b/2/3/c/c:verifyAnimationWidget'))}" alt="QPU 10D CAD" width="1200" height="630" loading="lazy" decoding="async" />`, cracks: [] }),
     flowWidget: flowWidget({ phase: 'servers', query: 'qpu', serverList: [{ name: 'qpu', description: 'QPU MCP', version: '1.1.1', remotes: [{ url: 'https://qpu.uuidna.com/api/mcp' }], packages: [], install: { arguments: { install: { name: 'qpu', url: 'https://qpu.uuidna.com/api/mcp' } } } }], checks: [{ id: 'c', passed: sampleOk, evidence: 'ok' }] }),
     apisWidget: apisWidget({ phase: 'shadcn', shadcn: { items: 65, found: 65, add: 'npx shadcn@latest add accordion', view: [{ name: 'accordion', type: 'registry:ui', url: 'https://ui.shadcn.com/r/accordion.json', address: '00000000-0000-0000-0000-000000000000' }] } }),
   }
@@ -669,4 +669,22 @@ export const auditStrictShadcnWidgets = () => {
     byWidget,
     samples,
   }
+}
+
+/** Render human-speaker CAD AP242 disclosure widget with accessible controls and zero manual overrides. */
+export const humanSpeakerWidget = (d: {
+  speaker: { agent: string; model: string; role: string }
+  cadIdentity: { standard: string; stepSha256: string; viewerTool?: string; advancedFaces?: number }
+  plugin?: string
+  prompt?: string
+}): string => {
+  const plug = d.plugin ?? '@[plugin:cad]'
+  const popId = 'qpu-speaker-cad-pop'
+  const ctrl = s.form([
+    s.field(`${s.label('Prompt', { for: 'qpu-hs-prompt' })}${s['input-group'](`<input id="qpu-hs-prompt" type="text" data-slot="input" aria-label="Speaker prompt" value="${escape(d.prompt ?? '')}" />`)}`),
+    s.field(`${s.label('Token', { for: 'qpu-hs-secret' })}${s['input-group'](`<input id="qpu-hs-secret" type="password" data-slot="input" aria-label="Speaker secret" data-agent-secret="true" value="redacted" />`)}`),
+    s['button-group'](`<button type="button" data-slot="button" data-shadcn="button" popovertarget="${popId}">${escape(plug)}</button><button type="button" data-slot="button" data-shadcn="button" data-agent-confirm="Confirm">Confirm</button>`),
+  ].join(''), { action: '/api/globals/catalog', method: 'get' })
+  const pop = `<div id="${popId}" popover="auto" data-slot="popover" data-shadcn="popover"><code>${escape(d.cadIdentity.standard)}</code> · <code>${escape(d.cadIdentity.stepSha256)}</code></div>`
+  return stack([cards([['Agent', d.speaker.agent], ['Model', d.speaker.model], ['Role', d.speaker.role], ['CAD', `${plug} ${d.cadIdentity.standard}`]]), ctrl, pop])
 }

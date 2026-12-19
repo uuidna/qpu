@@ -9,6 +9,7 @@ import { TOOLBOXES } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
 import { WEBSITE_CLIENT } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
+import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 
 const leadsIndex = (args: Record<string, unknown>) => { const r = call('textbook', { scripts: { leadsIndex: args } }); if (r.error) throw new Error(r.error.message); return r.result!.structuredContent }
 const rowsOf = (text: string) => {
@@ -33,7 +34,7 @@ test('one call of the leads door deposits a new lead into the record and keeps e
 const root = join(import.meta.dirname, '..', '..', '..', '..', '..', '..', '..', '..', '..', '..', '..', '..')
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: one source writes the plugin of every harness, each naming the hosted MCP server in its own key, every skill a real folder of skills/, and the files in the tree are the generator's output. */
-test('one source writes the plugin of every harness, each naming the hosted MCP server in its own key, every skill a real folder of skills/, and the files in the tree are the generator\'s output', () => {
+test('one source writes the plugin of every harness, each naming the hosted MCP server in its own key, every skill a real folder of skills/, and the files in the tree are the generator\'s output', async () => {
   const skills = qpuSkills(TOOLBOXES), { files } = skills, text = (p: string) => files.find((f) => f.path === p)!.text
   const read = (p: string) => JSON.parse(text(p))
   // the Claude plugin has a root of its own, where no .mcp.json of the repository's reaches it, and the same skills
@@ -78,11 +79,102 @@ test('one source writes the plugin of every harness, each naming the hosted MCP 
   assert.deepEqual(Object.keys(settings.hooks).sort(), ['PreToolUse', 'SessionStart'])
   assert.equal(settings.hooks.PreToolUse[0].matcher, 'Edit|Write|MultiEdit|NotebookEdit|Agent|Task|Workflow|Bash')
   const agyHooks = read(`${claudeRoot}/hooks.json`), wsHooks = read('.agents/hooks.json')
-  assert.equal(agyHooks['qpu-gate'].enabled, false)
+  assert.equal(agyHooks['qpu-gate'].enabled, true)
   assert.equal(agyHooks['qpu-gate'].PreToolUse[0].matcher, 'write_file|edit_file|run_command|invoke_subagent|run_workflow')
   assert.ok(agyHooks['qpu-session'].SessionStart[0].command.includes('--antigravity'))
-  assert.equal(wsHooks['qpu-gate'].enabled, false)
+  assert.equal(wsHooks['qpu-gate'].enabled, true)
   assert.ok(wsHooks['qpu-session'].SessionStart[0].command.includes('../src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts'))
+  assert.equal(settings.env.QPU_GATE_POLICY, 'cheap-to-gate-expensive-to-fake')
+  assert.equal(settings.env.QPU_GATE_THEOREM, 'textbook_cheap_gates')
+  assert.equal(settings.env.QPU_GATE_DIGEST_BITS, '384')
+  assert.equal(settings.env.QPU_GATE_GROVER_FLOOR, '128')
+  assert.equal(settings.env.QPU_AUDIT_MODE, 'harmonic')
+  assert.equal(settings.env.QPU_NEXT_MODE, 'slim')
+  assert.equal(settings.env.QPU_NATURE_GATE, 'enabled')
+  assert.equal(settings.env.QPU_EXPERIENCE_TOKEN_CACHE, 'uuid-programs')
+  assert.equal(settings.env.QPU_ACHIEVEMENTS_SORT, 'qubits-desc-speedup-capacity')
+  assert.equal(settings.env.QPU_LEAN_DECIDE_GATE, 'harmonic-cheap-tests')
+  assert.equal(portable.gate.policy, 'cheap-to-gate-expensive-to-fake')
+  assert.equal(portable.gate.natureCompliance, 'insane-experience-self-healing-token-uuid-cache')
+  assert.equal(portable.gate.thousandBitSurface, '2^999+1-solved-prime-factors-qubits-speedup')
+  assert.ok(String(portable.gate.endpoints.healInsane).endsWith('/api/globals/catalog?view=heal-insane'))
+  assert.ok(String(portable.gate.endpoints.achievements).endsWith('/api/globals/catalog?view=achievements'))
+  assert.ok(String(portable.gate.endpoints.programPatterns).endsWith('/api/globals/catalog?view=program-patterns'))
+  assert.ok(String(portable.gate.endpoints.harmonicPrompts).endsWith('/api/globals/catalog?view=harmonic-prompts'))
+  assert.ok(String(portable.gate.endpoints.leanDecideGate).endsWith('/api/globals/catalog?view=lean-decide-gate'))
+  assert.equal(portable.suggestedPrompts.length, 3)
+  for (const sp of portable.suggestedPrompts) {
+    assert.ok(THEOREMS.some((t) => String(sp).startsWith(`${t.key}|`)), `expected Lean-decided prompt, got ${sp}`)
+  }
+  assert.equal(agy.gate.theorem, 'textbook_cheap_gates')
+  assert.equal(claude.gate.digestBits, 384)
+  assert.equal(market.plugins[0].gate.groverFloorBits, 128)
+  assert.equal(read('.agents/plugins/marketplace.json').plugins[0].policy.gate.auditMode, 'harmonic')
+  assert.equal(read('.cursor-plugin/marketplace.json').plugins[0].gate.nextMode, 'slim')
+  assert.equal(read('.cursor-plugin/marketplace.json').plugins[0].gate.goalPriority, 'goal-based')
+  assert.equal(read('.cursor-plugin/marketplace.json').plugins[0].gate.goalDualityTesting, true)
+  assert.equal(read('.cursor-plugin/marketplace.json').plugins[0].gate.goalDiscoveryImmediateAchievement, true)
+  assert.equal(read('.cursor-plugin/marketplace.json').plugins[0].gate.movieBatterySavingVerified, true)
+  assert.equal(read('.cursor-plugin/marketplace.json').plugins[0].gate.noHacks, true)
+  assert.equal(settings.goal.slash, '/goal')
+  assert.equal(settings.goal.priority, 'goal-based')
+  assert.equal(settings.goal.priorityMethod, 'primal-dual-goal-duality')
+  assert.equal(settings.goal.achieveOnDiscovery, true)
+  assert.equal(settings.env.QPU_GOAL_PRIORITY, 'goal-based')
+  assert.equal(settings.env.QPU_GOAL_DUALITY_TESTING, 'primal-vs-dual')
+  assert.equal(settings.env.QPU_GOAL_IMMEDIATE_ACHIEVE, 'each-discovered-goal')
+  assert.equal(settings.env.QPU_ALLOW_OFFLINE_SKIP, 'false')
+  assert.equal(settings.env.QPU_SETTINGS_PROTECT_SEALED, 'true')
+  assert.equal(settings.env.QPU_README_DUALITY_TEST, 'primal-vs-dual')
+  assert.equal(settings.env.QPU_PRE_PURCHASE_VERIFIABLE, 'strict-unauthenticated-client')
+  assert.equal(settings.env.QPU_CNSA_1000BIT_CROSS_VERIFY, 'nist-cern-metrology-true-or-false')
+  assert.equal(settings.env.QPU_FACTOR_STEP_NIST_CERN_GREEN, 'mandatory-each-case')
+  assert.equal(settings.env.QPU_CNSA2_CMI_SUPERPOSITION_SAFE, 'no-1000bit-prime-exposure-uuid-coins-coils')
+  assert.equal(settings.env.QPU_BEACON_EXPONENTIAL_PRICING, 'beacon-and-cnsa-version-exponential-drop')
+  assert.equal(settings.env.QPU_CONSORTIUM_FULL_PACKAGE_DUTY, 'nist-choice-qpu-delivers-for-psg-bg')
+  assert.equal(settings.env.QPU_VULNERABILITY_REPORT_VIA_PSG_BG, 'private-psg-bg-embargo-zero-advance-exposure')
+  assert.equal(settings.params.prePurchaseVerifiable, true)
+  assert.equal(settings.params.cnsa2CmiSuperpositionSafe, 'no-1000bit-prime-exposure-uuid-coins-coils')
+  assert.equal(settings.protection.mission, 'serve-and-protect')
+  assert.equal(settings.protection.sealed, true)
+  assert.equal(settings.protection.method, 'cheap-o1-seal-sha384')
+  assert.equal(settings.protection.nextPossibleSteps.length, 4)
+  const { verifySealedSettingsViaCheapGate } = await import('./index.ts')
+  const gatePos = verifySealedSettingsViaCheapGate(settings)
+  assert.equal(gatePos.mission, 'serve-and-protect')
+  assert.equal(gatePos.holds, true)
+  assert.equal(gatePos.refused, false)
+  assert.equal(gatePos.cost.llmTokens, 0)
+  assert.equal(gatePos.cost.dbQueries, 0)
+  assert.equal(gatePos.checks.rfc9562Seal, true)
+  assert.equal(gatePos.checks.digestMatch, true)
+  assert.equal(gatePos.nextPossibleSteps[0]?.id, 'observe-slim-next')
+  // Dual tamper checks: O(1) cheap gate refuses modified env, stripped deny rule, and broken RFC 9562 nibble with guided remediation steps
+  const badEnv = verifySealedSettingsViaCheapGate({ ...settings, env: { ...settings.env, QPU_ALLOW_OFFLINE_SKIP: 'true' } })
+  assert.deepEqual([badEnv.holds, badEnv.refused], [false, true])
+  assert.ok(badEnv.nextPossibleSteps.some((s) => s.id.includes('weakened-deny-list-or-hack-env')))
+  const badDeny = verifySealedSettingsViaCheapGate({ ...settings, permissions: { deny: settings.permissions.deny.filter((d: string) => !d.includes('--no-verify')) } })
+  assert.deepEqual([badDeny.holds, badDeny.refused], [false, true])
+  assert.ok(badDeny.nextPossibleSteps.some((s) => s.id.includes('weakened-deny-list-or-hack-env')))
+  const brokenSealAddr = `${settings.protection.address.slice(0, 14)}0${settings.protection.address.slice(15)}`
+  const badSeal = verifySealedSettingsViaCheapGate({ ...settings, protection: { ...settings.protection, address: brokenSealAddr } })
+  assert.deepEqual([badSeal.holds, badSeal.refused], [false, true])
+  assert.ok(badSeal.nextPossibleSteps.some((s) => s.id.includes('invalid-rfc9562-settings-seal')))
+  for (const key of [
+    'QPU_README_DUALITY_TEST',
+    'QPU_PRE_PURCHASE_VERIFIABLE',
+    'QPU_CNSA_1000BIT_CROSS_VERIFY',
+    'QPU_FACTOR_STEP_NIST_CERN_GREEN',
+    'QPU_CNSA2_CMI_SUPERPOSITION_SAFE',
+    'QPU_BEACON_EXPONENTIAL_PRICING',
+    'QPU_CONSORTIUM_FULL_PACKAGE_DUTY',
+    'QPU_VULNERABILITY_REPORT_VIA_PSG_BG',
+  ] as const) {
+    const tamperedHardened = verifySealedSettingsViaCheapGate({ ...settings, env: { ...settings.env, [key]: 'weakened' } })
+    assert.deepEqual([tamperedHardened.holds, tamperedHardened.refused], [false, true])
+    assert.ok(tamperedHardened.violations.includes('weakened-deny-list-or-hack-env'))
+  }
+  assert.equal(registry._meta['com.uuidna/gate'].digestGroverBits, 192)
   for (const s of skills.catalogue) { assert.match(s.path, /^skills\/qpu[^/]*\/SKILL\.md$/); assert.equal(lstatSync(join(root, s.path.replace(/\/SKILL\.md$/, ''))).isDirectory(), true, s.path); for (const l of s.links) assert.equal(readlinkSync(join(root, l.path)), l.target, l.path) }
   for (const f of files.filter((f) => !f.path.endsWith('/SKILL.md'))) assert.equal(readFileSync(join(root, f.path), 'utf8'), f.text, f.path)
 })

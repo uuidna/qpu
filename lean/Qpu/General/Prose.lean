@@ -17,6 +17,7 @@ import Qpu.General.Prose.QuantumProcessingContract
 import Qpu.General.Prose.QuantumProcessingCryptoCross
 import Qpu.General.Prose.QuantumProcessingDeployed
 import Qpu.General.Prose.QuantumProcessingAccess
+import Qpu.General.Prose.QuantumProcessingAgencyShield
 import Qpu.General.Prose.QuantumProcessingAlgorithms
 import Qpu.General.Prose.QuantumProcessingAlpine
 import Qpu.General.Prose.QuantumProcessingAudit
