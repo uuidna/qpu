@@ -31,6 +31,7 @@ import {
 } from '../../../../../../../adapters/payload/codemod.ts'
 import { seconds, stamp, tick } from '../../../clock/index.ts'
 import { canonicalText, seal, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
+import { evaluateStrictProductCodemode, type ProductCertificationFault, type StrictProductCodemodeResult } from '../../../8/9/f/f/0/b/a/3/index.ts'
 import {
   CLOCK_OVERRIDE_KEYS,
   PAYLOAD_PASSWORD_HASH_ITERATIONS,
@@ -1534,6 +1535,8 @@ export type CodemodPlanResult = {
   payloadVersion: string
   codemodVersion: string
   holds: boolean
+  strictProductsOnly: boolean
+  productCodemode: StrictProductCodemodeResult
   configResult?: ConfigCodemodResult
   validationResult?: ConfigValidationReceipt
   collectionResults: CollectionCodemodResult[]
@@ -1568,6 +1571,10 @@ export const runPayloadCodemodPlan = async (input: {
   store?: QfsInMemoryStore
   clientInput?: Record<string, unknown> | null
   trustedNowMs?: number
+  strictProductsOnly?: boolean
+  words?: readonly string[]
+  productHandles?: readonly string[]
+  fault?: ProductCertificationFault
 } = {}): Promise<CodemodPlanResult> => {
   const t0 = tick()
   const authClock = resolveAuthoritativeClock({
@@ -1650,11 +1657,20 @@ export const runPayloadCodemodPlan = async (input: {
     trustedNowMs: authClock.nowMs,
   })
 
+  const productCodemode = evaluateStrictProductCodemode({
+    strictProductsOnly: input.strictProductsOnly !== false,
+    words: input.words,
+    handles: input.productHandles,
+    collections: migrationCollections.map((c) => ({ slug: c.slug, rawNonProduct: Boolean((c as Record<string, unknown>).rawNonProduct) })),
+    fault: input.fault,
+  })
+
   const holds =
     (configResult === null || configResult === undefined || configResult.valid)
     && (validationResult === null || validationResult === undefined || validationResult.valid)
     && handlerResults.every((h) => h.overrideAccess === false && h.skipProseGate === false)
     && migrationPlan.sealed
+    && productCodemode.holds
 
   const elapsedMs = Number((tick() - t0).toFixed(3))
   const receipt = uuid(canonicalText({
@@ -1672,6 +1688,8 @@ export const runPayloadCodemodPlan = async (input: {
     payloadVersion: PAYLOAD_RUNTIME_VERSION,
     codemodVersion: PAYLOAD_CODEMOD_PACKAGE_VERSION,
     holds,
+    strictProductsOnly: productCodemode.strictProductsOnly,
+    productCodemode,
     ...(configResult ? { configResult } : {}),
     ...(validationResult ? { validationResult } : {}),
     collectionResults,

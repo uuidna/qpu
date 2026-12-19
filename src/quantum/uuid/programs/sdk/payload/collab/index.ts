@@ -1,7 +1,7 @@
 // Worker-safe M4 collaboration layer: fused RBAC search-chat, hardened Lexical AST, CRDT multiplayer, and referrer-authorized redirects.
 import type { Access, AccessResult, CollectionConfig, PayloadRequest, Where } from '../../../../../../../adapters/payload/index.ts'
 import { clock, stamp } from '../../../clock/index.ts'
-import { LEAN_REGISTER, canonicalText, handleOf, openGraphMediaUrl, registerWorkerCacheReleaser, seal, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
+import { LEAN_REGISTER, canonicalText, handleOf, openGraphMediaUrl, registerWorkerCacheReleaser, seal, stamp as uuidStamp, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
 import { hex, hmacSha256, sameHex, sha256, sha384, utf8 } from '../../../9/e/8/6/7/0/6/8/index.ts'
 import { checkWitnesses, superpositionWalk } from '../../../d/7/8/3/e/4/6/3/index.ts'
 import { CNSA_CORE, ML_DSA_87, ML_KEM_1024, SLH_DSA } from '../../../4/3/a/3/9/a/e/6/index.ts'
@@ -9,7 +9,7 @@ import { AUTHOR_CLAIMS, NOVELTIES, THEOREMS, THEOREM_KEYS } from '../../../3/f/0
 import { isProtectedTestInteger } from '../../../b/1/c/2/3/6/2/1/index.ts'
 import { stripTags } from '../../../3/2/b/b/2/3/c/c/index.ts'
 import { WEBSITE_ORIGIN } from '../../../4/a/1/6/6/9/b/c/index.ts'
-import { hypersphereCoordsOf, witnessRelatedProducts } from '../../../8/9/f/f/0/b/a/3/index.ts'
+import { admitHandle, hueForDimension10D, hypersphereCoordsOf, witnessRelatedProducts } from '../../../8/9/f/f/0/b/a/3/index.ts'
 import type { TheoremSkill, TheoremTeamRole } from '../../../3/2/7/5/4/2/0/1/index.ts'
 import { bindSpeechAndAnimation, localizePayloadData } from '../i18n/index.ts'
 import { trimEdgeChar, trimLeadingChar, trimTrailingSlashes } from '../../path/index.ts'
@@ -2645,12 +2645,44 @@ export type LexicalCrdtOp = {
   cursor?: CursorPosition
 }
 
+export type RealtimeThoughtInput = {
+  actor: string
+  text?: string
+  field?: string
+  lamportClock: number
+  dim?: number
+}
+
+export type RealtimeThoughtEntry = {
+  id: string
+  handle: string
+  actor: string
+  docId: string
+  field: string
+  kind: 'edit' | 'richtext' | 'thought'
+  summary: string
+  lamportClock: number
+  stampIso: string
+  dim: number
+  hueDeg: number
+  hsl: string
+  handleColor: string
+  rgba: string
+  sku: string
+  productUrl: string
+  shared: boolean
+  sealed: boolean
+}
+
 export type CollabMultiplayerInput = {
   docId: string
   collection?: PayloadCollectionSlug
   base: Record<string, unknown>
   edits?: readonly ScalarMultiplayerEdit[]
   richTextOps?: readonly LexicalCrdtOp[]
+  thoughts?: readonly RealtimeThoughtInput[]
+  autoShareThoughts?: boolean
+  store?: QfsInMemoryStore
   locks?: Record<string, string>
   user?: RuntimeUser | null
   context?: Record<string, unknown>
@@ -2693,6 +2725,11 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
   }
   for (const op of input.richTextOps ?? []) {
     if (typeof op.lamportClock !== 'number' || !Number.isFinite(op.lamportClock) || op.lamportClock < 0) {
+      throw new Error('invalid-lamport-clock')
+    }
+  }
+  for (const th of input.thoughts ?? []) {
+    if (typeof th.lamportClock !== 'number' || !Number.isFinite(th.lamportClock) || th.lamportClock < 0) {
       throw new Error('invalid-lamport-clock')
     }
   }
@@ -2759,6 +2796,11 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
       quantumStamp: authClock.stampIso,
       rejectedClockOverrides: rejectedOverridesOf(authClock),
       durableObjectRoom: `do:MAILBOX:doc:${input.docId}`,
+      thoughtStreamRoom: `do:MAILBOX:thoughts:${input.docId}`,
+      sharedThoughts: [] as RealtimeThoughtEntry[],
+      thoughtsSavedCount: 0,
+      thoughtsPersistedToQfs: Boolean(0),
+      autoShareThoughts: Boolean(input.autoShareThoughts !== false),
       receipt,
       holds: rejectedActors.length === 0 && typeof receipt === 'symbol',
       theorem: 'textbook_payload_enterprise_pillars' as const,
@@ -2776,6 +2818,7 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
   }
 
   const activeActors = new Set<string>()
+  const acceptedThoughts: Array<{ actor: string; field: string; kind: 'edit' | 'richtext' | 'thought'; rawText: string; lamportClock: number; dim?: number }> = []
   let conflictsResolved = 0
   let prototypePollutionAttempt = false
 
@@ -2824,6 +2867,7 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
     }
     activeActors.add(edit.actor)
     setCursorDeterministic(edit.actor, edit.lamportClock, edit.cursor)
+    acceptedThoughts.push({ actor: edit.actor, field: edit.field, kind: 'edit', rawText: typeof edit.value === 'string' ? edit.value : JSON.stringify(edit.value ?? ''), lamportClock: edit.lamportClock })
 
     const prev = fieldState.get(edit.field)
     if (!prev) {
@@ -2905,6 +2949,7 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
       }
       activeActors.add(op.actor)
       setCursorDeterministic(op.actor, op.lamportClock, op.cursor)
+      acceptedThoughts.push({ actor: op.actor, field: fieldName, kind: 'richtext', rawText: typeof op.text === 'string' ? op.text : op.type, lamportClock: op.lamportClock })
 
       const nodeMap = ensureFieldMap(fieldName)
       const nid = op.nodeId?.trim() || op.opId?.trim() || `node-${op.lamportClock}-${op.actor}`
@@ -2959,12 +3004,60 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
   if (input.proseSanitizer) {
     finalMerged = input.proseSanitizer(merged, collection)
   }
+  for (const th of input.thoughts ?? []) {
+    validateLamportClock(th.lamportClock)
+    const tField = th.field?.trim() || 'thought'
+    if (isUnsafeObjectKey(tField)) {
+      prototypePollutionAttempt = true
+      rejectedActors.push({ actor: th.actor, authenticatedActor: input.user?.id ?? null, field: tField, reason: 'prototype-pollution-refused' })
+      continue
+    }
+    if (isSpoofedActor(th.actor)) {
+      rejectedActors.push({ actor: th.actor, authenticatedActor: input.user?.id ?? null, field: tField, reason: 'actor-spoofing-denied' })
+      continue
+    }
+    activeActors.add(th.actor)
+    acceptedThoughts.push({ actor: th.actor, field: tField, kind: 'thought', rawText: String(th.text ?? ''), lamportClock: th.lamportClock, dim: th.dim })
+  }
+  const autoShareThoughts = Boolean(input.autoShareThoughts !== false)
+  const thoughtMap = new Map<string, RealtimeThoughtEntry>()
+  if (Array.isArray(input.base?._sharedThoughts)) {
+    for (const prevTh of input.base._sharedThoughts) {
+      if (prevTh && typeof prevTh === 'object' && typeof (prevTh as RealtimeThoughtEntry).id === 'string') {
+        const rec = prevTh as RealtimeThoughtEntry
+        thoughtMap.set(rec.id, rec)
+      }
+    }
+  }
+  const allowed = rbacAllowed && rejectedActors.length === 0 && !prototypePollutionAttempt
+  if (allowed && autoShareThoughts) {
+    for (const item of acceptedThoughts) {
+      const summary = stripTags(String(item.rawText ?? '')).trim()
+      if (!summary) continue
+      const id = uuid(canonicalText({ phase: 'realtime-thought', docId: input.docId, actor: item.actor, field: item.field, kind: item.kind, summary, lamportClock: item.lamportClock }))
+      const dim = typeof item.dim === 'number' && item.dim >= 1 && item.dim <= 10 ? Math.trunc(item.dim) : ((Math.max(0, Math.trunc(item.lamportClock) - 1)) % 10) + 1
+      const dh = hueForDimension10D(id, dim)
+      const adm = admitHandle(id)
+      thoughtMap.set(id, { id, handle: handleOf(id), actor: item.actor, docId: input.docId, field: item.field, kind: item.kind, summary, lamportClock: item.lamportClock, stampIso: uuidStamp(id), dim: dh.dim, hueDeg: dh.hueDeg, hsl: dh.hsl, handleColor: adm.color!.hex8, rgba: adm.color!.rgba, sku: adm.sku!, productUrl: adm.product!.productUrl, shared: Boolean(1), sealed: Boolean(seal(id).valid) })
+    }
+  }
+  const sharedThoughts = [...thoughtMap.values()].sort((a, b) => a.lamportClock - b.lamportClock || a.id.localeCompare(b.id))
+  let thoughtsPersistedToQfs = Boolean(0)
+  if (allowed && autoShareThoughts && sharedThoughts.length > 0) {
+    setSafeProp(finalMerged, '_sharedThoughts', sharedThoughts)
+  }
+  if (allowed && input.store && sharedThoughts.length > 0) {
+    let bucket = input.store.collections.get(collection)
+    if (!bucket) { bucket = new Map(); input.store.collections.set(collection, bucket) }
+    bucket.set(input.docId, { id: input.docId, ...finalMerged })
+    recordQfsMutation(input.store, 'updateOne', collection, input.docId, { docId: input.docId, _sharedThoughts: sharedThoughts })
+    thoughtsPersistedToQfs = Boolean(1)
+  }
 
   const presence = activeActors.size > 0
     ? [...activeActors].sort()
     : [...new Set((input.edits ?? []).map((e) => e.actor))].sort()
-  const allowed = rbacAllowed && rejectedActors.length === 0 && !prototypePollutionAttempt
-  const receipt = uuid(canonicalText({ phase: 'multi-player', docId: input.docId, merged: finalMerged, presence, serverClock: currentServerClock }))
+  const receipt = uuid(canonicalText({ phase: 'multi-player', docId: input.docId, merged: finalMerged, presence, serverClock: currentServerClock, sharedThoughts }))
 
   return {
     phase: 'multi-player-editing' as const,
@@ -2983,6 +3076,11 @@ export const mergeCollabMultiplayerEdit = (input: CollabMultiplayerInput) => {
     quantumStamp: authClock.stampIso,
     rejectedClockOverrides: rejectedOverridesOf(authClock),
     durableObjectRoom: `do:MAILBOX:doc:${input.docId}`,
+    thoughtStreamRoom: `do:MAILBOX:thoughts:${input.docId}`,
+    sharedThoughts,
+    thoughtsSavedCount: sharedThoughts.length,
+    thoughtsPersistedToQfs,
+    autoShareThoughts,
     receipt,
     holds: Boolean(input.docId.trim().length > 0 && allowed),
     theorem: 'textbook_payload_enterprise_pillars' as const,

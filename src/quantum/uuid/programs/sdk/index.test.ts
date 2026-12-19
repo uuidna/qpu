@@ -1045,9 +1045,32 @@ test('serveSdk and serveMcp cover wallets, template install, hardware dispatch, 
   }), adminEnv)
   assert.equal(authCodemod.status, 200)
   assert.equal(authCodemod.headers.get('cache-control'), 'no-store')
+  assert.equal(authCodemod.headers.get('x-qpu-codemode-products-only'), 'strict')
   const cmJson = await authCodemod.json() as { holds: boolean; rejectedClockOverrides: string[] }
   assert.equal(cmJson.holds, true)
   assert.deepEqual(cmJson.rejectedClockOverrides, ['nowMs'])
+  const bypassHandle = await serveSdk(new Request(`${origin}/api/codemod`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ apply: true, handle: 'deadbeef' }),
+  }), adminEnv)
+  assert.equal(bypassHandle.status, 403)
+  assert.equal(bypassHandle.headers.get('x-qpu-codemode-products-only'), 'refused')
+  const bypassNonStrict = await serveSdk(new Request(`${origin}/api/codemod`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ apply: true, strictProductsOnly: false }),
+  }), adminEnv)
+  assert.equal(bypassNonStrict.status, 403)
+  assert.equal(bypassNonStrict.headers.get('x-qpu-codemode-products-only'), 'refused')
+  const thApply = await serveSdk(new Request(`${origin}/api/codemod`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ apply: true, handle: 'ddcdead7', words: ['theorem', 'theorems'] }),
+  }), adminEnv)
+  assert.equal(thApply.status, 200)
+  assert.equal(thApply.headers.get('x-qpu-handle-sku'), 'QPU-DDCDEAD7')
+  assert.equal((await thApply.json() as { holds: boolean }).holds, true)
 
   // 10. Mcp-Protocol-Version CORS header exposed by serveMcp
   const mcpOptions = await serveMcp(new Request(`${origin}/api/mcp`, { method: 'OPTIONS' }), {})
@@ -2594,4 +2617,125 @@ test('QPU-FORENSIC-WITNESS-EXPERIENCE-001: forensics asks all 14 witnesses quest
     const fRes = await serveSdk(new Request(`https://qpu.uuidna.com/api/globals/catalog?view=forensics-witnesses&fault=${fault}`))
     assert.equal(fRes.status, 403, fault)
   }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: QPU-UNREAL-CAD-001: Unreal Engine glTF 2.0, ISO STEP AP242 CAD, and ISO 26324 DOI merge into 16 hexbit variants with binary GLB export */
+test('QPU-UNREAL-CAD-001: Unreal Engine glTF 2.0, ISO STEP AP242 CAD, and ISO 26324 DOI merge into 16 hexbit variants with binary GLB export', async () => {
+  const res = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=unreal-cad'))
+  assert.equal(res.status, 200)
+  assert.ok((res.headers.get('x-qpu-unreal-cad') ?? '').startsWith('16/16:'))
+  assert.equal(res.headers.get('x-qpu-doi-standard'), 'ISO-26324')
+  const j = await res.json() as { holds: boolean; sealed: boolean; variantsCount: number; doi: { resourcesUrl: string }; parity: { stepSha256Matched: boolean; eulerInvariantHeld: boolean; all16HexbitsPresent: boolean; nonEmptyPrimitives: boolean; doiBound: boolean; witnesses14Exact: boolean }; unreal: { glb: { magic: number; version: number; jsonChunkType: number } }; witnessInterrogation: { askedCount: number; experiencedCount: number } }
+  assert.deepEqual([j.holds, j.sealed, j.variantsCount, j.doi.resourcesUrl], [true, true, 16, 'https://www.doi.org/the-identifier/resources/'])
+  assert.deepEqual([j.parity.stepSha256Matched, j.parity.eulerInvariantHeld, j.parity.all16HexbitsPresent, j.parity.nonEmptyPrimitives, j.parity.doiBound, j.parity.witnesses14Exact], [true, true, true, true, true, true])
+  assert.deepEqual([j.unreal.glb.magic, j.unreal.glb.version, j.unreal.glb.jsonChunkType], [0x46546C67, 2, 0x4E4F534A])
+  assert.deepEqual([j.witnessInterrogation.askedCount, j.witnessInterrogation.experiencedCount], [14, 14])
+  const glbRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=unreal-cad&format=glb'))
+  assert.equal(glbRes.status, 200)
+  assert.ok((glbRes.headers.get('content-type') ?? '').includes('model/gltf-binary'))
+  const buf = new Uint8Array(await glbRes.arrayBuffer())
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength)
+  assert.equal(Buffer.from(buf.slice(0, 4)).toString('ascii'), 'glTF')
+  assert.equal(dv.getUint32(4, true), 2)
+  assert.equal(Buffer.from(buf.slice(16, 20)).toString('ascii'), 'JSON')
+  const gltfRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=unreal-cad&format=gltf'))
+  assert.equal(gltfRes.status, 200)
+  const gltf = await gltfRes.json() as { asset: { version: string }; meshes: { primitives: unknown[] }[]; extensions: { KHR_materials_variants: { variants: unknown[] } } }
+  assert.equal(gltf.asset.version, '2.0')
+  assert.ok(gltf.meshes[0]!.primitives.length >= 1)
+  assert.equal(gltf.extensions.KHR_materials_variants.variants.length, 16)
+  const stepRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=unreal-cad&format=step'))
+  assert.equal(stepRes.status, 200)
+  const stepText = await stepRes.text()
+  assert.ok(stepText.includes('ISO-10303-21;') && stepText.includes('AP242'))
+  const postRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ view: 'unreal-cad', skin: 'matrix', hexbit: 5 }),
+  }))
+  assert.equal(postRes.status, 200)
+  assert.equal((await postRes.json() as { selectedHexbit: number }).selectedHexbit, 5)
+  for (const fault of ['drift-step-sha256', 'unproven-gltf-extension', 'drop-hexbit-variant', 'empty-mesh-primitives', 'silence-witness', 'strip-doi-resource']) {
+    const fRes = await serveSdk(new Request(`https://qpu.uuidna.com/api/globals/catalog?view=unreal-cad&fault=${fault}`))
+    assert.equal(fRes.status, 403, fault)
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: QPU-CF-STRESS-001 Cloudflare product adapter stress view passes 10/10 primal checks and rejects all 11 fault injections */
+test('QPU-CF-STRESS-001 Cloudflare product adapter stress view passes 10/10 primal checks and rejects all 11 fault injections', async () => {
+  const res = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=cloudflare-stress&burst=16'))
+  assert.equal(res.status, 200)
+  assert.equal(res.headers.get('x-qpu-cf-stress'), 'pass')
+  const j = await res.json() as { holds: boolean; sealed: boolean; productsTested: number; passedCount: number; failedCount: number }
+  assert.deepEqual([j.holds, j.sealed, j.productsTested, j.passedCount, j.failedCount], [true, true, 10, 10, 0])
+  const singleRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=cloudflare-stress&product=durable-object-prover-container&burst=32'))
+  assert.equal(singleRes.status, 200)
+  const sj = await singleRes.json() as { holds: boolean; productsTested: number; burst: number }
+  assert.deepEqual([sj.holds, sj.productsTested, sj.burst], [true, 1, 32])
+  const postRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ view: 'cloudflare-stress', burst: 8 }),
+  }))
+  assert.equal(postRes.status, 200)
+  assert.equal((await postRes.json() as { passedCount: number }).passedCount, 10)
+  const faults = ['assets-crash', 'cache-degraded', 'ai-binding-error', 'mailbox-rate-exceeded', 'prover-timeout', 'email-dmarc-fail', 'email-crlf-injection', 'cron-sla-breach', 'pbkdf2-exceeded', 'secret-leak', 'qfs-tamper']
+  for (const fault of faults) {
+    const fRes = await serveSdk(new Request(`https://qpu.uuidna.com/api/globals/catalog?view=cloudflare-stress&fault=${fault}`))
+    assert.equal(fRes.status, 403, fault)
+    assert.equal((await fRes.json() as { refused: boolean }).refused, true, fault)
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: QPU-PIXEL-FLOW-001 pixel-flow and strict products-only codemode enforce handle admission, endless 10D flow, and Payload Context hooks */
+test('QPU-PIXEL-FLOW-001 pixel-flow and strict products-only codemode enforce handle admission, endless 10D flow, and Payload Context hooks', async () => {
+  const okRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=pixel-flow&steps=4'))
+  assert.equal(okRes.status, 200)
+  assert.ok(okRes.headers.get('x-qpu-handle-color')?.startsWith('#'))
+  assert.ok(okRes.headers.get('x-qpu-handle-sku')?.startsWith('QPU-'))
+  const ok = await okRes.json() as { admitted: boolean; endless: boolean; nextUrl: string; frames: { dimensions10D: unknown[]; witnesses14: unknown[] }[] }
+  assert.equal(ok.admitted, true)
+  assert.equal(ok.endless, true)
+  assert.equal(ok.frames.length, 4)
+  assert.equal(ok.frames[0]!.dimensions10D.length, 10)
+  assert.equal(ok.frames[0]!.witnesses14.length, 14)
+  const nextRes = await serveSdk(new Request(ok.nextUrl))
+  assert.equal(nextRes.status, 200)
+  assert.equal((await nextRes.json() as { frames: unknown[] }).frames.length, 4)
+  for (const [bad, reason] of [['deadbeef', 'unwitnessed-handle'], ['00000000', 'degenerate-handle'], ['not-a-handle', 'invalid-handle-syntax']] as const) {
+    const fRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=pixel-flow&handle=' + bad))
+    assert.equal(fRes.status, 403, bad)
+    const fj = await fRes.json() as { admitted: boolean; reason: string }
+    assert.equal(fj.admitted, false, bad)
+    assert.equal(fj.reason, reason, bad)
+  }
+  const cmGet = await serveSdk(new Request('https://qpu.uuidna.com/api/codemod?words=product,witness,products'))
+  assert.equal(cmGet.status, 200)
+  assert.equal(cmGet.headers.get('x-qpu-codemode-products-only'), 'strict')
+  const cmData = await cmGet.json() as { strictProductsOnly: boolean; holds: boolean; contextModels: { holds: boolean }[]; certifiedProducts: { certified: boolean; efficient: boolean; compliant: boolean }[] }
+  assert.equal(cmData.strictProductsOnly, true)
+  assert.equal(cmData.holds, true)
+  assert.equal(cmData.contextModels.length, 2)
+  assert.ok(cmData.contextModels.every((m) => m.holds))
+  assert.ok(cmData.certifiedProducts.every((p) => p.certified && p.efficient && p.compliant))
+  const cmBadHandle = await serveSdk(new Request('https://qpu.uuidna.com/api/codemod?handle=deadbeef'))
+  assert.equal(cmBadHandle.status, 403)
+  const cmNonStrict = await serveSdk(new Request('https://qpu.uuidna.com/api/codemod?strictProductsOnly=false'))
+  assert.equal(cmNonStrict.status, 403)
+  const cmPost = await serveSdk(new Request('https://qpu.uuidna.com/api/codemod', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ words: ['product', 'categories'] }),
+  }))
+  assert.equal(cmPost.status, 200)
+  assert.equal((await cmPost.json() as { holds: boolean }).holds, true)
+  const thRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=pixel-flow&handle=ddcdead7&steps=2'))
+  assert.equal(thRes.status, 200)
+  assert.equal(thRes.headers.get('x-qpu-handle-color'), '#ddcdead7')
+  assert.equal(thRes.headers.get('x-qpu-handle-sku'), 'QPU-DDCDEAD7')
+  assert.equal((await thRes.json() as { admitted: boolean }).admitted, true)
+  const thCm = await serveSdk(new Request('https://qpu.uuidna.com/api/codemod?handle=ddcdead7&words=theorem,theorems'))
+  assert.equal(thCm.status, 200)
+  const thCmJson = await thCm.json() as { strictProductsOnly: boolean; holds: boolean }
+  assert.deepEqual([thCmJson.strictProductsOnly, thCmJson.holds], [true, true])
 })

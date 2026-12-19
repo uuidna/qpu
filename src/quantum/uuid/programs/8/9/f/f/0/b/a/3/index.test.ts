@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { cadInspectStep } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
-import { QPU_LOGO_DIMENSIONS, buildQuantumOsCadModel, verifyCadDimension, verifyComplete10DCad } from './index.ts'
+import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
+import { seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { QPU_LOGO_DIMENSIONS, admitHandle, buildQuantumOsCadModel, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToSkuProduct, qpuCoreLogoSvg, streamWitnessColorFlow, verifyCadDimension, verifyComplete10DCad } from './index.ts'
 
 const THEOREM_SET = new Set(THEOREMS.map((t) => t.key))
 
@@ -21,7 +23,7 @@ const assertCadDimensionWorking = (dim: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10) 
   assert.equal(primal.sealed, true)
   assert.deepEqual(primal.violations, [])
   for (const checkVal of Object.values(primal.checks)) assert.equal(checkVal, true)
-  for (const fault of ['strip-dim-svg', 'strip-dim-step', 'break-harmonic-dur', 'corrupt-step-header', 'non-finite-coord', 'tamper-dim-uuid'] as const) {
+  for (const fault of ['strip-dim-svg', 'strip-dim-step', 'break-harmonic-dur', 'corrupt-step-header', 'non-finite-coord', 'tamper-dim-uuid', 'corrupt-witness-color'] as const) {
     const dual = verifyCadDimension(dim, { fault })
     assert.equal(dual.working, false, fault)
     assert.equal(dual.sealed, false, fault)
@@ -89,4 +91,112 @@ test('Complete 10D CAD verifies all 10 working dimensions, STEP AP242 entities, 
     assert.deepEqual(broken.failedDimensions, [spec.dim], spec.id)
     assert.equal(broken.workingCount, 9, spec.id)
   }
+  const hueSteps = cadModel.dimensionSpecs.map((ds) => ds.hueStepIndex)
+  assert.equal(new Set(hueSteps).size, 10)
+  for (const ds of cadModel.dimensionSpecs) {
+    assert.equal(ds.hueDeg, ds.hueStepIndex * 22.5)
+    assert.equal(cadModel.stepAp242.includes(`hueDeg=${ds.hueDeg}`), true)
+    assert.equal(verifyCadDimension(ds.dim, { fault: 'corrupt-dim-hue' }).working, false)
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Strict handle admission enforces handle=color=SKU=product bijection, fills 14 witnessing faces, exposes 10D per pixel, and streams endlessly. */
+test('Strict handle admission enforces handle=color=SKU=product bijection, fills 14 witnessing faces, exposes 10D per pixel, and streams endlessly', () => {
+  const rootUuid = seal(LICENSE.address).valid ? LICENSE.address.toLowerCase() : uuid(LICENSE.address)
+  const adm = admitHandle(rootUuid)
+  assert.equal(adm.admitted, true)
+  assert.equal(adm.sealed, true)
+  assert.equal(adm.witnessesCount, 14)
+  assert.equal(adm.sku, 'QPU-' + adm.handle!.toUpperCase())
+  assert.equal(adm.product?.['@type'], 'Product')
+  const c = handleToColor(adm.handle!)
+  assert.equal(colorToHandle(c.pixel[0], c.pixel[1], c.pixel[2], c.pixel[3]), adm.handle)
+  const bySku = handleToSkuProduct(adm.sku!)
+  assert.equal(bySku.admitted, true)
+  assert.equal(bySku.uuid, rootUuid)
+  const logo = qpuCoreLogoSvg({ uuid: rootUuid })
+  assert.equal(logo.holds, true)
+  assert.deepEqual(logo.cracks, [])
+  assert.equal(logo.witnessColors.length, 14)
+  for (const wc of logo.witnessColors) {
+    assert.equal(logo.svg.includes('data-witness-color="' + wc.color.hex8 + '"'), true)
+    assert.equal(logo.svg.includes('data-witness-sku="' + wc.sku + '"'), true)
+  }
+  const px = exposePixelWitnessDimensions(c.pixel, { uuid: rootUuid })
+  assert.equal(px.admitted, true)
+  assert.equal(px.sealed, true)
+  assert.equal(px.pixelRoundTrip, true)
+  assert.equal(px.dimensions10D.length, 10)
+  assert.equal(px.witnesses14.length, 14)
+  const gen = streamWitnessColorFlow(rootUuid)
+  const seen = new Set<string>()
+  for (let i = 0; i < 32; i += 1) {
+    const frame = gen.next().value
+    assert.equal(frame.admitted, true)
+    assert.equal(frame.sealed, true)
+    assert.equal(frame.endless, true)
+    assert.equal(frame.stalled, false)
+    assert.equal(frame.dimensions10D.length, 10)
+    assert.equal(frame.witnesses14.length, 14)
+    seen.add(frame.handle!)
+  }
+  assert.equal(seen.size, 32)
+  const tampered = rootUuid.slice(0, 14) + 'f' + rootUuid.slice(15)
+  for (const bad of ['deadbeef', 'QPU-DEADBEEF', '#deadbeef', '00000000', 'ffffffff', 'not-a-handle', '../etc/passwd', tampered]) {
+    const denied = admitHandle(bad)
+    assert.equal(denied.admitted, false, bad)
+    assert.equal(denied.sealed, false, bad)
+    assert.equal(denied.sku, null, bad)
+    assert.equal(denied.product, null, bad)
+    assert.equal(handleToSkuProduct(bad).admitted, false, bad)
+    assert.equal(exposePixelWitnessDimensions(bad).admitted, false, bad)
+    assert.throws(() => streamWitnessColorFlow(bad).next())
+  }
+  assert.equal(exposePixelWitnessDimensions([0xde, 0xad, 0xbe, 0xef]).admitted, false)
+  assert.equal(exposePixelWitnessDimensions([0xde, 0xad, 0xbe, 0xef], { uuid: rootUuid }).reason, 'pixel-handle-mismatch')
+  const th0 = THEOREMS[0]!
+  const byThHandle = admitHandle(th0.handle)
+  assert.equal(byThHandle.admitted, true)
+  assert.equal(byThHandle.sealed, true)
+  assert.equal(byThHandle.witnessesCount, 14)
+  assert.equal(byThHandle.sku, 'QPU-' + th0.handle.toUpperCase())
+  const byThKey = admitHandle(th0.key)
+  assert.equal(byThKey.admitted, true)
+  assert.equal(byThKey.uuid, byThHandle.uuid)
+  const byThPx = exposePixelWitnessDimensions(handleToColor(th0.handle).pixel)
+  assert.equal(byThPx.admitted, true)
+  assert.equal(byThPx.dimensions10D.length, 10)
+  assert.equal(byThPx.witnesses14.length, 14)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Singular words map to Payload Context models, plurals map to products collections, and certified products prove efficiency and compliance. */
+test('Singular words map to Payload Context models, plurals map to products collections, and certified products prove efficiency and compliance', () => {
+  for (const s of ['product', 'witness', 'status', 'model']) {
+    const o = classifyWordOntology(s)
+    assert.equal(o.grammaticalNumber, 'singular', s)
+    assert.equal(o.experienceAs, 'model', s)
+    assert.equal(o.payloadLayer, 'context', s)
+  }
+  for (const p of ['products', 'witnesses', 'categories', 'models']) {
+    const o = classifyWordOntology(p)
+    assert.equal(o.grammaticalNumber, 'plural', p)
+    assert.equal(o.experienceAs, 'collection', p)
+    assert.equal(o.collectionSlug, 'products', p)
+  }
+  const rootUuid = seal(LICENSE.address).valid ? LICENSE.address.toLowerCase() : uuid(LICENSE.address)
+  const cert = certifyProductEfficiencyAndCompliance(rootUuid, { word: 'product', contextHooksExecuted: true })
+  assert.equal(cert.certified, true)
+  assert.equal(cert.efficient, true)
+  assert.equal(cert.compliant, true)
+  assert.equal(cert.sealed, true)
+  for (const fault of ['forged-handle', 'non-product-collection', 'corrupt-cad-10d', 'strip-witnesses', 'bypass-context-hooks'] as const) {
+    const bad = certifyProductEfficiencyAndCompliance(rootUuid, { fault })
+    assert.equal(bad.certified, false, fault)
+    assert.equal(bad.sealed, false, fault)
+  }
+  const cm = evaluateStrictProductCodemode({ words: ['witness', 'products'], handles: [rootUuid] })
+  assert.equal(cm.holds, true)
+  assert.equal(cm.models.length, 1)
+  assert.equal(cm.collections.length, 1)
+  assert.equal(evaluateStrictProductCodemode({ strictProductsOnly: false }).holds, false)
 })

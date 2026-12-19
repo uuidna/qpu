@@ -14,7 +14,7 @@ import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { aes256gcmDecrypt, aes256gcmEncrypt, equalBytes, hex, sha256, sha384, sha3_512, sha512, shake256, sp800_90bAptCheck, sp800_90bRctCheck, unhex, utf8, zeroizeBytes } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { VERIFIED_CLOCK } from '../../../../../../../../e/e/8/c/b/2/c/b/index.ts'
 import { CNSA_CORE, ML_DSA_87, ML_KEM_1024, SLH_DSA } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
-import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
+import { HANDLE_OF_THEOREM, THEOREMS, THEOREM_BY_HANDLE } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { theoremEvidence } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
@@ -283,6 +283,73 @@ export type Cad10DFault =
   | 'corrupt-step-header'
   | 'non-finite-coord'
   | 'tamper-dim-uuid'
+  | 'corrupt-dim-hue'
+  | 'corrupt-witness-color'
+export type HandleAdmissionReason =
+  | 'admitted'
+  | 'empty-handle'
+  | 'invalid-handle-syntax'
+  | 'unsealed-uuid'
+  | 'degenerate-handle'
+  | 'incomplete-witnesses'
+  | 'unwitnessed-handle'
+  | 'pixel-handle-mismatch'
+export type HandleColor = {
+  handle: string
+  hex8: string
+  hex6: string
+  r: number
+  g: number
+  b: number
+  a: number
+  alpha: number
+  fillAlpha: number
+  rgba: string
+  fillRgba: string
+  pixel: readonly [number, number, number, number]
+  u32: number
+  hueStepIndex: number
+  hueDeg: number
+  mirrorHueDeg: number
+}
+export type HandleSkuProduct = {
+  '@type': 'Product'
+  uuid: string
+  handle: string
+  sku: string
+  productId: string
+  slug: string
+  productUrl: string
+  apiUrl: string
+  ogImageUrl: string
+  pixelFlowUrl: string
+  color: HandleColor
+  sealed: boolean
+}
+export type HandleAdmissionResult = {
+  admitted: boolean
+  reason: HandleAdmissionReason
+  uuid: string | null
+  handle: string | null
+  sku: string | null
+  color: HandleColor | null
+  product: HandleSkuProduct | null
+  witnessesCount: number
+  sealed: boolean
+}
+export type WitnessColorFace = {
+  faceIndex: number
+  faceId: string
+  kind: 'square' | 'triangle'
+  dimRef: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+  uuid: string
+  handle: string
+  sku: string
+  productUrl: string
+  color: HandleColor
+  product: HandleSkuProduct
+  sealed: boolean
+}
 export type CadDimensionEntity = {
   dim: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
   id: string
@@ -296,6 +363,13 @@ export type CadDimensionEntity = {
   radiusMm: number
   stepEntityId: string
   svgSelector: string
+  hueStepIndex: number
+  hueDeg: number
+  mirrorHueDeg: number
+  hsl: string
+  handleColor: HandleColor
+  sku: string
+  productUrl: string
   uuid: string
   handle: string
   sealed: boolean
@@ -307,6 +381,9 @@ export type QuantumOsCadModel = {
   subject: string
   dimensions: 10
   dimensionSpecs: readonly CadDimensionEntity[]
+  witnessColors: readonly WitnessColorFace[]
+  subjectProduct: HandleSkuProduct
+  witnessFacesSvg: string
   parameters: {
     majorRadiusMm: number
     tubeRadiusMm: number
@@ -336,11 +413,139 @@ export type QuantumOsCadModel = {
 }
 
 const CAD_MODEL_MEMO = new Map<string, QuantumOsCadModel>()
+const ADMITTED_SEALED_HANDLES = new Map<string, string>()
+registerWorkerCacheReleaser(() => { ADMITTED_SEALED_HANDLES.clear() })
+const HANDLE_HEX8_RE = /^[0-9a-f]{8}$/i
+const isDegenerateHandle = (h: string): boolean => h === '00000000' || h === 'ffffffff'
+const registerAdmittedUuid = (u: string): string | null => {
+  if (typeof u !== 'string' || !seal(u).valid) return null
+  const low = u.toLowerCase()
+  const h = handleOf(low)
+  if (isDegenerateHandle(h)) return null
+  ADMITTED_SEALED_HANDLES.set(h, low)
+  return low
+}
+export const colorToHandle = (r: number, g: number, b: number, a: number): string =>
+  [r, g, b, a].map((v) => (Math.trunc(v) & 0xff).toString(16).padStart(2, '0')).join('')
+export const handleToColor = (handleOrUuid: string): HandleColor => {
+  const raw = String(handleOrUuid ?? '').trim().replace(/^#/, '').replace(/^qpu-/i, '')
+  const handle = seal(raw).valid ? handleOf(raw.toLowerCase()) : HANDLE_HEX8_RE.test(raw) ? raw.toLowerCase() : ''
+  if (!handle) throw new RangeError('invalid-handle')
+  if (isDegenerateHandle(handle)) throw new RangeError('degenerate-handle')
+  const r = Number.parseInt(handle.slice(0, 2), 16)
+  const g = Number.parseInt(handle.slice(2, 4), 16)
+  const b = Number.parseInt(handle.slice(4, 6), 16)
+  const a = Number.parseInt(handle.slice(6, 8), 16)
+  const alpha = Number((a / 255).toFixed(4))
+  const fillAlpha = Number((0.28 + (a / 255) * 0.52).toFixed(4))
+  const hex8 = '#' + handle
+  const hex6 = '#' + handle.slice(0, 6)
+  const u32 = (((r << 24) | (g << 16) | (b << 8) | a) >>> 0)
+  const hueStepIndex = ((r ^ g ^ b ^ a) >>> 4) & 0x0f
+  const hueDeg = Number((hueStepIndex * SCAN.hueStep).toFixed(1))
+  const mirrorHueDeg = Number(((hueDeg + 180) % 360).toFixed(1))
+  return {
+    handle,
+    hex8,
+    hex6,
+    r,
+    g,
+    b,
+    a,
+    alpha,
+    fillAlpha,
+    rgba: 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')',
+    fillRgba: 'rgba(' + r + ',' + g + ',' + b + ',' + fillAlpha + ')',
+    pixel: [r, g, b, a] as const,
+    u32,
+    hueStepIndex,
+    hueDeg,
+    mirrorHueDeg,
+  }
+}
+const buildHandleSkuProduct = (u: string, h: string, origin = ''): HandleSkuProduct => ({
+  '@type': 'Product',
+  uuid: u,
+  handle: h,
+  sku: 'QPU-' + h.toUpperCase(),
+  productId: u,
+  slug: h,
+  productUrl: origin + '/products/' + h,
+  apiUrl: origin + '/api/products/' + h,
+  ogImageUrl: origin + '/api/globals/catalog?view=og&format=svg&uuid=' + u,
+  pixelFlowUrl: origin + '/api/globals/catalog?view=pixel-flow&handle=' + h,
+  color: handleToColor(h),
+  sealed: Boolean(seal(u).valid),
+})
+const CANONICAL_SEALED_ROOT_UUID = seal(LICENSE.address).valid ? LICENSE.address.toLowerCase() : uuid(LICENSE.address)
+const denyHandle = (reason: HandleAdmissionReason): HandleAdmissionResult => ({
+  admitted: Boolean(0),
+  reason,
+  uuid: null,
+  handle: null,
+  sku: null,
+  color: null,
+  product: null,
+  witnessesCount: 0,
+  sealed: Boolean(0),
+})
+const admitSealedUuid = (rawUuid: string, origin = ''): HandleAdmissionResult => {
+  if (!seal(rawUuid).valid) return denyHandle('unsealed-uuid')
+  const u = rawUuid.toLowerCase()
+  const h = handleOf(u)
+  if (isDegenerateHandle(h)) return denyHandle('degenerate-handle')
+  const w = checkWitnesses(u).witnesses
+  if (w.length !== 14) return denyHandle('incomplete-witnesses')
+  registerAdmittedUuid(u)
+  for (const wf of w) registerAdmittedUuid(wf.uuid)
+  const product = buildHandleSkuProduct(u, h, origin)
+  return { admitted: Boolean(1), reason: 'admitted', uuid: u, handle: h, sku: product.sku, color: product.color, product, witnessesCount: w.length, sealed: Boolean(product.sealed) }
+}
+export const admitHandle = (input: string, opts: { knownUuids?: readonly string[]; origin?: string } = {}): HandleAdmissionResult => {
+  registerAdmittedUuid(CANONICAL_SEALED_ROOT_UUID)
+  for (const k of opts.knownUuids ?? []) registerAdmittedUuid(k)
+  const origin = opts.origin ?? ''
+  if (typeof input !== 'string' || !input.trim()) return denyHandle('empty-handle')
+  const rawTrimmed = input.trim()
+  const theoremHandle = HANDLE_OF_THEOREM.get(rawTrimmed)
+  if (theoremHandle) {
+    const th = THEOREM_BY_HANDLE.get(theoremHandle)
+    if (th) {
+      const u = addressOfHex(th.hex).toLowerCase()
+      if (seal(u).valid && handleOf(u) === th.handle) return admitSealedUuid(u, origin)
+    }
+  }
+  const cleaned = rawTrimmed.replace(/^#/, '').replace(/^qpu-/i, '')
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleaned) || cleaned.length === 36) {
+    return admitSealedUuid(cleaned, origin)
+  }
+  if (HANDLE_HEX8_RE.test(cleaned)) {
+    const h = cleaned.toLowerCase()
+    if (isDegenerateHandle(h)) return denyHandle('degenerate-handle')
+    const th = THEOREM_BY_HANDLE.get(h)
+    const thUuid = th ? addressOfHex(th.hex).toLowerCase() : undefined
+    const u = (thUuid && seal(thUuid).valid && handleOf(thUuid) === h ? thUuid : undefined) ?? ADMITTED_SEALED_HANDLES.get(h) ?? (opts.knownUuids ?? []).find((k) => seal(k).valid && handleOf(k.toLowerCase()) === h)?.toLowerCase()
+    if (!u || !seal(u).valid || handleOf(u) !== h) return denyHandle('unwitnessed-handle')
+    return admitSealedUuid(u, origin)
+  }
+  return denyHandle('invalid-handle-syntax')
+}
+export const handleToSkuProduct = (input: string, opts: { knownUuids?: readonly string[]; origin?: string } = {}): HandleAdmissionResult => admitHandle(input, opts)
 const XML_AMP_CHAR = String.fromCharCode(38)
 const XML_SEMI_CHAR = String.fromCharCode(59)
 export const cadStepEndpoint = (u: string) => `/api/globals/catalog?${new URLSearchParams({ view: 'cad-og', format: 'step', uuid: u })}`
-export const cadMetaObj = (m: QuantumOsCadModel, progUuid: string) => ({ plugin: '@[plugin:cad]' as const, engine: m.engine, standard: m.standard, dimensions: m.dimensions, dimensionsVerified: m.dimensionSpecs.length, programUuid: progUuid, solids: m.solids, closedShells: m.closedShells, advancedFaces: m.advancedFaces, wireframeEdges: m.edges.length, stepSha256: m.stepSha256, stepEndpoint: cadStepEndpoint(progUuid) })
-export const cadSvgAttrs = (m: QuantumOsCadModel, progUuid: string): string[] => ['data-cad-plugin="@[plugin:cad]"', 'data-cad-engine="' + m.engine + '"', 'data-cad-standard="' + m.standard + '"', 'data-cad-dimensions="' + String(m.dimensions) + '"', 'data-cad-program-uuid="' + progUuid + '"', 'data-cad-solids="' + String(m.solids) + '"', 'data-cad-faces="' + String(m.advancedFaces) + '"', 'data-cad-geometry="cuboctahedron-14"', 'data-cad-step-sha256="' + m.stepSha256 + '"', 'data-cad-step-endpoint="' + cadStepEndpoint(progUuid).split(XML_AMP_CHAR).join(XML_AMP_CHAR + 'amp' + XML_SEMI_CHAR) + '"']
+export const cadMetaObj = (m: QuantumOsCadModel, progUuid: string) => ({ plugin: '@[plugin:cad]' as const, engine: m.engine, standard: m.standard, dimensions: m.dimensions, dimensionsVerified: m.dimensionSpecs.length, programUuid: progUuid, sku: m.subjectProduct.sku, handleColor: m.subjectProduct.color.hex8, productUrl: m.subjectProduct.productUrl, witnessColorsCount: m.witnessColors.length, solids: m.solids, closedShells: m.closedShells, advancedFaces: m.advancedFaces, wireframeEdges: m.edges.length, stepSha256: m.stepSha256, stepEndpoint: cadStepEndpoint(progUuid) })
+export const hueForDimension10D = (subject: string, dim: number) => {
+  const s = seal(subject).valid ? subject.toLowerCase() : uuid(subject)
+  const baseIdx = Math.round((((programHues(s).first % 360) + 360) % 360) / SCAN.hueStep) % 16
+  const d = Math.min(10, Math.max(1, Math.trunc(dim)))
+  const offset = Math.round(((d - 1) * 16) / 10)
+  const hueStepIndex = (baseIdx + offset) % 16
+  const hueDeg = Number((hueStepIndex * SCAN.hueStep).toFixed(1))
+  const mirrorHueDeg = Number(((hueDeg + 180) % 360).toFixed(1))
+  return { dim: d, hueStepIndex, hueDeg, mirrorHueDeg, hsl: `hsl(${hueDeg} 84% 64%)`, mirrorHsl: `hsl(${mirrorHueDeg} 82% 66%)` }
+}
+export const cadSvgAttrs = (m: QuantumOsCadModel, progUuid: string): string[] => ['data-cad-plugin="@[plugin:cad]"', 'data-cad-engine="' + m.engine + '"', 'data-cad-standard="' + m.standard + '"', 'data-cad-dimensions="' + String(m.dimensions) + '"', 'data-cad-10d-hue="true"', 'data-cad-hue-steps="16"', 'data-cad-handle-color="' + m.subjectProduct.color.hex8 + '"', 'data-cad-sku="' + m.subjectProduct.sku + '"', 'data-pixel-witness-dims="10"', 'data-pixel-witness-faces="14"', 'data-cad-program-uuid="' + progUuid + '"', 'data-cad-solids="' + String(m.solids) + '"', 'data-cad-faces="' + String(m.advancedFaces) + '"', 'data-cad-geometry="cuboctahedron-14"', 'data-cad-step-sha256="' + m.stepSha256 + '"', 'data-cad-step-endpoint="' + cadStepEndpoint(progUuid).split(XML_AMP_CHAR).join(XML_AMP_CHAR + 'amp' + XML_SEMI_CHAR) + '"']
 
 const CAD_THEOREM_KEY_SET = new Set(THEOREMS.map((t) => t.key))
 /** Quantum OS parametric 3D CAD B-Rep compiler for the 6+1 Double-Torus and 14-face cuboctahedron model. */
@@ -389,7 +594,37 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
       sy: (cy + rv.Y * persp * normScale * (a / 1.45)).toFixed(1),
     }
   })
-  const cuboctahedronWireframeSvg = edges.map((e, idx) => {
+  registerAdmittedUuid(subject)
+  const subjectProduct = buildHandleSkuProduct(subject, handleOf(subject))
+  const rawWitnesses = checkWitnesses(subject).witnesses
+  const witnessColors: WitnessColorFace[] = rawWitnesses.map((w, fi) => {
+    const wUuid = w.uuid.toLowerCase()
+    registerAdmittedUuid(wUuid)
+    const product = buildHandleSkuProduct(wUuid, handleOf(wUuid))
+    return {
+      faceIndex: fi,
+      faceId: 'f' + String(fi),
+      kind: fi < 6 ? 'square' as const : 'triangle' as const,
+      dimRef: (((fi % 10) + 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10),
+      uuid: wUuid,
+      handle: product.handle,
+      sku: product.sku,
+      productUrl: product.productUrl,
+      color: product.color,
+      product,
+      sealed: Boolean(seal(wUuid).valid),
+    }
+  })
+  const witnessFacesSvg = witnessColors.map((wc, fi) => {
+    const sides = wc.kind === 'square' ? 4 : 3
+    const pts = Array.from({ length: sides }, (_, k) => {
+      const pv = projectedVerts[(fi + k * 2) % projectedVerts.length]!
+      return pv.sx + ',' + pv.sy
+    }).join(' ')
+    const attrs = ['data-witness-face="' + String(fi) + '"', 'data-witness-handle="' + wc.handle + '"', 'data-witness-sku="' + wc.sku + '"', 'data-witness-product="' + wc.productUrl + '"', 'data-witness-color="' + wc.color.hex8 + '"'].join(' ')
+    return '<polygon ' + attrs + ' points="' + pts + '" fill="' + wc.color.hex8 + '" fill-opacity="' + wc.color.fillAlpha + '" stroke="' + wc.color.hex6 + '" stroke-width="0.9"/>'
+  }).join('')
+  const cuboctahedronWireframeSvg = witnessFacesSvg + edges.map((e, idx) => {
     const p1 = projectedVerts[e.from]!
     const p2 = projectedVerts[e.to]!
     return `<line data-cad-edge="${idx}" x1="${p1.sx}" y1="${p1.sy}" x2="${p2.sx}" y2="${p2.sy}" stroke="${colEdge}" stroke-width="1.05" stroke-opacity="0.34"/>`
@@ -416,11 +651,14 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
     const radiusMm = Number((majorRadiusMm * (0.14 + d.dim * 0.088)).toFixed(3))
     const stepEntityId = '#' + String(100 + d.dim)
     const dimUuid = uuid(canonicalText({ phase: 'cad-10d-dimension', subject, dim: d.dim, id: d.id, layer: d.layer, theorem: d.theorem }))
-    return { dim: d.dim, id: d.id, layer: d.layer, harmonicDivisor: d.harmonicDivisor, durSeconds: d.durSeconds, spin: d.spin, theorem: d.theorem, theoremVerified: Boolean(CAD_THEOREM_KEY_SET.has(d.theorem)), sigmaMirrorDim: 10 - d.dim, radiusMm, stepEntityId, svgSelector: '[data-dim="' + String(d.dim) + '"]', uuid: dimUuid, handle: handleOf(dimUuid), sealed: Boolean(seal(dimUuid).valid) }
+    registerAdmittedUuid(dimUuid)
+    const dp = buildHandleSkuProduct(dimUuid, handleOf(dimUuid))
+    const dh = hueForDimension10D(subject, d.dim)
+    return { dim: d.dim, id: d.id, layer: d.layer, harmonicDivisor: d.harmonicDivisor, durSeconds: d.durSeconds, spin: d.spin, theorem: d.theorem, theoremVerified: Boolean(CAD_THEOREM_KEY_SET.has(d.theorem)), sigmaMirrorDim: 10 - d.dim, radiusMm, stepEntityId, svgSelector: '[data-dim="' + String(d.dim) + '"]', hueStepIndex: dh.hueStepIndex, hueDeg: dh.hueDeg, mirrorHueDeg: dh.mirrorHueDeg, hsl: dh.hsl, handleColor: dp.color, sku: dp.sku, productUrl: dp.productUrl, uuid: dimUuid, handle: handleOf(dimUuid), sealed: Boolean(seal(dimUuid).valid) }
   })
   const stepDimensionEntities = dimensionSpecs.flatMap((ds) => [
     ds.stepEntityId + " = PRODUCT_DEFINITION_FORMATION('dim-" + String(ds.dim) + '-' + ds.id + "', 'layer=" + ds.layer + ";dur=" + String(ds.durSeconds) + "s;spin=" + ds.spin + ";theorem=" + ds.theorem + "', #1);",
-    "#" + String(120 + ds.dim) + " = DESCRIPTIVE_REPRESENTATION_ITEM('D" + String(ds.dim) + ":" + ds.id + "', 'radiusMm=" + String(ds.radiusMm) + ";sigmaMirrorDim=" + String(ds.sigmaMirrorDim) + ";uuid=" + ds.uuid + "');",
+    "#" + String(120 + ds.dim) + " = DESCRIPTIVE_REPRESENTATION_ITEM('D" + String(ds.dim) + ":" + ds.id + "', 'radiusMm=" + String(ds.radiusMm) + ";sigmaMirrorDim=" + String(ds.sigmaMirrorDim) + ";hueDeg=" + String(ds.hueDeg) + ";hueStep=" + String(ds.hueStepIndex) + ";mirrorHueDeg=" + String(ds.mirrorHueDeg) + ";sku=" + ds.sku + ";handleColor=" + ds.handleColor.hex8 + ";uuid=" + ds.uuid + "');",
   ])
   const stepLines: string[] = [
     'ISO-10303-21;',
@@ -437,7 +675,7 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
     '#31 = CLOSED_SHELL(\'cuboctahedron_shell\', (#46, #47, #48, #49, #50, #51, #52, #53));',
     '#32 = MANIFOLD_SOLID_BREP(\'double_torus\', #30);',
     '#33 = MANIFOLD_SOLID_BREP(\'cuboctahedron_14\', #31);',
-    ...Array.from({ length: 14 }, (_, fi) => `#${40 + fi} = ADVANCED_FACE('f${fi}', (), #${10 + (fi % vertices.length)}, .T.);`),
+    ...witnessColors.map((wc, fi) => `#${40 + fi} = ADVANCED_FACE('f${fi}:${wc.sku}:${wc.color.hex8}', (), #${10 + (fi % vertices.length)}, .T.);`),
     ...stepDimensionEntities,
     'ENDSEC;',
     'END-ISO-10303-21;',
@@ -487,6 +725,9 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
     subject,
     dimensions: 10 as const,
     dimensionSpecs,
+    witnessColors,
+    subjectProduct,
+    witnessFacesSvg,
     parameters: { majorRadiusMm, tubeRadiusMm, lobeOffsetMm, cuboctahedronEdgeMm, wallThicknessMm },
     solids: 2,
     closedShells: 2,
@@ -1401,6 +1642,7 @@ export const qpuCoreLogoSvg = (opts: {
     ? opts.uuid.trim()
     : (typeof opts.program === 'string' && opts.program.trim() ? opts.program.trim() : LICENSE.address)
   const subject = seal(rawId).valid ? rawId.toLowerCase() : uuid(`program:${rawId}`)
+  const cadModel = buildQuantumOsCadModel(subject)
   const shortHandle = subject.split('-')[0] ?? 'qpu'
   const theoremCount = typeof opts.theoremCount === 'number' && Number.isFinite(opts.theoremCount) ? Math.trunc(opts.theoremCount) : THEOREMS.length
   const version = typeof opts.version === 'string' && opts.version.trim() ? opts.version.trim() : '1.1.1'
@@ -1422,6 +1664,12 @@ export const qpuCoreLogoSvg = (opts: {
   const fruitCircles = hexLatticeCenters(fruitStep, false)
   const palette = programHues(subject).steps
   const hues16 = Array.from({ length: 16 }, (_, i) => Math.round((palette[i % palette.length]?.hue ?? i * 22.5) % 360))
+  const hues10D = QPU_LOGO_DIMENSIONS.map((d) => hueForDimension10D(subject, d.dim))
+  const dimHueAttrs = (dim: number) => {
+    const dh = hues10D[dim - 1]!
+    const ds = cadModel.dimensionSpecs[dim - 1]!
+    return ['data-dim-hue="' + dh.hueDeg + '"', 'data-dim-hue-step="' + dh.hueStepIndex + '"', 'data-dim-mirror-hue="' + dh.mirrorHueDeg + '"', 'data-dim-handle-color="' + ds.handleColor.hex8 + '"', 'data-dim-sku="' + ds.sku + '"', 'data-dim-product="' + ds.productUrl + '"'].join(' ')
+  }
 
   // Reusable Flower-of-Life (19), Fruit-of-Life (13), and hexbit node defs eliminate duplicate SVG primitives
   const folDef = `<g id="qpu-fol-19" data-fol-count="${folCircles.length}" fill="none" stroke-width="${isHero ? '0.85' : '0.55'}" opacity="0.24">${folCircles.map((p, idx) => `<circle cx="${p.x}" cy="${p.y}" r="${folStep}" data-fol-i="${idx}"/>`).join('')}</g>`
@@ -1430,7 +1678,7 @@ export const qpuCoreLogoSvg = (opts: {
   const defsXml = `<defs>${isHero ? '<radialGradient id="qpuCoreBg" cx="50%" cy="48%" r="76%"><stop offset="0%" stop-color="#0b2538"/><stop offset="55%" stop-color="#071124"/><stop offset="100%" stop-color="#02040a"/></radialGradient>' : ''}${folDef}${fruitDef}${hexNodeDef}</defs>`
 
   // D1: Polar (zenith-nadir) and equatorial axes
-  const d1 = `<g data-dim="1" data-layer="earth-equatorial-axis"><line x1="${n3(-R * 1.12)}" y1="0" x2="${n3(R * 1.12)}" y2="0" stroke="#38bdf8" stroke-width="${isHero ? '1.1' : '0.8'}" opacity="0.42"/><line x1="0" y1="${n3(-R * 1.12)}" x2="0" y2="${n3(R * 1.12)}" stroke="#f472b6" stroke-width="${isHero ? '1.1' : '0.8'}" opacity="0.42"/><animate attributeName="opacity" values="0.350;0.750;0.350" keyTimes="0;0.5;1" ${spline} dur="${durByDim(1)}" begin="0s" repeatCount="indefinite"/></g>`
+  const d1 = `<g data-dim="1" data-layer="earth-equatorial-axis" ${dimHueAttrs(1)}><line x1="${n3(-R * 1.12)}" y1="0" x2="${n3(R * 1.12)}" y2="0" stroke="${hues10D[0]!.hsl}" stroke-width="${isHero ? '1.1' : '0.8'}" opacity="0.42"/><line x1="0" y1="${n3(-R * 1.12)}" x2="0" y2="${n3(R * 1.12)}" stroke="${hues10D[0]!.mirrorHsl}" stroke-width="${isHero ? '1.1' : '0.8'}" opacity="0.42"/><animate attributeName="opacity" values="0.350;0.750;0.350" keyTimes="0;0.5;1" ${spline} dur="${durByDim(1)}" begin="0s" repeatCount="indefinite"/></g>`
 
   // D2: Continuous 16-hexbit fold ring with slight angular overlap so zero subpixel cracks appear
   const rOut = R * 0.94
@@ -1447,7 +1695,7 @@ export const qpuCoreLogoSvg = (opts: {
     const d = `M${x0o} ${y0o}A${n3(rOut)} ${n3(rOut)} 0 0 1 ${x1o} ${y1o}L${x1i} ${y1i}A${n3(rIn)} ${n3(rIn)} 0 0 0 ${x0i} ${y0i}Z`
     return `<path d="${d}" fill="hsl(${hue} 78% 58%)" fill-opacity="0.36" stroke="hsl(${hue} 84% 64%)" stroke-width="${isHero ? '0.8' : '0.5'}" stroke-linejoin="round"/>`
   }).join('')
-  const d2 = `<g data-dim="2" data-layer="hexbit-fold-ring"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${durByDim(10)}" begin="0s" repeatCount="indefinite"/>${sectors}</g><animate attributeName="opacity" values="0.550;0.950;0.550" keyTimes="0;0.5;1" ${spline} dur="${durByDim(2)}" begin="0s" repeatCount="indefinite"/></g>`
+  const d2 = `<g data-dim="2" data-layer="hexbit-fold-ring" ${dimHueAttrs(2)}><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${durByDim(10)}" begin="0s" repeatCount="indefinite"/>${sectors}</g><animate attributeName="opacity" values="0.550;0.950;0.550" keyTimes="0;0.5;1" ${spline} dur="${durByDim(2)}" begin="0s" repeatCount="indefinite"/></g>`
 
   // D3: Dual 4-face Earth-pole pyramids + 14-face cuboctahedron Vector Equilibrium
   const pyrR = n3(R * 0.68)
@@ -1464,14 +1712,29 @@ export const qpuCoreLogoSvg = (opts: {
     const aNext = ((k + 2) * Math.PI) / 3 - Math.PI / 6
     return `<line x1="${n3(Math.cos(a) * cubR)}" y1="${n3(Math.sin(a) * cubR)}" x2="${n3(Math.cos(aNext) * cubR)}" y2="${n3(Math.sin(aNext) * cubR)}" stroke="#7dd3fc" stroke-width="${isHero ? '0.9' : '0.6'}" opacity="0.55"/>`
   }).join('')
-  const d3 = `<g data-dim="3" data-layer="dual-pyramid-cuboctahedron" data-cuboctahedron-faces="14" data-pyramid-faces="8"><path d="${northPyr}" fill="none" stroke="#f586aa" stroke-width="${isHero ? '1.3' : '0.9'}" opacity="0.72" data-layer="earth-pole-pyramid" data-apex="zenith"/><path d="${southPyr}" fill="none" stroke="#38bdf8" stroke-width="${isHero ? '1.3' : '0.9'}" opacity="0.72" data-layer="earth-pole-pyramid" data-apex="nadir"/><polygon points="${hexPts}" fill="none" stroke="#a5f3fc" stroke-width="${isHero ? '1.1' : '0.8'}" opacity="0.58"/>${cubSpokes}<animate attributeName="opacity" values="0.600;0.960;0.600" keyTimes="0;0.5;1" ${spline} dur="${durByDim(3)}" begin="0s" repeatCount="indefinite"/></g>`
+  const witnessFacetsXml = cadModel.witnessColors.map((wc, fi) => {
+    const a0 = (fi * Math.PI * 2) / 14 - Math.PI / 2
+    const a1 = ((fi + 1) * Math.PI * 2) / 14 - Math.PI / 2
+    const rInW = n3(cubR * 0.56)
+    const rOutW = n3(cubR * 0.98)
+    const wPts = [
+      n3(Math.cos(a0) * rInW) + ',' + n3(Math.sin(a0) * rInW),
+      n3(Math.cos(a0) * rOutW) + ',' + n3(Math.sin(a0) * rOutW),
+      n3(Math.cos(a1) * rOutW) + ',' + n3(Math.sin(a1) * rOutW),
+      n3(Math.cos(a1) * rInW) + ',' + n3(Math.sin(a1) * rInW),
+    ].join(' ')
+    const wCycle = [wc.color.hex6, cadModel.witnessColors[(fi + 7) % 14]!.color.hex6, wc.color.hex6].join(';')
+    const wAttrs = ['data-witness-face="' + String(fi) + '"', 'data-witness-handle="' + wc.handle + '"', 'data-witness-sku="' + wc.sku + '"', 'data-witness-product="' + wc.productUrl + '"', 'data-witness-color="' + wc.color.hex8 + '"'].join(' ')
+    return '<polygon ' + wAttrs + ' points="' + wPts + '" fill="' + wc.color.hex8 + '" fill-opacity="' + wc.color.fillAlpha + '" stroke="' + wc.color.hex6 + '" stroke-width="' + (isHero ? '0.9' : '0.6') + '"><animate attributeName="fill" values="' + wCycle + '" dur="' + durByDim(10) + '" begin="0s" repeatCount="indefinite"/></polygon>'
+  }).join('')
+  const d3 = `<g data-dim="3" data-layer="dual-pyramid-cuboctahedron" data-cuboctahedron-faces="14" data-pyramid-faces="8" ${dimHueAttrs(3)}>${witnessFacetsXml}<path d="${northPyr}" fill="${cadModel.dimensionSpecs[2]!.handleColor.hex6}" fill-opacity="0.22" stroke="${hues10D[2]!.hsl}" stroke-width="${isHero ? '1.3' : '0.9'}" opacity="0.72" data-layer="earth-pole-pyramid" data-apex="zenith"/><path d="${southPyr}" fill="${cadModel.dimensionSpecs[6]!.handleColor.hex6}" fill-opacity="0.22" stroke="${hues10D[2]!.mirrorHsl}" stroke-width="${isHero ? '1.3' : '0.9'}" opacity="0.72" data-layer="earth-pole-pyramid" data-apex="nadir"/><polygon points="${hexPts}" fill="none" stroke="hsl(${hues10D[2]!.hueDeg} 88% 76%)" stroke-width="${isHero ? '1.1' : '0.8'}" opacity="0.58"/>${cubSpokes}<animate attributeName="opacity" values="0.600;0.960;0.600" keyTimes="0;0.5;1" ${spline} dur="${durByDim(3)}" begin="0s" repeatCount="indefinite"/></g>`
 
   // D4: 4 counter-rotating cardinal Flower of Life (19) + Fruit of Life (13) rosettas referencing #qpu-fol-19 and #qpu-fruit-13
   const cardinals: readonly { name: string; bearing: number; spin: '+1' | '-1'; stroke: string; fruitStroke: string }[] = [
-    { name: 'north', bearing: 0, spin: '+1', stroke: '#e1728f', fruitStroke: '#fda4af' },
-    { name: 'east', bearing: 90, spin: '-1', stroke: '#38bdf8', fruitStroke: '#7dd3fc' },
-    { name: 'south', bearing: 180, spin: '+1', stroke: '#a78bfa', fruitStroke: '#c4b5fd' },
-    { name: 'west', bearing: 270, spin: '-1', stroke: '#34d399', fruitStroke: '#6ee7b7' },
+    { name: 'north', bearing: 0, spin: '+1', stroke: `hsl(${hues10D[3]!.hueDeg} 80% 64%)`, fruitStroke: `hsl(${hues10D[3]!.hueDeg} 92% 80%)` },
+    { name: 'east', bearing: 90, spin: '-1', stroke: `hsl(${(hues10D[3]!.hueDeg + 90) % 360} 80% 64%)`, fruitStroke: `hsl(${(hues10D[3]!.hueDeg + 90) % 360} 92% 80%)` },
+    { name: 'south', bearing: 180, spin: '+1', stroke: `hsl(${(hues10D[3]!.hueDeg + 180) % 360} 80% 64%)`, fruitStroke: `hsl(${(hues10D[3]!.hueDeg + 180) % 360} 92% 80%)` },
+    { name: 'west', bearing: 270, spin: '-1', stroke: `hsl(${(hues10D[3]!.hueDeg + 270) % 360} 80% 64%)`, fruitStroke: `hsl(${(hues10D[3]!.hueDeg + 270) % 360} 92% 80%)` },
   ]
   const offsetDist = n3(R * 0.22)
   const rosettasXml = cardinals.map((c) => {
@@ -1479,7 +1742,7 @@ export const qpuCoreLogoSvg = (opts: {
     const rotTo = c.spin === '+1' ? '360' : '0'
     return `<g transform="rotate(${c.bearing})" data-layer="rosetta-${c.name}" data-spin="${c.spin}"><g transform="translate(0 ${-offsetDist})"><g><animateTransform attributeName="transform" type="rotate" from="${rotFrom}" to="${rotTo}" dur="${durByDim(4)}" begin="0s" repeatCount="indefinite"/><use href="#qpu-fol-19" stroke="${c.stroke}" data-layer="flower-of-life"/><g data-layer="fruit-of-life" data-fruit-unlock="spin"><use href="#qpu-fruit-13" stroke="${c.fruitStroke}"/><animate attributeName="opacity" values="0.120;0.880;0.120" keyTimes="0;0.5;1" ${spline} dur="${durByDim(4)}" begin="0s" repeatCount="indefinite"/></g></g></g></g>`
   }).join('')
-  const d4 = `<g data-dim="4" data-layer="rosetta-cardinals" data-rosettas="4">${rosettasXml}</g>`
+  const d4 = `<g data-dim="4" data-layer="rosetta-cardinals" data-rosettas="4" ${dimHueAttrs(4)}>${rosettasXml}</g>`
 
   // D5: 16 continuous Merkle spokes radiating from corpus root
   const spokeR = n3(R * 0.78)
@@ -1487,18 +1750,18 @@ export const qpuCoreLogoSvg = (opts: {
     const a = (i * Math.PI * 2) / 16
     return `<line x1="0" y1="0" x2="${n3(Math.sin(a) * spokeR)}" y2="${n3(-Math.cos(a) * spokeR)}" stroke="hsl(${hue} 78% 62%)" stroke-width="${isHero ? '0.85' : '0.55'}" stroke-linecap="round"/>`
   }).join('')
-  const d5 = `<g data-dim="5" data-layer="merkle-spokes" opacity="0.500">${spokes}<animate attributeName="opacity" values="0.350;0.880;0.350" keyTimes="0;0.5;1" ${spline} dur="${durByDim(5)}" begin="0s" repeatCount="indefinite"/></g>`
+  const d5 = `<g data-dim="5" data-layer="merkle-spokes" opacity="0.500" ${dimHueAttrs(5)}>${spokes}<animate attributeName="opacity" values="0.350;0.880;0.350" keyTimes="0;0.5;1" ${spline} dur="${durByDim(5)}" begin="0s" repeatCount="indefinite"/></g>`
 
   // D6: Genus-2 double-torus flux loops + 4 homology generators H1 = Z4 (periodic from/to dashoffset)
   const rxL = n3(R * 0.56), ryL = n3(R * 0.28)
   const fig8H = `M0 0 C${n3(rxL * 0.55)} ${-ryL}, ${rxL} ${-ryL}, ${rxL} 0 C${rxL} ${ryL}, ${n3(rxL * 0.55)} ${ryL}, 0 0 C${n3(-rxL * 0.55)} ${-ryL}, ${-rxL} ${-ryL}, ${-rxL} 0 C${-rxL} ${ryL}, ${n3(-rxL * 0.55)} ${ryL}, 0 0 Z`
   const fig8V = `M0 0 C${ryL} ${n3(-rxL * 0.55)}, ${ryL} ${-rxL}, 0 ${-rxL} C${-ryL} ${-rxL}, ${-ryL} ${n3(-rxL * 0.55)}, 0 0 C${ryL} ${n3(rxL * 0.55)}, ${ryL} ${rxL}, 0 ${rxL} C${-ryL} ${rxL}, ${-ryL} ${n3(rxL * 0.55)}, 0 0 Z`
-  const homPts: readonly [number, number, string][] = [[0, -rxL, '#e1728f'], [rxL, 0, '#38bdf8'], [0, rxL, '#a78bfa'], [-rxL, 0, '#34d399']]
+  const homPts: readonly [number, number, string][] = [[0, -rxL, `hsl(${hues10D[5]!.hueDeg} 82% 66%)`], [rxL, 0, `hsl(${(hues10D[5]!.hueDeg + 90) % 360} 82% 66%)`], [0, rxL, `hsl(${(hues10D[5]!.hueDeg + 180) % 360} 82% 66%)`], [-rxL, 0, `hsl(${(hues10D[5]!.hueDeg + 270) % 360} 82% 66%)`]]
   const homDots = homPts.map(([hx, hy, col], i) => `<circle cx="${n3(hx)}" cy="${n3(hy)}" r="${isHero ? '3.4' : '2.0'}" fill="${col}" data-h1="${i}"/>`).join('')
   const dashLen = isHero ? 24 : 12
   const dashGap = isHero ? 12 : 6
   const dashStep = dashLen + dashGap
-  const d6 = `<g data-dim="6" data-layer="homology" data-h1-generators="4"><path d="${fig8H}" fill="none" stroke="#38bdf8" stroke-width="${isHero ? '1.3' : '0.85'}" stroke-dasharray="${dashLen} ${dashGap}" opacity="0.72"><animate attributeName="stroke-dashoffset" from="0" to="${dashStep}" dur="${durByDim(6)}" begin="0s" repeatCount="indefinite"/></path><path d="${fig8V}" fill="none" stroke="#f472b6" stroke-width="${isHero ? '1.3' : '0.85'}" stroke-dasharray="${dashLen} ${dashGap}" opacity="0.72"><animate attributeName="stroke-dashoffset" from="${dashStep}" to="0" dur="${durByDim(6)}" begin="0s" repeatCount="indefinite"/></path>${homDots}</g>`
+  const d6 = `<g data-dim="6" data-layer="homology" data-h1-generators="4" ${dimHueAttrs(6)}><path d="${fig8H}" fill="none" stroke="${hues10D[5]!.hsl}" stroke-width="${isHero ? '1.3' : '0.85'}" stroke-dasharray="${dashLen} ${dashGap}" opacity="0.72"><animate attributeName="stroke-dashoffset" from="0" to="${dashStep}" dur="${durByDim(6)}" begin="0s" repeatCount="indefinite"/></path><path d="${fig8V}" fill="none" stroke="${hues10D[5]!.mirrorHsl}" stroke-width="${isHero ? '1.3' : '0.85'}" stroke-dasharray="${dashLen} ${dashGap}" opacity="0.72"><animate attributeName="stroke-dashoffset" from="${dashStep}" to="0" dur="${durByDim(6)}" begin="0s" repeatCount="indefinite"/></path>${homDots}</g>`
 
   // D7: 7-scale Quantum OS pivot ring
   const r7 = n3(R * 0.72)
@@ -1507,7 +1770,7 @@ export const qpuCoreLogoSvg = (opts: {
     const hue = hues16[(i * 2) % 16]
     return `<circle cx="${n3(Math.cos(a) * r7)}" cy="${n3(Math.sin(a) * r7)}" r="${isHero ? '3.0' : '1.8'}" fill="hsl(${hue} 86% 65%)"/>`
   }).join('')
-  const d7 = `<g data-dim="7" data-layer="quantum-os-pivot" data-scales="7"><circle cx="0" cy="0" r="${r7}" fill="none" stroke="#64748b" stroke-width="${isHero ? '0.7' : '0.5'}" opacity="0.45"/><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${durByDim(7)}" begin="0s" repeatCount="indefinite"/>${pivotDots}</g></g>`
+  const d7 = `<g data-dim="7" data-layer="quantum-os-pivot" data-scales="7" ${dimHueAttrs(7)}><circle cx="0" cy="0" r="${r7}" fill="none" stroke="hsl(${hues10D[6]!.hueDeg} 42% 54%)" stroke-width="${isHero ? '0.7' : '0.5'}" opacity="0.45"/><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${durByDim(7)}" begin="0s" repeatCount="indefinite"/>${pivotDots}</g></g>`
 
   // D8: Full digital-analog 32-hexbit + 32-hexbit sigma-mirror dimensional shift across 8 double-torus octants
   const toNibbles = (id: string) => id.replace(/-/g, '').split('').map((ch) => Number.parseInt(ch, 16))
@@ -1527,7 +1790,7 @@ export const qpuCoreLogoSvg = (opts: {
   const r8 = n3(R * 0.86)
   const octDots = Array.from({ length: 8 }, (_, i) => {
     const a = (i * Math.PI * 2) / 8
-    const fill = i < 4 ? '#f472b6' : '#38bdf8'
+    const fill = i < 4 ? hues10D[7]!.hsl : hues10D[7]!.mirrorHsl
     return `<circle cx="${n3(Math.cos(a) * r8)}" cy="${n3(Math.sin(a) * r8)}" r="${isHero ? '2.8' : '1.7'}" fill="${fill}" data-octant="${i}"/>`
   }).join('')
   const renderHexRing = (nibbles: readonly number[], innerScale: number, outerScale: number, torus: 'primary' | 'mirror') =>
@@ -1540,7 +1803,7 @@ export const qpuCoreLogoSvg = (opts: {
   const hexNodesXml = renderHexRing(hexNibbles, 0.82, 0.90, 'primary')
   const mirrorNodesXml = renderHexRing(mirrorNibbles, 0.62, 0.68, 'mirror')
   const shiftedHexbits = hexNibbles.length + mirrorNibbles.length
-  const d8 = `<g data-dim="8" data-layer="double-torus-octants" data-octants="${octantNames.length}" data-hexbits="${hexNibbles.length}" data-shifted-hexbits="${shiftedHexbits}"><g><animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="${durByDim(8)}" begin="0s" repeatCount="indefinite"/>${octDots}${hexNodesXml}</g><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${durByDim(8)}" begin="0s" repeatCount="indefinite"/>${mirrorNodesXml}</g></g>`
+  const d8 = `<g data-dim="8" data-layer="double-torus-octants" data-octants="${octantNames.length}" data-hexbits="${hexNibbles.length}" data-shifted-hexbits="${shiftedHexbits}" ${dimHueAttrs(8)}><g><animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="${durByDim(8)}" begin="0s" repeatCount="indefinite"/>${octDots}${hexNodesXml}</g><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${durByDim(8)}" begin="0s" repeatCount="indefinite"/>${mirrorNodesXml}</g></g>`
 
   // D9: 3x3 Trinity Lattice (3 interlocking triangles = 9 vertices)
   const r9 = n3(R * 0.42)
@@ -1550,21 +1813,22 @@ export const qpuCoreLogoSvg = (opts: {
       const a = off + (k * Math.PI * 2) / 3 - Math.PI / 2
       return `${n3(Math.cos(a) * r9)},${n3(Math.sin(a) * r9)}`
     }).join(' ')
-    const col = idx === 0 ? '#fbbf24' : idx === 1 ? '#38bdf8' : '#e879f9'
-    return `<polygon points="${pts}" fill="none" stroke="${col}" stroke-width="${isHero ? '0.95' : '0.6'}" opacity="0.58"/>`
+    const col = `hsl(${(hues10D[8]!.hueDeg + idx * 120) % 360} 84% 66%)`
+    return `<polygon points="${pts}" fill="${cadModel.dimensionSpecs[8]!.handleColor.hex6}" fill-opacity="0.14" stroke="${col}" stroke-width="${isHero ? '0.95' : '0.6'}" opacity="0.58"/>`
   }).join('')
-  const d9 = `<g data-dim="9" data-layer="trinity-lattice" data-trinity="3x3"><g><animateTransform attributeName="transform" type="scale" values="0.950;1.050;0.950" keyTimes="0;0.5;1" ${spline} dur="${durByDim(9)}" begin="0s" repeatCount="indefinite"/>${tris}</g></g>`
+  const d9 = `<g data-dim="9" data-layer="trinity-lattice" data-trinity="3x3" ${dimHueAttrs(9)}><g><animateTransform attributeName="transform" type="scale" values="0.950;1.050;0.950" keyTimes="0;0.5;1" ${spline} dur="${durByDim(9)}" begin="0s" repeatCount="indefinite"/>${tris}</g></g>`
 
   // D10: 10 concentric phase-locked dimensional shells + central Corpus Root
   const shells = QPU_LOGO_DIMENSIONS.map((d) => {
     const sr = n3(R * (0.14 + d.dim * 0.088))
-    return `<circle cx="0" cy="0" r="${sr}" fill="none" stroke="#94a3b8" stroke-width="${isHero ? '0.55' : '0.4'}" opacity="0.24" data-shell-dim="${d.dim}"/>`
+    return `<circle cx="0" cy="0" r="${sr}" fill="${cadModel.dimensionSpecs[d.dim - 1]!.handleColor.hex6}" fill-opacity="0.05" stroke="${hues10D[d.dim - 1]!.hsl}" stroke-width="${isHero ? '0.55' : '0.4'}" opacity="0.30" data-shell-dim="${d.dim}"/>`
   }).join('')
   const coreRadius = isHero ? 26 : 12
   const coreLabel = isHero
     ? `<text x="0" y="-3" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#f8fafc">QPU Core</text><text x="0" y="10" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="7.5" fill="#bae6fd">${theoremCount} · ${shortHandle}</text>`
     : `<text x="0" y="3" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="7" font-weight="700" fill="#f8fafc">QPU</text>`
-  const d10 = `<g data-dim="10" data-layer="dimension-expand" data-dims="10"><g><animateTransform attributeName="transform" type="scale" values="0.980;1.030;0.980" keyTimes="0;0.5;1" ${spline} dur="${durByDim(10)}" begin="0s" repeatCount="indefinite"/>${shells}</g><circle cx="0" cy="0" r="${coreRadius}" fill="#020617" stroke="#f9a8d4" stroke-width="${isHero ? '1.6' : '1.1'}" data-layer="corpus-root"/>${coreLabel}</g>`
+  const rootCycle = [...cadModel.dimensionSpecs.map((ds) => ds.handleColor.hex6), cadModel.dimensionSpecs[0]!.handleColor.hex6].join(';')
+  const d10 = `<g data-dim="10" data-layer="dimension-expand" data-dims="10" ${dimHueAttrs(10)}><g><animateTransform attributeName="transform" type="scale" values="0.980;1.030;0.980" keyTimes="0;0.5;1" ${spline} dur="${durByDim(10)}" begin="0s" repeatCount="indefinite"/>${shells}</g><circle cx="0" cy="0" r="${coreRadius}" fill="#020617" stroke="${hues10D[9]!.hsl}" stroke-width="${isHero ? '1.6' : '1.1'}" data-layer="corpus-root"><animate attributeName="stroke" values="${rootCycle}" dur="${durByDim(10)}" begin="0s" repeatCount="indefinite"/></circle>${coreLabel}</g>`
 
   const hud = isHero
     ? [
@@ -1573,7 +1837,6 @@ export const qpuCoreLogoSvg = (opts: {
       ].join('')
     : ''
 
-  const cadModel = buildQuantumOsCadModel(subject)
   const coreMeta = { ...(opts.metadata ?? {}), cad: cadMetaObj(cadModel, subject) }
   const metaXml = `<metadata>${xmlEscape(JSON.stringify(coreMeta))}</metadata>`
   const titleText = `QPU Core 10D Double Torus v${version}`
@@ -1679,6 +1942,9 @@ export const qpuCoreLogoSvg = (opts: {
     cracks,
     holds: Boolean(cracks.length === 0 && hexbitDistribution.digitalAnalogCoupled),
     cad10d: { dimensions: cadModel.dimensions, stepSha256: cadModel.stepSha256, dimensionSpecs: cadModel.dimensionSpecs },
+    hues10D,
+    subjectProduct: cadModel.subjectProduct,
+    witnessColors: cadModel.witnessColors,
     svg,
   }
 }
@@ -5520,6 +5786,8 @@ export const verifyCadDimension = (dim: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10, 
   if (opts.fault === 'corrupt-step-header') stepText = stepText.split('ISO-10303-21').join('CORRUPT-STEP')
   if (opts.fault === 'non-finite-coord') svgText += '<!-- NaN -->'
   if (opts.fault === 'tamper-dim-uuid') dimUuid = dimUuid.slice(0, 14) + 'f' + dimUuid.slice(15)
+  if (opts.fault === 'corrupt-dim-hue') svgText = svgText.split('data-dim-hue="' + String(entity.hueDeg) + '"').join('data-dim-hue="999"')
+  if (opts.fault === 'corrupt-witness-color') svgText = svgText.split('data-dim-handle-color="' + entity.handleColor.hex8 + '"').join('data-dim-handle-color="#00000000"')
   const marker = '<g data-dim="' + String(dim) + '"', startAt = svgText.indexOf(marker)
   const nextDimAt = startAt >= 0 ? svgText.indexOf('<g data-dim="', startAt + marker.length) : -1
   const closeAt = startAt >= 0 && nextDimAt < 0 ? svgText.indexOf('</svg>', startAt) : nextDimAt
@@ -5534,6 +5802,8 @@ export const verifyCadDimension = (dim: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10, 
     svgFinite: Boolean(!/NaN|Infinity/.test(svgText)),
     stepHeaderAndBrep: Boolean(stepText.includes('ISO-10303-21') && stepText.includes('AP242') && stepText.includes('CLOSED_SHELL') && stepText.includes('MANIFOLD_SOLID_BREP') && stepText.includes('ADVANCED_FACE')),
     stepDimensionBound: Boolean(stepText.includes('dim-' + String(dim) + '-' + spec.id) && stepText.includes('D' + String(dim) + ':' + spec.id) && stepText.includes('theorem=' + spec.theorem)),
+    hue10dBound: Boolean(dimSlice.includes('data-dim-hue="' + String(entity.hueDeg) + '"') && dimSlice.includes('data-dim-hue-step="' + String(entity.hueStepIndex) + '"') && stepText.includes('hueDeg=' + String(entity.hueDeg)) && entity.hueStepIndex >= 0 && entity.hueStepIndex < 16 && svgText.includes('data-cad-10d-hue="true"')),
+    witnessColorBound: Boolean(entity.handleColor.hex8 === '#' + entity.handle && colorToHandle(entity.handleColor.r, entity.handleColor.g, entity.handleColor.b, entity.handleColor.a) === entity.handle && entity.sku === 'QPU-' + entity.handle.toUpperCase() && dimSlice.includes('data-dim-handle-color="' + entity.handleColor.hex8 + '"') && dimSlice.includes('data-dim-sku="' + entity.sku + '"') && stepText.includes('handleColor=' + entity.handleColor.hex8) && cadModel.witnessColors.length === 14 && cadModel.witnessColors.every((wc) => svgText.includes('data-witness-color="' + wc.color.hex8 + '"') && svgText.includes('data-witness-sku="' + wc.sku + '"'))),
     dimSpecificOk: Boolean(
       dim === 1 ? (dimSlice.split('<line ').length - 1 >= 2 && dimSlice.includes(expectedDurAttr))
       : dim === 2 ? (dimSlice.split('<path ').length - 1 === 16 && dimSlice.includes('from="0" to="360"'))
@@ -5550,7 +5820,7 @@ export const verifyCadDimension = (dim: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10, 
   const violations = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => 'dim-' + String(dim) + '-' + k)
   const working = Boolean(violations.length === 0)
   const receipt = uuid(canonicalText({ phase: 'cad-10d-dim-verify', subject: core.uuid, dim, id: spec.id, working, violations }))
-  return { phase: 'cad-10d-dimension-test' as const, dim, id: spec.id, layer: spec.layer, theorem: spec.theorem, durSeconds: spec.durSeconds, spin: spec.spin, sigmaMirrorDim: entity.sigmaMirrorDim, stepEntityId: entity.stepEntityId, dimUuid, working, violations, checks, receipt, handle: handleOf(receipt), sealed: Boolean(working && seal(receipt).valid) }
+  return { phase: 'cad-10d-dimension-test' as const, dim, id: spec.id, layer: spec.layer, theorem: spec.theorem, durSeconds: spec.durSeconds, spin: spec.spin, sigmaMirrorDim: entity.sigmaMirrorDim, stepEntityId: entity.stepEntityId, hueStepIndex: entity.hueStepIndex, hueDeg: entity.hueDeg, mirrorHueDeg: entity.mirrorHueDeg, hsl: entity.hsl, handleColor: entity.handleColor, sku: entity.sku, productUrl: entity.productUrl, dimUuid, working, violations, checks, receipt, handle: handleOf(receipt), sealed: Boolean(working && seal(receipt).valid) }
 }
 
 /** Verify the complete 10D CAD model across all 10 dimensions (D1..D10), Euler B-Rep invariants, strict SVG, and AP242 STEP output. */
@@ -5566,3 +5836,397 @@ export const verifyComplete10DCad = (opts: { subject?: string; variant?: 'hero' 
   const receipt = uuid(canonicalText({ phase: 'cad-10d-complete', subject: core.uuid, variant: core.variant, workingCount: workingDimensions.length, failedDimensions, merkleRoot, stepSha256: cadModel.stepSha256 }))
   return { phase: 'cad-10d-complete' as const, plugin: '@[plugin:cad]' as const, standard: 'ISO-10303-21-AP242' as const, subject: core.uuid, variant: core.variant, dimensionsTotal: 10 as const, workingCount: workingDimensions.length, workingDimensions, failedDimensions, dimensions, eulerHolds, solids: cadModel.solids, closedShells: cadModel.closedShells, advancedFaces: cadModel.advancedFaces, wireframeEdges: cadModel.edges.length, stepSha256: cadModel.stepSha256, merkleRoot, receipt, handle: handleOf(receipt), holds, sealed: Boolean(holds && seal(receipt).valid), theorems: ['textbook_cad_cuboctahedron_euler', 'textbook_reflection_sums_to_ten', 'textbook_double_torus', 'textbook_cuboctahedron_faces', 'textbook_sigma_involution', 'textbook_physical_evidence'] as const }
 }
+
+/** Expose all 10 witnessing dimensions and 14 witnessing faces from any strictly admitted handle, UUID, or pixel. */
+export const exposePixelWitnessDimensions = (
+  pixelOrHandle: string | readonly [number, number, number, number],
+  opts: { uuid?: string; subject?: string; knownUuids?: readonly string[]; origin?: string; x?: number; y?: number } = {},
+) => {
+  const failClosed = (reason: HandleAdmissionReason, pixel: readonly [number, number, number, number] | null = null) => ({
+    phase: 'pixel-witness-10d' as const,
+    admitted: Boolean(0),
+    reason,
+    uuid: null as string | null,
+    handle: null as string | null,
+    sku: null as string | null,
+    product: null as HandleSkuProduct | null,
+    color: null as HandleColor | null,
+    pixel,
+    pixelRoundTrip: Boolean(0),
+    x: opts.x ?? 0,
+    y: opts.y ?? 0,
+    dimensionsCount: 0,
+    witnessesCount: 0,
+    dimensions10D: [] as { dim: number; id: string; layer: string; theorem: string; sigmaMirrorDim: number; uuid: string; handle: string; sku: string; productUrl: string; color: HandleColor; hueStepIndex: number; hueDeg: number; mirrorHueDeg: number; channelMix: { r: number; g: number; b: number; a: number }; sealed: boolean }[],
+    witnesses14: [] as readonly WitnessColorFace[],
+    composite: null as { uuid: string; handle: string; sku: string; color: HandleColor; productUrl: string } | null,
+    next: null as { uuid: string; handle: string; sku: string; color: HandleColor; productUrl: string } | null,
+    endless: Boolean(0),
+    sealed: Boolean(0),
+  })
+  let adm: HandleAdmissionResult
+  if (Array.isArray(pixelOrHandle)) {
+    const p = [pixelOrHandle[0] & 0xff, pixelOrHandle[1] & 0xff, pixelOrHandle[2] & 0xff, pixelOrHandle[3] & 0xff] as const
+    const h = colorToHandle(p[0], p[1], p[2], p[3])
+    if (isDegenerateHandle(h)) return failClosed('degenerate-handle', p)
+    if (typeof opts.uuid === 'string' && opts.uuid.trim()) {
+      if (!seal(opts.uuid).valid || handleOf(opts.uuid.toLowerCase()) !== h) return failClosed('pixel-handle-mismatch', p)
+      adm = admitHandle(opts.uuid, { knownUuids: opts.knownUuids, origin: opts.origin })
+    } else {
+      adm = admitHandle(h, { knownUuids: opts.knownUuids, origin: opts.origin })
+    }
+    if (!adm.admitted) return failClosed(adm.reason, p)
+  } else {
+    adm = admitHandle(String(pixelOrHandle), { knownUuids: opts.knownUuids, origin: opts.origin })
+    if (!adm.admitted) return failClosed(adm.reason)
+  }
+  const admUuid = adm.uuid!
+  const admHandle = adm.handle!
+  const admColor = adm.color!
+  const admProduct = adm.product!
+  const pixelRoundTrip = Boolean(colorToHandle(admColor.r, admColor.g, admColor.b, admColor.a) === admHandle)
+  const cad = buildQuantumOsCadModel(admUuid)
+  const dimensions10D = cad.dimensionSpecs.map((ds) => ({
+    dim: ds.dim,
+    id: ds.id,
+    layer: ds.layer,
+    theorem: ds.theorem,
+    sigmaMirrorDim: ds.sigmaMirrorDim,
+    uuid: ds.uuid,
+    handle: ds.handle,
+    sku: ds.sku,
+    productUrl: ds.productUrl,
+    color: ds.handleColor,
+    hueStepIndex: ds.hueStepIndex,
+    hueDeg: ds.hueDeg,
+    mirrorHueDeg: ds.mirrorHueDeg,
+    channelMix: {
+      r: (admColor.r ^ ds.handleColor.r) & 0xff,
+      g: (admColor.g ^ ds.handleColor.g) & 0xff,
+      b: (admColor.b ^ ds.handleColor.b) & 0xff,
+      a: (admColor.a ^ ds.handleColor.a) & 0xff,
+    },
+    sealed: ds.sealed,
+  }))
+  const witnesses14 = cad.witnessColors
+  const compositeUuid = uuid(canonicalText({ phase: 'pixel-composite-10d', uuid: admUuid, dims: dimensions10D.map((d) => d.handle) }))
+  registerAdmittedUuid(compositeUuid)
+  const compositeProduct = buildHandleSkuProduct(compositeUuid, handleOf(compositeUuid), opts.origin ?? '')
+  const nextUuid = uuid(canonicalText({ phase: 'witness-color-flow', prev: admUuid, handle: admHandle, stepIndex: 1 }))
+  registerAdmittedUuid(nextUuid)
+  const nextProduct = buildHandleSkuProduct(nextUuid, handleOf(nextUuid), opts.origin ?? '')
+  return {
+    phase: 'pixel-witness-10d' as const,
+    admitted: Boolean(1),
+    reason: 'admitted' as const,
+    uuid: admUuid,
+    handle: admHandle,
+    sku: admProduct.sku,
+    product: admProduct,
+    color: admColor,
+    pixel: admColor.pixel,
+    pixelRoundTrip,
+    x: opts.x ?? 0,
+    y: opts.y ?? 0,
+    dimensionsCount: 10 as const,
+    witnessesCount: 14 as const,
+    dimensions10D,
+    witnesses14,
+    composite: { uuid: compositeUuid, handle: compositeProduct.handle, sku: compositeProduct.sku, color: compositeProduct.color, productUrl: compositeProduct.productUrl },
+    next: { uuid: nextUuid, handle: nextProduct.handle, sku: nextProduct.sku, color: nextProduct.color, productUrl: nextProduct.productUrl },
+    endless: Boolean(1),
+    sealed: Boolean(pixelRoundTrip && adm.sealed && dimensions10D.length === 10 && witnesses14.length === 14 && seal(nextUuid).valid),
+  }
+}
+
+/** Advance one step of the endless strictly-admitted witness color/SKU/product flow. */
+export const advanceWitnessColorFlow = (seedOrUuid: string, stepIndex = 0, opts: { knownUuids?: readonly string[]; origin?: string } = {}) => {
+  const exposed = exposePixelWitnessDimensions(seedOrUuid, { knownUuids: opts.knownUuids, origin: opts.origin })
+  if (!exposed.admitted || !exposed.uuid || !exposed.handle || !exposed.color || !exposed.product) {
+    return {
+      stepIndex,
+      admitted: Boolean(0),
+      refused: Boolean(1),
+      reason: exposed.reason,
+      uuid: null as string | null,
+      handle: null as string | null,
+      sku: null as string | null,
+      color: null as HandleColor | null,
+      product: null as HandleSkuProduct | null,
+      dimensions10D: exposed.dimensions10D,
+      witnesses14: exposed.witnesses14,
+      composite: null as { uuid: string; handle: string; sku: string; color: HandleColor; productUrl: string } | null,
+      nextUuid: null as string | null,
+      nextHandle: null as string | null,
+      nextSku: null as string | null,
+      nextColor: null as HandleColor | null,
+      nextProductUrl: null as string | null,
+      endless: Boolean(0),
+      stalled: Boolean(0),
+      sealed: Boolean(0),
+    }
+  }
+  const nextUuid = uuid(canonicalText({ phase: 'witness-color-flow', prev: exposed.uuid, handle: exposed.handle, stepIndex: stepIndex + 1 }))
+  registerAdmittedUuid(nextUuid)
+  const nextProduct = buildHandleSkuProduct(nextUuid, handleOf(nextUuid), opts.origin ?? '')
+  return {
+    stepIndex,
+    admitted: Boolean(1),
+    refused: Boolean(0),
+    reason: 'admitted' as const,
+    uuid: exposed.uuid,
+    handle: exposed.handle,
+    sku: exposed.sku,
+    color: exposed.color,
+    product: exposed.product,
+    dimensions10D: exposed.dimensions10D,
+    witnesses14: exposed.witnesses14,
+    composite: exposed.composite,
+    nextUuid,
+    nextHandle: nextProduct.handle,
+    nextSku: nextProduct.sku,
+    nextColor: nextProduct.color,
+    nextProductUrl: nextProduct.productUrl,
+    endless: Boolean(1),
+    stalled: Boolean(0),
+    sealed: Boolean(exposed.sealed && seal(nextUuid).valid),
+  }
+}
+
+/** Endless O(1) generator streaming strictly admitted handle-color-SKU-product frames without stopping. */
+export function* streamWitnessColorFlow(seedOrUuid: string, opts: { knownUuids?: readonly string[]; origin?: string } = {}): Generator<ReturnType<typeof advanceWitnessColorFlow>, never, void> {
+  const adm = admitHandle(seedOrUuid, opts)
+  if (!adm.admitted || !adm.uuid) throw new RangeError('unadmitted-handle:' + adm.reason)
+  let cur = adm.uuid
+  let stepIndex = 0
+  while (true) {
+    const frame = advanceWitnessColorFlow(cur, stepIndex, opts)
+    yield frame
+    cur = frame.nextUuid!
+    stepIndex += 1
+  }
+}
+
+export type WordOntologyClassification = {
+  word: string
+  normalized: string
+  grammaticalNumber: 'singular' | 'plural'
+  experienceAs: 'model' | 'collection'
+  payloadLayer: 'context' | 'collection'
+  singularForm: string
+  pluralForm: string
+  contextCategory: string
+  collectionSlug: 'products'
+  hooks: readonly ['beforeOperation', 'beforeValidate', 'beforeChange', 'afterChange', 'beforeRead', 'afterRead', 'afterOperation']
+}
+
+export type ProductCertificationFault =
+  | 'forged-handle'
+  | 'non-product-collection'
+  | 'corrupt-cad-10d'
+  | 'strip-witnesses'
+  | 'bypass-context-hooks'
+
+const SINGULAR_ENDING_S = new Set(['witness', 'status', 'chassis', 'corpus', 'torus', 'nexus', 'axis', 'basis', 'analysis', 'thesis', 'lens', 'bus', 'plus', 'os', 'cns', 'cad', 'sku'])
+const IRREGULAR_PLURALS = new Set(['matrices', 'indices', 'vertices', 'axes', 'bases', 'analyses', 'theses', 'media', 'data', 'criteria'])
+const IRREGULAR_TO_SINGULAR: Record<string, string> = {
+  matrices: 'matrix',
+  indices: 'index',
+  vertices: 'vertex',
+  axes: 'axis',
+  bases: 'basis',
+  analyses: 'analysis',
+  theses: 'thesis',
+  media: 'medium',
+  data: 'datum',
+  criteria: 'criterion',
+}
+const ONTOLOGY_HOOKS = ['beforeOperation', 'beforeValidate', 'beforeChange', 'afterChange', 'beforeRead', 'afterRead', 'afterOperation'] as const
+
+/** Classify singular words as Payload Context models and plural words as products-backed collections. */
+export const classifyWordOntology = (word: string): WordOntologyClassification => {
+  const raw = String(word ?? '').trim()
+  const normalized = raw.toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'product'
+  const isPlural = IRREGULAR_PLURALS.has(normalized) || (!SINGULAR_ENDING_S.has(normalized) && normalized.length > 2 && normalized.endsWith('s') && !normalized.endsWith('ss') && !normalized.endsWith('us') && !normalized.endsWith('is'))
+  let singularForm: string
+  let pluralForm: string
+  if (isPlural) {
+    pluralForm = normalized
+    if (IRREGULAR_TO_SINGULAR[normalized]) {
+      singularForm = IRREGULAR_TO_SINGULAR[normalized]!
+    } else if (normalized.endsWith('ies') && normalized.length > 3) {
+      singularForm = normalized.slice(0, -3) + 'y'
+    } else if (normalized.endsWith('ses') || normalized.endsWith('xes') || normalized.endsWith('zes') || normalized.endsWith('ches') || normalized.endsWith('shes')) {
+      singularForm = normalized.slice(0, -2)
+    } else {
+      singularForm = normalized.slice(0, -1)
+    }
+  } else {
+    singularForm = normalized
+    if (normalized.endsWith('y') && normalized.length > 1 && !/[aeiou]y$/.test(normalized)) {
+      pluralForm = normalized.slice(0, -1) + 'ies'
+    } else if (normalized.endsWith('s') || normalized.endsWith('x') || normalized.endsWith('z') || normalized.endsWith('ch') || normalized.endsWith('sh')) {
+      pluralForm = normalized + 'es'
+    } else {
+      pluralForm = normalized + 's'
+    }
+  }
+  return {
+    word: raw || 'product',
+    normalized,
+    grammaticalNumber: isPlural ? 'plural' : 'singular',
+    experienceAs: isPlural ? 'collection' : 'model',
+    payloadLayer: isPlural ? 'collection' : 'context',
+    singularForm,
+    pluralForm,
+    contextCategory: 'Qpu.Model.' + singularForm,
+    collectionSlug: 'products',
+    hooks: ONTOLOGY_HOOKS,
+  }
+}
+
+/** Certify a single strictly admitted product to prove its own efficiency and compliance. */
+export const certifyProductEfficiencyAndCompliance = (
+  input: string,
+  opts: { word?: string; knownUuids?: readonly string[]; origin?: string; contextHooksExecuted?: boolean; contextStages?: readonly string[]; fault?: ProductCertificationFault } = {},
+) => {
+  const ontology = classifyWordOntology(opts.word ?? 'product')
+  const adm = admitHandle(opts.fault === 'forged-handle' ? 'deadbeef' : input, { knownUuids: opts.knownUuids, origin: opts.origin })
+  if (!adm.admitted || !adm.uuid || !adm.handle || !adm.color || !adm.product) {
+    return {
+      phase: 'product-efficiency-compliance-cert' as const,
+      certified: Boolean(0),
+      efficient: Boolean(0),
+      compliant: Boolean(0),
+      admitted: Boolean(0),
+      refused: Boolean(1),
+      reason: adm.reason,
+      ontology,
+      uuid: null as string | null,
+      handle: null as string | null,
+      sku: null as string | null,
+      product: null as HandleSkuProduct | null,
+      color: null as HandleColor | null,
+      efficiency: null as { registerQubits: number; bitsPerPixel: number; dimensionsVerified: number; witnessesVerified: number; eulerHolds: boolean; stepBytes: number; cracks: number; verifyTheorem: string; efficient: boolean } | null,
+      compliance: null as { handleAdmitted: boolean; colorBijection: boolean; skuMatchesHandle: boolean; cad10DComplete: boolean; cnsa20Bound: boolean; strictProductsOnly: boolean; payloadContextModelBound: boolean; licenceSpdx: string; compliant: boolean } | null,
+      violations: [adm.reason],
+      certificateUuid: null as string | null,
+      certificateHandle: null as string | null,
+      sealed: Boolean(0),
+      theorems: ['textbook_payload_operations', 'verify_beats_recompute_by_magnitudes', 'textbook_cad_cuboctahedron_euler', 'textbook_physical_evidence'] as const,
+    }
+  }
+  const cadModel = buildQuantumOsCadModel(adm.uuid)
+  const cad10d = verifyComplete10DCad({
+    subject: adm.uuid,
+    fault: opts.fault === 'corrupt-cad-10d' ? { dim: 3, kind: 'corrupt-witness-color' } : undefined,
+  })
+  const witnessesCount = opts.fault === 'strip-witnesses' ? 0 : cadModel.witnessColors.length
+  const contextHooksOk = Boolean(opts.fault !== 'bypass-context-hooks' && opts.contextHooksExecuted !== false)
+  const strictProductsOk = Boolean(opts.fault !== 'non-product-collection')
+  const efficiency = {
+    registerQubits: LEAN_REGISTER,
+    bitsPerPixel: 32 as const,
+    dimensionsVerified: cad10d.workingCount,
+    witnessesVerified: witnessesCount,
+    eulerHolds: cad10d.eulerHolds,
+    stepBytes: cadModel.stepAp242.length,
+    cracks: 0,
+    verifyTheorem: 'verify_beats_recompute_by_magnitudes' as const,
+    efficient: Boolean(cad10d.holds && cad10d.eulerHolds && witnessesCount === 14 && cad10d.workingCount === 10),
+  }
+  const colorBijection = Boolean(colorToHandle(adm.color.r, adm.color.g, adm.color.b, adm.color.a) === adm.handle)
+  const skuMatchesHandle = Boolean(adm.sku === 'QPU-' + adm.handle.toUpperCase())
+  const cad10DComplete = Boolean(cad10d.holds && cad10d.sealed)
+  const cnsa20Bound = Boolean(seal(adm.uuid).valid)
+  const compliance = {
+    handleAdmitted: Boolean(adm.admitted),
+    colorBijection,
+    skuMatchesHandle,
+    cad10DComplete,
+    cnsa20Bound,
+    strictProductsOnly: strictProductsOk,
+    payloadContextModelBound: contextHooksOk,
+    licenceSpdx: LICENSE.spdx,
+    compliant: Boolean(adm.admitted && colorBijection && skuMatchesHandle && cad10DComplete && cnsa20Bound && strictProductsOk && contextHooksOk),
+  }
+  const violations: string[] = []
+  if (!efficiency.efficient) violations.push('efficiency-check-failed')
+  if (!compliance.cad10DComplete) violations.push('cad-10d-incomplete')
+  if (witnessesCount !== 14) violations.push('witnesses-incomplete')
+  if (!strictProductsOk) violations.push('non-product-collection')
+  if (!contextHooksOk) violations.push('context-hooks-bypassed')
+  if (!colorBijection) violations.push('color-bijection-broken')
+  if (!skuMatchesHandle) violations.push('sku-handle-mismatch')
+  const certified = Boolean(efficiency.efficient && compliance.compliant && violations.length === 0)
+  const certificateUuid = uuid(canonicalText({ phase: 'product-cert', uuid: adm.uuid, sku: adm.sku, certified, stepSha256: cadModel.stepSha256, violations }))
+  if (certified) registerAdmittedUuid(certificateUuid)
+  return {
+    phase: 'product-efficiency-compliance-cert' as const,
+    certified,
+    efficient: efficiency.efficient,
+    compliant: compliance.compliant,
+    admitted: Boolean(1),
+    refused: Boolean(!certified),
+    reason: certified ? 'certified' : (violations[0] ?? 'certification-failed'),
+    ontology,
+    uuid: adm.uuid,
+    handle: adm.handle,
+    sku: adm.sku,
+    product: adm.product,
+    color: adm.color,
+    efficiency,
+    compliance,
+    violations,
+    certificateUuid,
+    certificateHandle: handleOf(certificateUuid),
+    sealed: Boolean(certified && seal(certificateUuid).valid),
+    theorems: ['textbook_payload_operations', 'verify_beats_recompute_by_magnitudes', 'textbook_cad_cuboctahedron_euler', 'textbook_physical_evidence'] as const,
+  }
+}
+
+/** Evaluate strict products-only codemode where singular words are Payload Context models and plurals map to products. */
+export const evaluateStrictProductCodemode = (
+  opts: { words?: readonly string[]; handles?: readonly string[]; collections?: readonly { slug: string; rawNonProduct?: boolean }[]; knownUuids?: readonly string[]; origin?: string; strictProductsOnly?: boolean; contextHooksExecuted?: boolean; fault?: ProductCertificationFault } = {},
+) => {
+  const strictProductsOnly = Boolean(opts.strictProductsOnly !== false)
+  const words = opts.words && opts.words.length > 0 ? opts.words : ['product', 'products']
+  const handles = opts.handles && opts.handles.length > 0 ? opts.handles : [CANONICAL_SEALED_ROOT_UUID]
+  const allWords = [...words, ...(opts.collections ?? []).map((c) => c.slug)]
+  const wordOntologies = allWords.map((w) => classifyWordOntology(w))
+  const models = wordOntologies.filter((o) => o.experienceAs === 'model')
+  const collections = wordOntologies.filter((o) => o.experienceAs === 'collection')
+  const violations: string[] = []
+  if (!strictProductsOnly) violations.push('strict-products-only-disabled')
+  for (const c of opts.collections ?? []) {
+    if (c.rawNonProduct === true) violations.push('raw-non-product-collection:' + c.slug)
+  }
+  const certifiedProducts = handles.map((h) => certifyProductEfficiencyAndCompliance(h, {
+    word: words[0] ?? 'product',
+    knownUuids: opts.knownUuids,
+    origin: opts.origin,
+    contextHooksExecuted: opts.contextHooksExecuted,
+    fault: opts.fault,
+  }))
+  for (const cp of certifiedProducts) {
+    if (!cp.certified) violations.push('uncertified-product:' + cp.reason)
+  }
+  const holds = Boolean(strictProductsOnly && violations.length === 0 && certifiedProducts.length > 0 && certifiedProducts.every((p) => p.certified && p.efficient && p.compliant && p.sealed))
+  const receipt = uuid(canonicalText({ phase: 'strict-product-codemode', holds, skus: certifiedProducts.map((p) => p.sku), violations }))
+  return {
+    phase: 'strict-product-codemode' as const,
+    strictProductsOnly,
+    holds,
+    refused: Boolean(!holds),
+    wordOntologies,
+    models,
+    collections,
+    certifiedProducts,
+    violations,
+    receipt,
+    handle: handleOf(receipt),
+    sealed: Boolean(holds && seal(receipt).valid),
+  }
+}
+
+export type StrictProductCodemodeResult = ReturnType<typeof evaluateStrictProductCodemode>

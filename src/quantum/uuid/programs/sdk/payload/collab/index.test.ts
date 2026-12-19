@@ -41,6 +41,7 @@ import {
   verifyQfsStoreIntegrity,
 } from '../runtime/index.ts'
 import { seconds, stamp } from '../../../clock/index.ts'
+import { admitHandle } from '../../../8/9/f/f/0/b/a/3/index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: fused Payload search and QPU self-chat enforce Where, tenant, draft, and private RBAC while coordinating cache hits, theorem roles, and Lexical AST output. */
 test('fused Payload search and QPU self-chat enforce Where, tenant, draft, and private RBAC while coordinating cache hits, theorem roles, and Lexical AST output', () => {
@@ -886,4 +887,37 @@ test('M4 Gate 2 redirect share clock repair rejects 1e13 trustedNowSeconds with 
     }),
     isCleanInvalidClock,
   )
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Realtime editing automatically saves and shares CRDT thoughts with 10D HUE stamps in QFS and fails closed on spoofed actors */
+test('Realtime editing automatically saves and shares CRDT thoughts with 10D HUE stamps in QFS and fails closed on spoofed actors', () => {
+  const store = createQfsInMemoryStore()
+  const edits = [
+    { actor: 'alice', field: 'title', value: 'Shared 10D plan', lamportClock: 1 },
+    { actor: 'bob', field: 'summary', value: 'Auto-saved note', lamportClock: 2 },
+  ]
+  const richTextOps = [
+    { actor: 'alice', field: 'content', type: 'set_text' as const, nodeId: 'n1', text: 'Live paragraph', lamportClock: 3 },
+  ]
+  const thoughts = [
+    { actor: 'bob', field: 'thought', text: 'Check D3 hue reflection', lamportClock: 4, dim: 3 },
+  ]
+  const fwd = mergeCollabMultiplayerEdit({ docId: 'doc-thoughts-1', base: {}, edits, richTextOps, thoughts, store })
+  const rev = mergeCollabMultiplayerEdit({ docId: 'doc-thoughts-1', base: {}, edits: [...edits].reverse(), richTextOps, thoughts })
+  assert.equal(fwd.holds, true)
+  assert.equal(fwd.thoughtsPersistedToQfs, true)
+  assert.equal(fwd.thoughtsSavedCount, 4)
+  assert.equal(Array.isArray(fwd.merged._sharedThoughts), true)
+  assert.equal(verifyQfsStoreIntegrity(store).holds, true)
+  assert.deepEqual(fwd.sharedThoughts.map((t) => t.id), rev.sharedThoughts.map((t) => t.id))
+  assert.equal(fwd.receipt, rev.receipt)
+  assert.ok(fwd.sharedThoughts.every((t) => t.shared && t.sealed && t.dim >= 1 && t.dim <= 10 && t.hueDeg >= 0 && t.hueDeg < 360 && t.handleColor === '#' + t.handle && t.sku === 'QPU-' + t.handle.toUpperCase() && t.productUrl === '/products/' + t.handle && admitHandle(t.handle).admitted))
+  const spoof = mergeCollabMultiplayerEdit({
+    docId: 'doc-thoughts-spoof',
+    base: {},
+    user: { id: 'alice', roles: ['editor'] },
+    thoughts: [{ actor: 'mallory', text: 'forged thought', lamportClock: 1 }],
+  })
+  assert.equal(spoof.allowed, false)
+  assert.equal(spoof.thoughtsSavedCount, 0)
 })
