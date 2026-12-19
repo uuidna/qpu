@@ -25,7 +25,7 @@ import { SHADCN_DESIGN } from '../3/3/f/b/b/6/0/1/index.ts'
 import { HOST_SHADCN_SITES, auditZeroManualOverrides, deriveNaturalHostBrand, observeHostBehavior, renderDesignTemplate, resolveDesignTemplate, resolveHostShadcnCreate, simulateCreateAgent } from '../shadcn/create/index.ts'
 import { OFFICIAL_PAYLOAD_WEBSITE_BLOCKS, OFFICIAL_PAYLOAD_WEBSITE_GLOBALS, PAYLOAD_UI_COMPLETE_ELEMENTS, SHADCN_FOR_PAYLOAD_UI_GAPS_ONLY, renderPayloadWebsiteBlock } from '../shadcn/create/index.ts'
 import { QPU_LOGO_DIMENSIONS, auditAndPurgeCodebaseCad, buildQuantumOsCadModel, enforceStrictCadSvg, purgeNonCadSvgs, representCodeAsStrictCad, verifyCadDimension, verifyComplete10DCad, type Cad10DFault, type CadDimensionEntity } from '../8/9/f/f/0/b/a/3/index.ts'
-import { CODEMOD_AGENCY_JURISDICTIONS, CODEMOD_AGENCY_ROLES, admitHandle, advanceWitnessColorFlow, agencyContractIssuerPublicKey, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, createAgentContractKeypair, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToSkuProduct, hueForDimension10D, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, type AgencyContractVerificationFault, type AgencyContractVerificationResult, type AgencyJurisdictionPolicy, type AgencyRoleContractClaims, type CodemodAgencyRole, type HandleAdmissionReason, type HandleAdmissionResult, type HandleColor, type HandleSkuProduct, type HexbitRaidShard, type HexbitRaidStripeManifest, type ProductCertificationFault, type SignedAgencyRoleContract, type StrictProductCodemodeResult, type WitnessColorFace, type WordOntologyClassification } from '../8/9/f/f/0/b/a/3/index.ts'
+import { CODEMOD_AGENCY_JURISDICTIONS, CODEMOD_AGENCY_ROLES, admitHandle, advanceWitnessColorFlow, agencyContractIssuerPublicKey, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, createAgentContractKeypair, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToSkuProduct, hueForDimension10D, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, type AgencyContractVerificationFault, type AgencyContractVerificationResult, type AgencyJurisdictionPolicy, type AgencyRoleContractClaims, type CodemodAgencyRole, type Contract10DLayerReceipt, type Contract10DUuidEnvelope, type HandleAdmissionReason, type HandleAdmissionResult, type HandleColor, type HandleSkuProduct, type HexbitRaidShard, type HexbitRaidStripeManifest, type ProductCertificationFault, type SignedAgencyRoleContract, type StrictProductCodemodeResult, type WitnessColorFace, type WordOntologyClassification } from '../8/9/f/f/0/b/a/3/index.ts'
 import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '../gqai/index.ts'
 import { catalogFillGaps, clay1000CmiGoogleProof, clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp, assessExternalLinkCompleteness, type ExternalUxAnchorSpec } from '../seo/index.ts'
@@ -976,6 +976,8 @@ export {
   type HexbitRaidShard,
   type HexbitRaidStripeManifest,
   type AgencyRoleContractClaims,
+  type Contract10DLayerReceipt,
+  type Contract10DUuidEnvelope,
   type SignedAgencyRoleContract,
   type AgencyContractVerificationFault,
   type AgencyContractVerificationResult,
@@ -1488,7 +1490,7 @@ export const sdkProductRoutes = (): VitePressRouteDoc<CatalogRouteParams>[] => (
 
 const SDK_COLLECTION_SET: ReadonlySet<string> = new Set(SDK_COLLECTIONS)
 const SDK_GLOBAL_SET: ReadonlySet<string> = new Set(SDK_GLOBALS)
-const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-QPU-Role', 'X-QPU-Backend-Origin', 'X-QPU-Frontend-Origin', 'X-QPU-Backend-Fallback', 'X-QPU-Shadcn-Gate', 'X-QPU-Payload-UI-Shadcn', 'X-QPU-Nested-Slug', 'X-QPU-Answers-Count', 'X-QPU-Seo-Meaning', 'X-QPU-GH-CF', 'X-QPU-Perspective', 'X-QPU-Entropy-Bill', 'X-QPU-Sanity-MCP', 'X-QPU-Context-Compact', 'X-QPU-Extra-Tokens', 'X-QPU-Surrounding-Superpositions', 'X-QPU-Site-Automation', 'X-QPU-Internal-Links', 'X-QPU-Next-Programs', 'X-QPU-Next-Variants', 'X-QPU-Next-Primes', 'X-QPU-Next-Face', 'X-QPU-Next-Params-UUID', 'X-QPU-Next-SLO', 'X-QPU-Next-Improvements', 'X-QPU-Next-Cache-Hit', 'X-QPU-Speedup', 'X-QPU-Uuid-Space-Sealed', 'X-QPU-RAM-UUID-Products', 'X-QPU-RAM-UUID-Resident', 'X-QPU-RAM-UUID-Bytes', 'X-QPU-Dialect', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'X-QPU-Open-Graph', 'X-QPU-Battery-Anim', 'X-QPU-CAD-SVG', 'X-QPU-CAD-10D-Dimensions', 'X-QPU-CAD-10D-Verified', 'X-QPU-Payload-Website', 'X-QPU-Challenge-Order', 'X-QPU-Commercial-Contract', 'X-QPU-Monetisation-Origin', 'X-QPU-Technical-Origin', 'X-QPU-External-Coverage', 'X-QPU-Timeout-Forensics', 'X-QPU-Forensic-Witnesses', 'X-QPU-Coordinated-Release-Sync', 'X-QPU-Unreal-CAD', 'X-QPU-DOI-Standard', 'X-QPU-CF-Stress', 'X-QPU-Shared-Thoughts', 'X-QPU-Handle-Color', 'X-QPU-Handle-SKU', 'X-QPU-Codemode-Products-Only', 'X-QPU-Agency-Contract', 'X-QPU-Agency-Jurisdiction', 'X-QPU-Hexbit-RAID', 'Link', 'ETag'].join(', ')
+const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-QPU-Role', 'X-QPU-Backend-Origin', 'X-QPU-Frontend-Origin', 'X-QPU-Backend-Fallback', 'X-QPU-Shadcn-Gate', 'X-QPU-Payload-UI-Shadcn', 'X-QPU-Nested-Slug', 'X-QPU-Answers-Count', 'X-QPU-Seo-Meaning', 'X-QPU-GH-CF', 'X-QPU-Perspective', 'X-QPU-Entropy-Bill', 'X-QPU-Sanity-MCP', 'X-QPU-Context-Compact', 'X-QPU-Extra-Tokens', 'X-QPU-Surrounding-Superpositions', 'X-QPU-Site-Automation', 'X-QPU-Internal-Links', 'X-QPU-Next-Programs', 'X-QPU-Next-Variants', 'X-QPU-Next-Primes', 'X-QPU-Next-Face', 'X-QPU-Next-Params-UUID', 'X-QPU-Next-SLO', 'X-QPU-Next-Improvements', 'X-QPU-Next-Cache-Hit', 'X-QPU-Speedup', 'X-QPU-Uuid-Space-Sealed', 'X-QPU-RAM-UUID-Products', 'X-QPU-RAM-UUID-Resident', 'X-QPU-RAM-UUID-Bytes', 'X-QPU-Dialect', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'X-QPU-Open-Graph', 'X-QPU-Battery-Anim', 'X-QPU-CAD-SVG', 'X-QPU-CAD-10D-Dimensions', 'X-QPU-CAD-10D-Verified', 'X-QPU-Payload-Website', 'X-QPU-Challenge-Order', 'X-QPU-Commercial-Contract', 'X-QPU-Monetisation-Origin', 'X-QPU-Technical-Origin', 'X-QPU-External-Coverage', 'X-QPU-Timeout-Forensics', 'X-QPU-Forensic-Witnesses', 'X-QPU-Coordinated-Release-Sync', 'X-QPU-Unreal-CAD', 'X-QPU-DOI-Standard', 'X-QPU-CF-Stress', 'X-QPU-Shared-Thoughts', 'X-QPU-Handle-Color', 'X-QPU-Handle-SKU', 'X-QPU-Codemode-Products-Only', 'X-QPU-Agency-Contract', 'X-QPU-Agency-Jurisdiction', 'X-QPU-Hexbit-RAID', 'X-QPU-Contract-10D', 'Link', 'ETag'].join(', ')
 const payloadUiShadcnTag = (clean: boolean) => (clean ? 'natural-extension' : 'rejected-outside-payload-ui')
 const parseNextObservability = (raw: Record<string, unknown>): NextObservabilityInput | undefined => {
   const rawObs = raw.observability
@@ -1550,6 +1552,7 @@ const applyCodemodeHeaders = (res: Response, codemode: StrictProductCodemodeResu
   h.set('x-qpu-agency-contract', codemode.contractSigned ? 'signed' : 'unsigned-refused')
   h.set('x-qpu-agency-jurisdiction', codemode.agencyContract.agencyId && codemode.agencyContract.operatingJurisdiction ? codemode.agencyContract.agencyId + ':' + codemode.agencyContract.operatingJurisdiction : 'none')
   h.set('x-qpu-hexbit-raid', codemode.raidVerified ? 'verified' : 'unverified')
+  h.set('x-qpu-contract-10d', codemode.encrypted10DVerified ? 'decrypted-10d-uuid' : 'unverified')
   const firstCert = codemode.certifiedProducts[0]
   if (firstCert?.color) h.set('x-qpu-handle-color', firstCert.color.hex8)
   if (firstCert?.sku) h.set('x-qpu-handle-sku', firstCert.sku)
@@ -1572,6 +1575,8 @@ const runStrictCodemodeForRequest = (opts: { words: readonly string[]; handles: 
       contextModels,
       certifiedProducts: productCodemode.certifiedProducts,
       contractSigned: productCodemode.contractSigned,
+      encrypted10DVerified: productCodemode.encrypted10DVerified,
+      decryptedDimensionsCount: productCodemode.agencyContract.decryptedDimensionsCount,
       raidVerified: productCodemode.raidVerified,
       withinJurisdiction: productCodemode.withinJurisdiction,
       roleGranted: productCodemode.roleGranted,
@@ -7093,7 +7098,8 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           const hdrs = new Headers(out.headers)
           hdrs.set('x-qpu-agency-contract', ok ? 'signed' : 'unsigned-refused')
           hdrs.set('x-qpu-hexbit-raid', signed.raidPersisted ? 'verified' : 'unverified')
-          hdrs.set('x-qpu-agency-jurisdiction', signed.claims ? signed.claims.agencyId + ':' + signed.claims.jurisdiction : 'none')
+          hdrs.set('x-qpu-contract-10d', ok && signed.encrypted10D ? 'encrypted-10d-uuid' : 'unencrypted-refused')
+          hdrs.set('x-qpu-agency-jurisdiction', ok && signed.envelope10D ? signed.envelope10D.agencyId + ':10d-encrypted' : 'none')
           return new Response(out.body, { status: out.status, headers: hdrs })
         }
         const bodyWords = Array.isArray(body.words) ? body.words.map((x) => String(x)).filter(Boolean) : typeof body.word === 'string' && body.word.trim() ? [body.word.trim()] : ['product', 'products']

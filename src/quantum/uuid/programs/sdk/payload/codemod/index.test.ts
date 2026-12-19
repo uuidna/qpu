@@ -337,6 +337,8 @@ test('runPayloadCodemodPlan binds quantum clock stamp/seconds/tick, rejects untr
   })
 
   assert.equal(plan.holds, true)
+  assert.equal(plan.encrypted10DVerified, true)
+  assert.equal(plan.decryptedDimensionsCount, 10)
   assert.equal(plan.roleGranted, true)
   assert.equal(plan.withinJurisdiction, true)
   assert.equal(plan.raidVerified, true)
@@ -351,6 +353,9 @@ test('runPayloadCodemodPlan binds quantum clock stamp/seconds/tick, rejects untr
   const raidBypassPlan = await runPayloadCodemodPlan({ agencyContract: signedContract, operatingJurisdiction: 'us', trustedNowMs: trustedMs })
   assert.equal(raidBypassPlan.holds, false)
   assert.equal(raidBypassPlan.raidVerified, false)
+  const noJurPlan = await runPayloadCodemodPlan({ store: raidStore, agencyContract: signedContract, trustedNowMs: trustedMs })
+  assert.equal(noJurPlan.holds, false)
+  assert.equal(noJurPlan.encrypted10DVerified, false)
 
   await assert.rejects(
     () => runPayloadCodemodPlan({ trustedNowMs: -1 }),

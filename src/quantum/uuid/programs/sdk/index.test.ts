@@ -1062,9 +1062,14 @@ test('serveSdk and serveMcp cover wallets, template install, hardware dispatch, 
   assert.equal(signRes.status, 201)
   assert.equal(signRes.headers.get('x-qpu-agency-contract'), 'signed')
   assert.equal(signRes.headers.get('x-qpu-hexbit-raid'), 'verified')
-  assert.equal(signRes.headers.get('x-qpu-agency-jurisdiction'), 'nist:us')
-  const signedContract = await signRes.json() as { signed: boolean; raidPersisted: boolean; sealed: boolean; contractUuid: string; hexbitRaid: { shards: unknown[] }; qfsIntegrity: { holds: boolean } }
+  assert.equal(signRes.headers.get('x-qpu-contract-10d'), 'encrypted-10d-uuid')
+  assert.equal(signRes.headers.get('x-qpu-agency-jurisdiction'), 'nist:10d-encrypted')
+  const signedContract = await signRes.json() as { signed: boolean; encrypted10D: boolean; plaintextClaimsStripped: boolean; raidPersisted: boolean; sealed: boolean; contractUuid: string; envelope10D: { dimensionLayers: unknown[] }; hexbitRaid: { shards: unknown[] }; qfsIntegrity: { holds: boolean } }
   assert.equal(signedContract.signed, true)
+  assert.equal(signedContract.encrypted10D, true)
+  assert.equal(signedContract.plaintextClaimsStripped, true)
+  assert.equal('claims' in signedContract, false)
+  assert.equal(signedContract.envelope10D.dimensionLayers.length, 10)
   assert.equal(signedContract.raidPersisted, true)
   assert.equal(signedContract.sealed, true)
   assert.equal(signedContract.hexbitRaid.shards.length, 16)
@@ -1082,6 +1087,13 @@ test('serveSdk and serveMcp cover wallets, template install, hardware dispatch, 
   }), adminEnv)
   assert.equal(bypassRaidApply.status, 403)
   assert.equal(bypassRaidApply.headers.get('x-qpu-hexbit-raid'), 'unverified')
+  const tamper10dApply = await serveSdk(new Request(`${origin}/api/codemod`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ apply: true, agencyContract: signedContract, operatingJurisdiction: 'us', contractFault: 'tampered-10d-ciphertext' }),
+  }), adminEnv)
+  assert.equal(tamper10dApply.status, 403)
+  assert.equal(tamper10dApply.headers.get('x-qpu-contract-10d'), 'unverified')
   const authCodemod = await serveSdk(new Request(`${origin}/api/codemod`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
@@ -1092,9 +1104,12 @@ test('serveSdk and serveMcp cover wallets, template install, hardware dispatch, 
   assert.equal(authCodemod.headers.get('x-qpu-codemode-products-only'), 'strict')
   assert.equal(authCodemod.headers.get('x-qpu-agency-contract'), 'signed')
   assert.equal(authCodemod.headers.get('x-qpu-hexbit-raid'), 'verified')
+  assert.equal(authCodemod.headers.get('x-qpu-contract-10d'), 'decrypted-10d-uuid')
   assert.equal(authCodemod.headers.get('x-qpu-agency-jurisdiction'), 'nist:us')
-  const cmJson = await authCodemod.json() as { holds: boolean; roleGranted: boolean; withinJurisdiction: boolean; raidVerified: boolean; rejectedClockOverrides: string[] }
+  const cmJson = await authCodemod.json() as { holds: boolean; encrypted10DVerified: boolean; decryptedDimensionsCount: number; roleGranted: boolean; withinJurisdiction: boolean; raidVerified: boolean; rejectedClockOverrides: string[] }
   assert.equal(cmJson.holds, true)
+  assert.equal(cmJson.encrypted10DVerified, true)
+  assert.equal(cmJson.decryptedDimensionsCount, 10)
   assert.equal(cmJson.roleGranted, true)
   assert.equal(cmJson.withinJurisdiction, true)
   assert.equal(cmJson.raidVerified, true)

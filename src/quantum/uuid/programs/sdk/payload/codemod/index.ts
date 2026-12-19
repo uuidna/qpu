@@ -1537,6 +1537,8 @@ export type CodemodPlanResult = {
   holds: boolean
   strictProductsOnly: boolean
   contractSigned: boolean
+  encrypted10DVerified: boolean
+  decryptedDimensionsCount: number
   raidVerified: boolean
   withinJurisdiction: boolean
   roleGranted: boolean
@@ -1711,6 +1713,8 @@ export const runPayloadCodemodPlan = async (input: {
     holds,
     strictProductsOnly: productCodemode.strictProductsOnly,
     contractSigned: productCodemode.contractSigned,
+    encrypted10DVerified: productCodemode.encrypted10DVerified,
+    decryptedDimensionsCount: productCodemode.agencyContract.decryptedDimensionsCount,
     raidVerified: productCodemode.raidVerified,
     withinJurisdiction: productCodemode.withinJurisdiction,
     roleGranted: productCodemode.roleGranted,
