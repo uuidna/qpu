@@ -662,12 +662,17 @@ const runReap = async (rest: readonly string[], cwd: string): Promise<number> =>
 
 /** A step's cpuS is the CPU seconds its process spent as POSIX time measured it, null where nothing measured it; run is the address of the
  *  receipt's text, every field but run itself, as the shared store keeps it (uuidna/qpu#251). */
-export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; slim?: boolean; observed?: ReturnType<typeof observePresentNext>; observability?: ReturnType<typeof analyzeNextObservability>; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number; receipt?: string | null; cached?: boolean; analytics?: { samples: number; forecastMs: number | null; deltaMs: number | null; cacheHitRate: number; trend: 'improved' | 'regressed' | 'steady' | 'baseline' }; goal?: GoalDiscovery }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null; uuidSpaceComplete?: boolean; ramSpace?: ReturnType<typeof materializeProductUuidRamSpace>['summary']; timeoutForensics?: { count: number; manualHackCount: number; receipt: string; handle: string; holds: boolean; sealed: boolean; events: readonly TimeoutForensicInput[] }; sealed?: boolean; run?: string; goal?: GoalDiscovery }
+export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; slim?: boolean; observed?: ReturnType<typeof observePresentNext>; observability?: ReturnType<typeof analyzeNextObservability>; lanes: number; ambientLoad?: number; waveLanes?: number[]; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number; receipt?: string | null; cached?: boolean; analytics?: { samples: number; forecastMs: number | null; deltaMs: number | null; cacheHitRate: number; trend: 'improved' | 'regressed' | 'steady' | 'baseline' }; goal?: GoalDiscovery }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null; uuidSpaceComplete?: boolean; ramSpace?: ReturnType<typeof materializeProductUuidRamSpace>['summary']; timeoutForensics?: { count: number; manualHackCount: number; receipt: string; handle: string; holds: boolean; sealed: boolean; events: readonly TimeoutForensicInput[] }; sealed?: boolean; run?: string; goal?: GoalDiscovery }
 /** next: slim present-observed waves of NEXT_STEPS run at the root, each step a child, the receipt returned and printed as the last line. */
 export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolean; generators?: boolean; full?: boolean; slim?: boolean; observeOnly?: boolean; only?: readonly string[]; onLine?: (line: string) => void }): Promise<Receipt> => {
   const say = (l: string) => { console.log(l); o.onLine?.(l) }
   const wall0 = clock()
-  let lanes = hexbitWaveLanes()
+  // the lanes of a wave are capped by the load other work puts on the machine, read once before the first step: the one-minute load average
+  // that the run's own children raise would otherwise cap every later wave at one lane, and the run ends unsealed at speedup 1 (the breach the
+  // seal names); the RAM and swap caps stay live, since those the children can really exhaust. Every wave's lane count is kept in the receipt
+  const ambientLoad = loadavg()[0]!
+  let lanes = hexbitWaveLanes(ambientLoad)
+  const waveLanesSeen: number[] = []
   const stepTimeouts: TimeoutForensicInput[] = []
   const availRam0 = reclaimable(), totRam0 = totalmem(), swapRam0 = swapUsageBytes()
   const { configureBalancerRamBudget } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')
@@ -972,11 +977,11 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   const behind = (s: NextStep) => { const since = ranAt.get(s.name)!, want = keyed(s); for (const [p, t] of changedAt) if (t > since && !entropy.has(p) && want(p)) return true; return false }
   const runWave = async (inWave: readonly NextStep[], attempt: number) => {
     await read(); index(); stampChanges()
-    const waveLanes = hexbitWaveLanes()
-    if (waveLanes > lanes) lanes = waveLanes
+    const waveLanes = hexbitWaveLanes(ambientLoad)
+    if (waveLanes > lanes) lanes = waveLanes; waveLanesSeen.push(waveLanes)
     const measuring = inWave.length > 0 && inWave.every((s) => s.measures), results = await pool(inWave, (s) => run(s, attempt), waveLanes)
     if (measuring) { await read(); stampChanges(); for (const [p, t] of changedAt) if (t === tick) entropy.add(p) }
-    if (chainPrev) process.env.QPU_CONTEXT = chainPrev
+    // the context this process was handed stays as handed: a step's receipt reaches the next step in the env that step is given, never in this process's own, so the hook before a push reads the commit's context or none
     return results
   }
   const lptWave = (list: readonly NextStep[]) => [...list].sort((a, b) => (isRequiredToPublish(a) ? 0 : 1) - (isRequiredToPublish(b) ? 0 : 1) || (observation.observability.priorityByStep[b.name] ?? b.budgetMs) - (observation.observability.priorityByStep[a.name] ?? a.budgetMs) || a.name.localeCompare(b.name))
@@ -985,8 +990,8 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     for (const [i, ok] of results.entries()) if (!ok) failed.push(inWave[i]!)
   }
   if (failed.length) {
-    const retryLanes = hexbitWaveLanes()
-    if (retryLanes > lanes) lanes = retryLanes
+    const retryLanes = hexbitWaveLanes(ambientLoad)
+    if (retryLanes > lanes) lanes = retryLanes; waveLanesSeen.push(retryLanes)
     await pool(lptWave(failed), (s) => { say(`↻ retry ${s.name}`); return run(s, 2) }, retryLanes)
   }
   // settle: a step that read what a later wave wrote ran on a tree that no longer stands, so every such step runs again, wave by wave, until
@@ -1000,7 +1005,7 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   }
   // the last attempt of each step decides
   const last = Object.values(Object.fromEntries(receipt.steps.map((s) => [s.name, s])))
-  receipt.lanes = lanes
+  receipt.lanes = lanes; receipt.ambientLoad = Number(ambientLoad.toFixed(2)); receipt.waveLanes = waveLanesSeen
   receipt.green = last.filter((s) => s.status === 'green').length; receipt.red = last.filter((s) => s.status === 'red').length; receipt.skipped = last.filter((s) => s.status === 'skipped').length
   receipt.wallMs = clock() - wall0; receipt.sumMs = receipt.steps.reduce((n, s) => n + s.ms, 0)
   const effectiveWallMs = execWallMs || receipt.wallMs; receipt.speedup = effectiveWallMs ? Number((receipt.sumMs / effectiveWallMs).toFixed(2)) : null
