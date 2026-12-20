@@ -6647,7 +6647,8 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           const res = auditMovieHostCertRaidSigning({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, fault: (url.searchParams.get("fault") as MovieHostCertFault) ?? undefined })
           const fmt = url.searchParams.get("format")
           if (fmt === "svg") {
-            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml" + "; charset=utf-8", "x-qpu-movie-raid-cert": res.header } })
+            // the svg format is the certificate itself, the ML-DSA-87 signed particle-cloud animation the site writes as host-cert.svg, so verifyAnimationCertificate decides it; the CAD icon stays in the json and html forms
+            const svgResp = new Response(res.movieHostCert.svg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml" + "; charset=utf-8", "x-qpu-movie-raid-cert": res.header } })
             return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=movie-raid-cert&format=svg", noStore: true })
           }
           if (fmt === "html") {

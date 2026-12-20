@@ -8,6 +8,8 @@ import { recomputeClay } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
 import { quantumStandardLeads } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
+import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
+import { CNSA2_SELF_AUDIT_SPEC, CNSA3_COIN_DRAFT_SPEC } from '../../../../../../../../nist/index.ts'
 
 export type LeadStatus = 'served' | 'partial' | 'blocked' | 'out_of_scope' | 'open'
 
@@ -135,18 +137,21 @@ const NON_VERIFIED_LEADS: readonly Lead[] = [
 const COMPUTED = new Set([...CLAY_LEADS, ...STANDARD_LEADS, ...NON_VERIFIED_LEADS].map((l) => l.id))
 // a lead is its id: of the docket's entries for one lead (one per run), the tree carries the first
 const byId = (ls: readonly Lead[]): Lead[] => { const seen = new Set<string>(); return ls.filter((l) => (seen.has(l.id) ? false : (seen.add(l.id), true))) }
-const RECORDED_OPEN_REASONS: Readonly<Record<string, string>> = {
-  "f2bd2943-018b-7a6f-bf16-745a0393c144": "Millennium.lean kernel receipt e107d565-1a0a-1ee3-bd2d-d643e93f6a09; awaiting restatement over a smooth complex projective variety",
-  "ef00c26e-e549-848c-a941-d69d4c4228cf": "Millennium.lean kernel receipt e107d565-1a0a-1ee3-bd2d-d643e93f6a09; awaiting restatement over a defined quantum Yang-Mills theory",
-  "c7708981-2db1-46b9-9565-c34d692426d2": "Nist.lean disclosure predicate audit; awaiting fourth input separating public-spec hazards from discovered vulnerabilities",
-  "1ba6a77e-2c49-796f-8262-10a6ab7cd3b0": "FIPS 203 specification parameter in Nist.lean; tracked for implementation review",
-  "d86d4aa4-c17b-3c41-af5a-35aa56643aeb": "FIPS 204 signing-mode advisory in Nist.lean; tracked for implementation review",
-  "a71ef892-549e-1c98-9bcb-ae60b8207882": "SP 800-208 stateful OTS hazard in Nist.lean; tracked for SLH-DSA migration review",
-  "d1c36993-9d10-3844-a165-e958bf8d2c8d": "SP 800-38D nonce-reuse hazard in Nist.lean; tracked for deterministic or SIV nonce review",
-  "8f42b812-12ce-1d45-938e-e91d36e050e4": "FIPS 197 Grover key-halving margin in Nist.lean; tracked in CNSA 3.0 draft",
-  "9594c57d-53b3-8a05-85c0-5cbd166bc1b3": "FIPS 180-4 raw-hash length-extension property in Nist.lean; HMAC or SHA-3/SHAKE mitigates",
+// a lead Payload recorded open without saying why: its reason is read from what the kernel holds, never typed. A CNSA 2.0 specification hazard
+// names the kernel list that holds it and the CNSA 3.0 coin patch that closes it (Nist.cnsa2_spec_hazards_subset, Nist.cnsa3_patches_all_cnsa2_spec_hazards),
+// a Nist.lean predicate names the kernel theorems that decide it, and a Millennium statement the kernel refuted names its receipt.
+const HAZARD = /^CNSA 2\.0 hazard ([a-z0-9-]+):/, PREDICATE = /^([a-z][A-Za-z0-9]+) /, RECEIPT = /Receipt ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/
+// a template the prose index does not hold yet fills nothing: the index is written from Lean once the sentence is defined there
+const fill = (template: string | undefined, ...values: string[]) => (template ? proseFill(template, ...values) : undefined)
+const recordedReason = (l: Lead): string | undefined => {
+  const hazard = HAZARD.exec(l.statement)?.[1], patch = hazard && (CNSA2_SELF_AUDIT_SPEC.specHazards as readonly string[]).includes(hazard) ? CNSA3_COIN_DRAFT_SPEC.patches.find((p) => p.patchesCnsa2 === hazard) : undefined
+  if (hazard && patch) return fill(PROSE.quantumProcessingLeads_reasonSpecHazard, hazard, patch.id)
+  const name = l.source === 'lean/Qpu/General/Nist.lean' ? PREDICATE.exec(l.statement)?.[1] : undefined, decided = name ? THEOREMS.filter((t) => t.module === 'Qpu.General.Nist' && t.statement.includes('Nist.' + name + ' ')).map((t) => t.key) : []
+  if (name && decided.length) return fill(PROSE.quantumProcessingLeads_reasonNistPredicate, name, decided.join(', '))
+  const receipt = l.source === 'lean/Qpu/General/Millennium.lean' ? RECEIPT.exec(l.statement)?.[1] : undefined
+  return receipt ? fill(PROSE.quantumProcessingLeads_reasonKernelRefuted, receipt) : undefined
 }
-export const LEADS: readonly Lead[] = byId([...NON_VERIFIED_LEADS, ...LEAD_ROWS.filter((l) => !COMPUTED.has(l.id)).map((l) => (!l.reason && RECORDED_OPEN_REASONS[l.id] ? { ...l, reason: RECORDED_OPEN_REASONS[l.id] } : l)), ...CLAY_LEADS, ...STANDARD_LEADS])
+export const LEADS: readonly Lead[] = byId([...NON_VERIFIED_LEADS, ...LEAD_ROWS.filter((l) => !COMPUTED.has(l.id)).map((l) => { const reason = l.reason ? undefined : recordedReason(l); return reason ? { ...l, reason } : l }), ...CLAY_LEADS, ...STANDARD_LEADS])
 
 /** The leads by status: the counts the leads tool reports. */
 export const leadCounts = (leads: readonly Lead[] = LEADS): Record<LeadStatus, number> => {

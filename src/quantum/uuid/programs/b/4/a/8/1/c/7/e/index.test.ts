@@ -163,12 +163,12 @@ test('the exact links the NIST and CERN doors probe stand in the one text, and o
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: README.md passes primal and dual pre-purchase product verification against unauthenticated callers, team gates, settings, and NIST+CERN CNSA metrology. */
 test('README.md passes primal and dual pre-purchase product verification against unauthenticated callers, team gates, settings, and NIST+CERN CNSA metrology', async () => {
   const { EXAMPLES } = await import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts')
-  const { isProtectedTestInteger } = await import('../../../../../../../../b/1/c/2/3/6/2/1/index.ts')
+  const { isProtectedExample } = await import('../../../../../../../../c/b/4/8/a/7/f/4/index.ts')
   const { cnsa1000BitCrossVerification } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')
   const { verifySealedSettingsViaCheapGate } = await import('../../../../../../../../2/f/b/0/0/f/c/e/index.ts')
   const { seal } = await import('../../../../../../../../2/7/1/a/7/6/4/9/index.ts')
-  const publicEx = EXAMPLES.filter((e) => !isProtectedTestInteger(e.arguments))
-  const protectedEx = EXAMPLES.filter((e) => isProtectedTestInteger(e.arguments))
+  const publicEx = EXAMPLES.filter((e) => !isProtectedExample(e))
+  const protectedEx = EXAMPLES.filter((e) => isProtectedExample(e))
   assert.ok(publicEx.length > 0 && protectedEx.length > 0)
   // Primal: every non-protected worked example succeeds unauthenticated
   for (const e of publicEx) {

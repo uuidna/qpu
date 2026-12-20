@@ -474,7 +474,8 @@ pre{padding:12px;overflow:auto}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after,[data-qpu-rx-pulse="1"]{animation-duration:0.01ms;animation-iteration-count:1;transition-duration:0.01ms;animation:none}}
 @layer ui-sdk;
 `
-const CRITICAL_STYLE = `<style>@layer ui-sdk;:root{${cssVarsBlock(uiDarkVars)}}[data-color-scheme="dark"]{color-scheme:light dark}</style><link rel="stylesheet" href="/site.css">`
+// the keyboard focus ring and the reduced-motion rule are critical: they are in every page before the stylesheet arrives, and the page audit reads them in the document itself (auditPageA11y, missing-focus-visible, missing-prefers-reduced-motion)
+const CRITICAL_STYLE = `<style>@layer ui-sdk;:root{${cssVarsBlock(uiDarkVars)}}[data-color-scheme="dark"]{color-scheme:light dark}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ui-ring);outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none;transition:none}}</style><link rel="stylesheet" href="/site.css">`
 if (!scanUnharmonicJsCssHtml({ css: FULL_SITE_CSS }).holds) throw new Error("unharmonic-site-css")
 const og1000bUrl = (id: string) => `/api/globals/catalog?view=og&format=svg&mode=1000b&uuid=${encodeURIComponent(id)}`
 const animCertSku = (id: string) => `QPU-PQC-CERT-${id.replace(/-/g, "").slice(0, 8)}`

@@ -839,69 +839,28 @@ export const pollardPm1 = (n: bigint, bound: bigint, state: { k: bigint; a: bigi
 export const ecm = (n: bigint, bound: bigint, curves = 1n, state: { a: bigint; k: bigint; x: bigint; y: bigint; tried: bigint } = { a: 1n, k: 1n, x: 2n, y: 3n, tried: 0n }) => {
   const mod = (v: bigint) => ((v % n) + n) % n
   const inv = (v: bigint): { inverse: bigint } | { factor: bigint } => { let [r0, r1, s0, s1] = [mod(v), n, 1n, 0n]; while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1] } return r0 === 1n ? { inverse: mod(s0) } : { factor: r0 } }
-  type Projective = { x: bigint; z: bigint }
+  type Pt = { x: bigint; y: bigint } | null
   let { a, k, x, y, tried } = state
-  const affineToProj = (x_: bigint, y_: bigint): Projective => ({ x: x_, z: 1n })
-  const double = (p: Projective): { point: Projective } | { factor: bigint } => {
-    const A = mod(p.x * p.x * 3n + a * p.z * p.z * p.z * p.z)
-    const B = mod(p.x * p.z * p.z * 2n)
-    const C = mod(B * B)
-    const D = mod(A * A - 2n * C)
-    const E = mod(A * (C - D) - 8n * B * B * C)
-    const x2 = E * E
-    const z2 = mod(2n * B * D)
-    return { point: { x: x2, z: z2 } }
+  const add = (p: Pt, q: Pt): { point: Pt } | { factor: bigint } => {
+    if (!p) return { point: q }; if (!q) return { point: p }
+    if (p.x === q.x && mod(p.y + q.y) === 0n) return { point: null }
+    const num = p.x === q.x ? mod(3n * p.x * p.x + a) : mod(q.y - p.y), den = p.x === q.x ? mod(2n * p.y) : mod(q.x - p.x)
+    const i = inv(den); if ('factor' in i) return { factor: i.factor }
+    const l = mod(num * i.inverse), x3 = mod(l * l - p.x - q.x)
+    return { point: { x: x3, y: mod(l * (p.x - x3) - p.y) } }
   }
-  const add = (p: Projective, q: Projective): { point: Projective } | { factor: bigint } => {
-    const U1 = mod(p.x * q.z * q.z)
-    const U2 = mod(q.x * p.z * p.z)
-    const S1 = mod(p.x * q.z * q.z * q.z)
-    const S2 = mod(q.x * p.z * p.z * p.z)
-    if (U1 === U2) return S1 === S2 ? double(p) : { point: { x: 1n, z: 0n } }
-    const H = mod(U2 - U1)
-    const R = mod(S2 - S1)
-    const H2 = mod(H * H)
-    const H3 = mod(H * H2)
-    const V = mod(U1 * H2)
-    const X3 = mod(R * R - H3 - 2n * V)
-    const Y3 = mod(R * (V - X3) - S1 * H3)
-    const Z3 = mod(p.z * q.z * H)
-    return { point: { x: X3, z: Z3 } }
-  }
-  const mul = (m: bigint, p: Projective): { point: Projective } | { factor: bigint } => {
-    let r: Projective = { x: 1n, z: 0n }, q = p, first = true
-    while (m > 0n) {
-      if (m & 1n) {
-        if (!first) {
-          const s = add(r, q)
-          if ('factor' in s) return s
-          r = s.point
-        } else {
-          r = q
-          first = false
-        }
-      }
-      m >>= 1n
-      if (m) {
-        const d = double(q)
-        if ('factor' in d) return d
-        q = d.point
-      }
-    }
-    return { point: r }
-  }
+  const mul = (m: bigint, p: Pt): { point: Pt } | { factor: bigint } => { let r: Pt = null, q = p; while (m > 0n) { if (m & 1n) { const s = add(r, q); if ('factor' in s) return s; r = s.point } m >>= 1n; if (m) { const d = add(q, q); if ('factor' in d) return d; q = d.point } } return { point: r } }
   for (; tried < curves; ) {
-    let pt: Projective = affineToProj(x, y)
-    for (; k < bound && pt && pt.z !== 0n; ) {
+    let pt: Pt = { x, y }
+    for (; k < bound && pt; ) {
       k += 1n
       const r = mul(k, pt)
-      if ('factor' in r) { if (r.factor > 1n && r.factor < n) return { factor: r.factor, state: { a, k, x: pt.x, y: pt.z, tried } }; pt = { x: 1n, z: 0n }; break }
+      if ('factor' in r) { if (r.factor > 1n && r.factor < n) return { factor: r.factor, state: { a, k, x: pt.x, y: pt.y, tried } }; pt = null; break }
       pt = r.point
     }
-    if (pt && pt.z !== 0n && k < bound) { x = pt.x; y = pt.z; continue }
-    const batch_inv = pt && pt.z !== 0n ? inv(pt.z) : { inverse: 1n }
-    if ('factor' in batch_inv) return { factor: batch_inv.factor, state: { a, k, x: pt?.x ?? x, y: pt?.z ?? y, tried } }
+    if (pt && k < bound) { x = pt.x; y = pt.y; continue }
     tried += 1n; a += 1n; k = 1n; x = 2n; y = 3n
+    if (pt && tried >= curves) return { factor: null, state: { a, k, x, y, tried } }
   }
   return { factor: null, state: { a, k, x, y, tried } }
 }

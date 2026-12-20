@@ -256,6 +256,8 @@ const imagine = defineTool('flow', {
       if (a.siteAutomation !== undefined) return catalogNist({ siteAutomation: a.siteAutomation }) as never
       if (a.next !== undefined) return catalogNist({ next: a.next }) as never
       if (a.challengeCheckout !== undefined) return catalogNist({ challengeCheckout: a.challengeCheckout }) as never
+      // the asks the products program answers by name through extraAsked (catalogNist): forwarded as asked, none dropped at the door
+      for (const key of ['academyLabsHardware', 'contextCollapse', 'eurLexAdapter', 'grpcTransport', 'humanDesignNist', 'payloadBlocksAchievements', 'policyBadgePartnerReport', 'publishReadiness', 'theoremRdSeoCulture', 'trinitiesPerType', 'waveLeadsBulk'] as const) { const asked = (a as Record<string, unknown>)[key]; if (asked !== undefined) return catalogNist({ [key]: asked } as Parameters<typeof catalogNist>[0]) as never }
       if (a.movieHarmonics !== undefined) return catalogNist({ movieHarmonics: a.movieHarmonics }) as never
       if (a.everydayFrontend !== undefined) return catalogNist({ everydayFrontend: a.everydayFrontend }) as never
       if (a.modernWebGuidance !== undefined) return catalogNist({ modernWebGuidance: a.modernWebGuidance }) as never

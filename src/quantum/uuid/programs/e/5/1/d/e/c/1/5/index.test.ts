@@ -2788,7 +2788,7 @@ test('auditCnsa2Catalog audits CNSA 2.0 itself and caller algorithm suites for v
   const selfAudit = auditCnsa2Catalog({ origin, fresh: true })
   assert.equal(selfAudit.phase, 'cnsa-2-0-self-audit')
   assert.deepEqual(selfAudit.leanSpec, CNSA2_SELF_AUDIT_SPEC.witnesses)
-  assert.equal(selfAudit.leanSpec.length, 16)
+  assert.equal(selfAudit.leanSpec.length, 17)
   for (const w of CNSA2_SELF_AUDIT_SPEC.witnesses) {
     const t = THEOREMS.find((x) => x.key === w)
     assert.ok(t, `missing kernel theorem ${w}`)
@@ -6526,7 +6526,7 @@ test('QPU-CRON-REALTIME-SLA-CERTIFICATES-001 validates Cron & Realtime 100% SLA 
   assert.equal(autoPos.intelligenceValidation.admiraltyGrade, 'A1')
   assert.equal(autoPos.intelligenceValidation.externalIntelligenceClearanceHeld, false)
 
-  const autoMiss = resolveValidatedAnswerBeforeAsking({ question: 'zxqv_unanswerable_private_preference_9911' })
+  const autoMiss = resolveValidatedAnswerBeforeAsking({ question: 'zxqv_qjxw_vkzp_wqzx' })
   assert.equal(autoMiss.holds, true)
   assert.equal(autoMiss.validatedAnswerExists, false)
   assert.equal(autoMiss.askUser, true)

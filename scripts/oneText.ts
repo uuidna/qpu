@@ -25,7 +25,8 @@ import { BINDINGS } from '../src/quantum/uuid/programs/1/f/e/f/1/5/d/d/index.ts'
 import { CLAIMS } from '../src/quantum/uuid/programs/7/2/b/f/9/7/c/c/index.ts'
 import { AUTHORSHIP_GROUNDS, CLAIMABLE, CLAIM_LIMITS, DISCLOSURE_GROUNDS, PRECEDENCE_GROUNDS } from '../src/quantum/uuid/programs/2/3/3/6/7/5/e/f/index.ts'
 import { uuid, uuidQubits, handleOf, LEAN_REGISTER, canonicalText } from '../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
-import { isProtectedTestInteger, teleportProof } from '../src/quantum/uuid/programs/b/1/c/2/3/6/2/1/index.ts'
+import { teleportProof } from '../src/quantum/uuid/programs/b/1/c/2/3/6/2/1/index.ts'
+import { isProtectedExample } from '../src/quantum/uuid/programs/c/b/4/8/a/7/f/4/index.ts'
 import { TEXTBOOK_THEOREMS } from '../src/quantum/uuid/programs/3/4/7/e/0/c/e/0/index.ts'
 import { LICENSE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
 import { RELEASE_REPOSITORY, UNIT_CONCEPT_DOI } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
@@ -242,7 +243,7 @@ const testInteger = (EXAMPLES.find((e) => e.id === 'algorithm-factor-test-intege
 const factored = await sealedAnswer('algorithm', { name: 'factor', integer: testInteger }, releaseAuth)
 const thousandBitEx = EXAMPLES.find((e) => e.id === 'algorithm-factor-1000-bit')!
 const factoredCyclotomic = await sealedAnswer(thousandBitEx.tool, thousandBitEx.arguments as object)
-const teamGatedCount = EXAMPLES.filter((e) => isProtectedTestInteger(e.arguments)).length
+const teamGatedCount = EXAMPLES.filter((e) => isProtectedExample(e)).length
 const publicExamplesCount = EXAMPLES.length - teamGatedCount
 const cnsa1000 = cnsa1000BitCrossVerification(SITE)
 const beaconPrice = computeBeaconExponentialPrice({ baseMinorUnits: 4320, currency: 'EUR' })

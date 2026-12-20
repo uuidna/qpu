@@ -6,11 +6,13 @@
 # unless src/quantum/package.json states the version, so the tagged tree names its own release. Started by hand on
 # main: a release is the author's act. Its note is the description of .zenodo.json, the record the build writes and Zenodo
 # reads from the tagged tree, so the note and the archived record state the same achievements, open claims and funding.
-# One pipeline from a commit to a release: a pull request lands when its checks pass (land), the landing deploys
-# (deploy, whose last gate asks the live server), and a deploy that passed on main starts this workflow. Every refusal
-# above still decides: the release is made only when the gates and the deploy passed on main's head, the tree is stable
-# and the package states the next tag. Where the package states no new version there is nothing to release, and a run
-# the deploy started says so and ends; a run started by hand refuses instead, since the author asked for a release.
+# One pipeline from a commit to a release: a pull request lands when its checks pass (land), the landing runs the gates and
+# deploys (ci, and deploy, whose last gate asks the live server), and each of the two ends on main by dispatching publish, which
+# calls this workflow: a run the repository token starts fires no workflow_run, so the gates dispatch it themselves, and the one
+# that ends second finds both passed and releases. Every refusal above still decides: the release is made only when ci and the
+# deploy passed on main's head, the tree is stable and the package states the next tag. Where the other gate has not passed yet,
+# or the package states no new version, there is nothing to release, and a run a gate started says so and ends; a run started by
+# hand refuses instead, since the author asked for a release.
 name: release
 on:
   workflow_dispatch:
@@ -29,8 +31,45 @@ concurrency:
   group: release
   cancel-in-progress: false
 jobs:
-  release:
+  # the gates, read before anything is built. ci and deploy have each passed on a commit when a run of theirs on it has every job but
+  # publish succeeded: publish is the job that ends each of them on main and dispatches this workflow. Whichever of the two ends second
+  # finds both passed and releases; the first finds the other still running and, started by a gate (allow_noop), ends with a notice, as a
+  # run does whose package version is a tag already. Started by hand, a gate not passed is refused, since the author asked for a release.
+  gates:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      ready: ${{ steps.gates.outputs.ready }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ALLOW_NOOP: ${{ inputs.allow_noop || false }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 2
+      - name: every gate has passed on this tree
+        id: gates
+        run: |
+          sha=$GITHUB_SHA
+          if head=$(git rev-parse -q --verify 'HEAD^2') && [ "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse "$head^{tree}")" ]; then sha=$head; fi
+          hold() { if [ "$ALLOW_NOOP" = "true" ]; then echo "::notice::$1"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0; fi; echo "::error::$1"; exit 1; }
+          passed() {
+            for run in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$2&per_page=100" --jq "[.workflow_runs[] | select(.name == \"$1\") | .id] | .[]"); do
+              if [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq '[.jobs[] | select(.name != "publish")] | length > 0 and all(.conclusion == "success")')" = "true" ]; then return 0; fi
+            done
+            return 1
+          }
+          passed ci "$sha" || hold "ci has not passed on $sha, so the tree is not released by this run"
+          # the deploy runs on main alone and ends with the gate on the live server (Lean both ways, the selftests, the
+          # audit): a tree whose deployed server answered wrong is not released
+          passed deploy "$GITHUB_SHA" || hold "deploy, with its gate on the live server, has not passed on $GITHUB_SHA, so the tree is not released by this run"
+          version=$(jq -r .version src/quantum/package.json)
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" --silent 2>/dev/null; then hold "v$version is a tag already: src/quantum/package.json states no new version, so there is nothing to release"; fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+  release:
+    needs: gates
+    if: needs.gates.outputs.ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -39,21 +78,6 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 0
-      - name: every gate has passed on this tree
-        run: |
-          sha=$GITHUB_SHA
-          if head=$(git rev-parse -q --verify 'HEAD^2') && [ "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse "$head^{tree}")" ]; then sha=$head; fi
-          for workflow in ci
-          do
-            passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$sha&per_page=100" \
-              --jq "[.workflow_runs[] | select(.name == \"$workflow\" and .conclusion == \"success\")] | length")
-            if [ "$passed" = "0" ]; then echo "::error::$workflow has not passed on $sha, so the tree is not released"; exit 1; fi
-          done
-          # the deploy runs on main alone and ends with the gate on the live server (Lean both ways, the selftests, the
-          # audit): a tree whose deployed server answered wrong is not released
-          deployed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=100" \
-            --jq '[.workflow_runs[] | select(.name == "deploy" and .conclusion == "success")] | length')
-          if [ "$deployed" = "0" ]; then echo "::error::deploy, with its gate on the live server, has not passed on $GITHUB_SHA, so the tree is not released"; exit 1; fi
       - uses: ./.github/actions/setup-lean-env
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

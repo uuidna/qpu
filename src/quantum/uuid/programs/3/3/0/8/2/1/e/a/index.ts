@@ -160,8 +160,10 @@ export const NEXT_STEPS: readonly NextStep[] = [
   // before outputs:gen: the commit example decides the linked gate, so its answer reads the list prose:links writes
   { name: 'prose:links', wave: 1.85, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { proseLinks: true } } },
   { name: 'outputs:gen', wave: 1.9, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { outputs: true } } },
-  // every incomplete factoring carried on by a fixed budget per run, from the state the last run committed: long, so the fast hooks skip it
-  { name: 'chain:gen', wave: 3, budgetMs: 600_000, via: 'generator', tool: 'textbook', arguments: { scripts: { factorChain: true } }, long: true },
+  // every incomplete factoring carried on by a fixed budget per run, from the state the last run committed, before the one text, the outputs and the
+  // receipt that read where it stands, so the tree a run leaves agrees with itself; how far a run gets is new every run, a reading (measures), so no
+  // step is behind for it and the run settles: long, so the fast hooks skip it
+  { name: 'chain:gen', wave: 0.6, budgetMs: 600_000, via: 'generator', tool: 'textbook', arguments: { scripts: { factorChain: true } }, long: true, measures: true },
   { name: 'kernel:gen', wave: 1.9, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { kernelBindings: true } } },
   // the copies of the one text and the published manifest, written in their order by the pipeline itself, never by hand: the receipt and its
   // copies (doiRecord) after the prose and the outputs they read, then the site's manifest of tools/list, which carries the receipt's proof

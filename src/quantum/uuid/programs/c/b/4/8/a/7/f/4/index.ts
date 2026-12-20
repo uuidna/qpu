@@ -128,6 +128,9 @@ export const isProtectedTestIntegerMcpOp = (ctx?: PayloadRbacContext): boolean =
   return isProtectedTestInteger(args) || isTextbookProtectedScriptOp(args)
 }
 
+/** A worked example as the MCP gate sees its call: team-gated when the gate holds it (the test integers, the release verdict), public otherwise. */
+export const isProtectedExample = (e: { tool: string; arguments: unknown }): boolean => isProtectedTestIntegerMcpOp({ toolName: e.tool, args: e.arguments })
+
 const READ_ONLY_ROLES = new Set(['viewer', 'reader'])
 
 const verifiedRoleOfTrustedAuth = (auth?: TeamFactorAuthInput | null): string | undefined => {

@@ -846,7 +846,9 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     // the compiler reads the TypeScript and JSON files, run as a step of its own or by the door that reads its report
     if ((s.cmd === 'npx' && s.args?.[0] === 'tsc') || /"\$run":\{"cmd":"npx","args":\["tsc"/.test(JSON.stringify(s.arguments ?? {}))) return (p) => /\.[cm]?tsx?$|\.json$/.test(p) || PACKAGE.test(p)
     if (s.name === "receipts:gen") return (p) => /^src\/quantum\/uuid\/programs\//.test(p)
-    if (s.name === "outputs:gen" || s.name === "status:gen" || s.name === "leads" || s.name === "textbook" || s.name === "chat" || s.name === "metrics" || s.name === "chain:gen" || s.name.startsWith("selftest:")) return (p) => /^src\/quantum\/uuid\/programs\/|^package\.json$/.test(p)
+    // the chain reads its own record and the search that carries it on: the record is new on every run (measures), so that read keys a receipt of its own each run and, as entropy, never puts a step behind
+    if (s.name === "chain:gen") return (p) => /^src\/quantum\/uuid\/programs\/(?:8\/9\/c\/8\/3\/2\/5\/c|b\/1\/c\/2\/3\/6\/2\/1|2\/f\/b\/0\/0\/f\/c\/e|sdk\/payload\/runtime)\/index\.ts$/.test(p)
+    if (s.name === "outputs:gen" || s.name === "status:gen" || s.name === "leads" || s.name === "textbook" || s.name === "chat" || s.name === "metrics" || s.name.startsWith("selftest:")) return (p) => /^src\/quantum\/uuid\/programs\/|^package\.json$/.test(p)
     return () => true
   }
   // the records the stage step writes are read by a generator, which keeps its whole address, and by a test whose own text names them; by no other step
@@ -865,8 +867,16 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     if (!files.length) return [s]
     const shardCount = Math.min(8, Math.max(2, availableParallelism()))
     return files.flatMap((f) => {
-      let size = 0; try { size = readFileSync(join(o.cwd, f), "utf8").length } catch { size = 0 }
-      if (size > 150_000) return Array.from({ length: shardCount }, (_, idx) => { const nm = `${s.name}:${f}#${idx + 1}/${shardCount}`; entryOf.set(nm, f); return { ...s, name: nm, cmd: process.execPath, args: ["--test", `--test-shard=${idx + 1}/${shardCount}`, f] } })
+      let text = ''; try { text = readFileSync(join(o.cwd, f), "utf8") } catch { text = '' }
+      // node's --test-shard deals out files, not the tests of one file, so one shard ran a large file whole past its budget and the other shards ran
+      // nothing: the tests the file declares are dealt round the shards by name (--test-name-pattern), each shard naming its own. A test runs when its
+      // name or an ancestor's matches, and the root's matches any complement, so no shard is named by what the others are not; a file whose test calls
+      // the names do not all account for runs whole, so no test is dealt to nobody
+      if (text.length > 150_000) {
+        const names = [...text.matchAll(/^test\((['"])((?:\\.|(?!\1).)*)\1/gm)].map((m) => m[2]!.replace(/\\(.)/g, '$1')), calls = text.match(/^test\(/gm)?.length ?? 0
+        const literal = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), pattern = (idx: number) => `^(?:${names.filter((_, i) => i % shardCount === idx).map(literal).join('|')})$`
+        if (names.length === calls && names.length >= shardCount) return Array.from({ length: shardCount }, (_, idx) => { const nm = `${s.name}:${f}#${idx + 1}/${shardCount}`; entryOf.set(nm, f); return { ...s, name: nm, cmd: process.execPath, args: ["--test", `--test-name-pattern=${pattern(idx)}`, f] } })
+      }
       entryOf.set(`${s.name}:${f}`, f); return [{ ...s, name: `${s.name}:${f}`, cmd: process.execPath, args: ["--test", f] }]
     })
   }
@@ -1140,6 +1150,9 @@ const inStagedTree = async (cwd: string, cmd: string, args: readonly string[], o
     // became a real one in the copy, and every step receipt a run earned there died with it, so the next run ran every step again
     mkdirSync(join(cwd, '.qpu'), { recursive: true }); symlinkSync(realpathSync(join(cwd, '.qpu')), join(dir, '.qpu'))
     for (const name of ['node_modules', '.lake']) { const top = existsSync(join(cwd, name)) ? join(cwd, name) : join(commonRoot, name); if (existsSync(top)) link(realpathSync(top), top, join(dir, name)) }
+    // the site build is an ignored output (docs/* in .gitignore) that the tests read as `npm run site` left it, so it is never in the index: linked
+    // whole where the tree holds it, like .qpu, or every test that reads docs/dist fails ENOENT in the copy while passing in the tree
+    for (const rel of ['docs/dist']) { const top = join(cwd, rel); if (existsSync(top)) { mkdirSync(dirname(join(dir, rel)), { recursive: true }); symlinkSync(realpathSync(top), join(dir, rel)) } }
     // the command finds the repository through the copy's .git and is told the index by name; git's own variables are withheld from it, because a
     // tool it runs that keeps repositories of its own (Lake, in .lake/packages) would read this repository in their place and delete what it took for changed
     const index = process.env.GIT_INDEX_FILE ? resolve(cwd, process.env.GIT_INDEX_FILE) : undefined
