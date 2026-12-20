@@ -836,34 +836,7 @@ export const pollardPm1 = (n: bigint, bound: bigint, state: { k: bigint; a: bigi
  *  multiplied by every k from the state's k to `bound`; an inverse that does not exist mod n is a factor of n (gcd of the denominator and n).
  *  A curve spent at the bound moves to the next (a + 1, the point (2, 3) again), so curve after curve is tried, each a fresh group order.
  *  Returns a factor, or the state (curve, k, point) to continue from; never a guess. */
-export const ecm = (n: bigint, bound: bigint, curves = 1n, state: { a: bigint; k: bigint; x: bigint; y: bigint; tried: bigint } = { a: 1n, k: 1n, x: 2n, y: 3n, tried: 0n }) => {
-  const mod = (v: bigint) => ((v % n) + n) % n
-  const inv = (v: bigint): { inverse: bigint } | { factor: bigint } => { let [r0, r1, s0, s1] = [mod(v), n, 1n, 0n]; while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1] } return r0 === 1n ? { inverse: mod(s0) } : { factor: r0 } }
-  type Pt = { x: bigint; y: bigint } | null
-  let { a, k, x, y, tried } = state
-  const add = (p: Pt, q: Pt): { point: Pt } | { factor: bigint } => {
-    if (!p) return { point: q }; if (!q) return { point: p }
-    if (p.x === q.x && mod(p.y + q.y) === 0n) return { point: null }
-    const num = p.x === q.x ? mod(3n * p.x * p.x + a) : mod(q.y - p.y), den = p.x === q.x ? mod(2n * p.y) : mod(q.x - p.x)
-    const i = inv(den); if ('factor' in i) return { factor: i.factor }
-    const l = mod(num * i.inverse), x3 = mod(l * l - p.x - q.x)
-    return { point: { x: x3, y: mod(l * (p.x - x3) - p.y) } }
-  }
-  const mul = (m: bigint, p: Pt): { point: Pt } | { factor: bigint } => { let r: Pt = null, q = p; while (m > 0n) { if (m & 1n) { const s = add(r, q); if ('factor' in s) return s; r = s.point } m >>= 1n; if (m) { const d = add(q, q); if ('factor' in d) return d; q = d.point } } return { point: r } }
-  for (; tried < curves; ) {
-    let pt: Pt = { x, y }
-    for (; k < bound && pt; ) {
-      k += 1n
-      const r = mul(k, pt)
-      if ('factor' in r) { if (r.factor > 1n && r.factor < n) return { factor: r.factor, state: { a, k, x: pt.x, y: pt.y, tried } }; pt = null; break }
-      pt = r.point
-    }
-    if (pt && k < bound) { x = pt.x; y = pt.y; continue }
-    tried += 1n; a += 1n; k = 1n; x = 2n; y = 3n
-    if (pt && tried >= curves) return { factor: null, state: { a, k, x, y, tried } }
-  }
-  return { factor: null, state: { a, k, x, y, tried } }
-}
+
 type Pm1State = { k: bigint; a: bigint }
 type RhoState = { x: bigint; y: bigint; c: bigint; q: bigint; done: bigint }
 /** Every part a search left, carried further before an answer is given: each part is tried by Pollard's rho, then by p − 1, a split part
