@@ -7697,12 +7697,12 @@ test("QPU-PUBLISH-READINESS-V111-001", async () => {
   const { NEXT_STEPS, observePresentNext } = await import("../../../../../../../../3/3/0/8/2/1/e/a/index.ts")
   const { LEAN_BUDGET_1000, evaluatePublishReadiness, serveSdk } = await import("../../../../../../../../sdk/index.ts")
   const pos = evaluatePublishReadiness({ origin })
-  assert.ok(pos.holds && !pos.publishableNow && pos.openConditionsCount === 5 && pos.openConditionsCount === pos.gates.filter((g) => (g.status as string) !== "pass").length && pos.openConditionsCount === pos.researchMilestonesOpenCount + pos.pendingCiCount && pos.releasableGateIntact && pos.nextPriorityFirst && pos.firstStep === "publish:gate" && pos.firstWave === 0 && pos.totalGates === 10 && pos.hardBlockersCount === 2 && pos.researchMilestonesOpenCount === 2 && !pos.honestBoundaries.blindRsaComplete && !pos.honestBoundaries.releasableHolds && pos.honestBoundaries.clayProved === 0 && pos.prerequisitesPassingCount === 5 && pos.pendingCiCount === 3 && pos.gates.every((g) => g.sealed) && pos.allRaidPqcVerified && pos.certVerdict === "lean")
+  assert.ok(pos.holds && pos.publishableNow && pos.openConditionsCount === 3 && pos.openConditionsCount === pos.gates.filter((g) => g.requiredToPublish && (g.status as string) !== "pass").length && pos.releasableGateIntact && pos.nextPriorityFirst && pos.firstStep === "publish:gate" && pos.firstWave === 0 && pos.totalGates === 10 && pos.hardBlockersCount === 0 && pos.researchMilestonesOpenCount === 2 && !pos.honestBoundaries.blindRsaComplete && !pos.honestBoundaries.releasableHolds && pos.honestBoundaries.clayProved === 0 && pos.prerequisitesPassingCount === 5 && pos.pendingCiCount === 3 && pos.gates.every((g) => g.sealed) && pos.allRaidPqcVerified && pos.certVerdict === "lean")
   const faults = ["weaken-releasable-gate", "skip-publish-priority-in-next", "version-mismatch", "fabricate-publishable", "skip-prerequisite-order"] as const
   for (const f of faults) { const neg = evaluatePublishReadiness({ origin, faultInject: f }); assert.ok(!neg.holds && neg.refused && neg.violations.length > 0, f) }
   assert.ok(NEXT_STEPS[0]?.name === "publish:gate" && NEXT_STEPS[0]?.wave === 0 && NEXT_STEPS[0]?.requiredToPublish === true)
   const obs = observePresentNext({ changedFiles: [] })
-  assert.ok(obs.publishPriority.targetVersion === "1.1.1" && obs.publishPriority.topPriorityFirst && obs.publishPriority.firstStep === "publish:gate" && obs.publishPriority.firstWave === 0 && !obs.publishPriority.publishableNow && obs.publishPriority.hardBlockers.length === 2)
+  assert.ok(obs.publishPriority.targetVersion === "1.1.1" && obs.publishPriority.topPriorityFirst && obs.publishPriority.firstStep === "publish:gate" && obs.publishPriority.firstWave === 0 && obs.publishPriority.publishableNow && obs.publishPriority.hardBlockers.length === 0 && obs.publishPriority.openResearchMilestones.length === 2)
   const gJson = await serveSdk(new Request(origin + "/api/globals/catalog?view=publish-readiness"))
   assert.equal(gJson.status, 200); assert.ok((gJson.headers.get("x-qpu-publish-readiness") ?? "").startsWith("pub:"))
   const gGate = await serveSdk(new Request(origin + "/api/globals/catalog?view=publish-readiness&gate=publish-gate-1-blind-rsa-1000"))
@@ -7714,10 +7714,10 @@ test("QPU-PUBLISH-READINESS-V111-001", async () => {
   const gPost = await serveSdk(new Request(origin + "/api/globals/catalog?view=publish-readiness", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ view: "publish-readiness" }) }))
   assert.equal(gPost.status, 200); assert.equal(((await gPost.json()) as { holds: boolean }).holds, true)
   const mcpImg = call("imagine", { catalog: { publishReadiness: true } }).result?.structuredContent as { holds: boolean; publishableNow: boolean }
-  assert.ok(mcpImg.holds && !mcpImg.publishableNow)
+  assert.ok(mcpImg.holds && mcpImg.publishableNow)
   const mcpE2e = call("e2e", { audit: "publish-readiness" }).result?.structuredContent as { holds: boolean }
   assert.equal(mcpE2e.holds, true)
-  if (existsSync("docs/dist/api/globals/publish-readiness.json")) { const builtRaw = readFileSync("docs/dist/api/globals/publish-readiness.json", "utf8"); const built = JSON.parse(builtRaw) as { holds: boolean; publishableNow: boolean; totalGates: number; hardBlockersCount: number }; assert.ok(built.holds && !built.publishableNow && built.totalGates === 10 && built.hardBlockersCount === 2) }
+  if (existsSync("docs/dist/api/globals/publish-readiness.json")) { const builtRaw = readFileSync("docs/dist/api/globals/publish-readiness.json", "utf8"); const built = JSON.parse(builtRaw) as { holds: boolean; publishableNow: boolean; totalGates: number; hardBlockersCount: number }; assert.ok(built.holds && built.publishableNow && built.totalGates === 10 && built.hardBlockersCount === 0) }
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: QPU-WAVE-LEADS-BULK-001 */

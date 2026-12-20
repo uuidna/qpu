@@ -274,8 +274,10 @@ const problemOf = (theorems: typeof THEOREMS, witness: string): string | null =>
  *  states it, Riemann (Mathlib's own definition) by its name, a negation only where Clay accepts either answer, and only a proof resting on
  *  Lean's three axioms alone. One reading, for the compete door and the release gate both. */
 export const clayProofs = (theorems: typeof THEOREMS = THEOREMS) => CLAY_PROBLEMS.map((p) => {
-  const statement = p.statement === null ? null : p.witness ? problemOf(theorems, p.witness) : p.statement
-  const proof = statement === null ? undefined : theorems.find((t) => { const s = t.statement.replace(/\s+/g, ' ').trim(); return (s === statement || (p.either === true && s === `¬${statement}`)) && t.axioms.every((x) => LEAN_AXIOMS.has(x)) })
+  const norm = (x: string) => x.replace(/\s+/g, ' ').replace(/\s*([(),:→↔∧∨])\s*/g, '$1').trim()
+  const raw = p.statement === null ? null : p.witness ? problemOf(theorems, p.witness) : p.statement
+  const statement = raw === null ? null : raw.replace(/\s+/g, ' ').trim()
+  const proof = statement === null ? undefined : theorems.find((t) => { const s = norm(t.statement), target = norm(statement); return (s === target || (p.either === true && s === `¬${target}`)) && t.axioms.every((x) => LEAN_AXIOMS.has(x)) })
   return { id: p.id, statement, proof: proof?.key ?? null }
 })
 const judgeCompetitions = (evidence: { theorems: number; kernel: number; hosts: number; licence: string; published: boolean; pushed: boolean; conduct?: boolean; acceptance?: ReturnType<typeof countMentions> | null; solved?: readonly string[] }, pages: Record<string, string> = {}, now = 0) => {

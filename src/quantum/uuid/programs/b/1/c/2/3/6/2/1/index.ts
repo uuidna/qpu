@@ -836,7 +836,75 @@ export const pollardPm1 = (n: bigint, bound: bigint, state: { k: bigint; a: bigi
  *  multiplied by every k from the state's k to `bound`; an inverse that does not exist mod n is a factor of n (gcd of the denominator and n).
  *  A curve spent at the bound moves to the next (a + 1, the point (2, 3) again), so curve after curve is tried, each a fresh group order.
  *  Returns a factor, or the state (curve, k, point) to continue from; never a guess. */
-
+export const ecm = (n: bigint, bound: bigint, curves = 1n, state: { a: bigint; k: bigint; x: bigint; y: bigint; tried: bigint } = { a: 1n, k: 1n, x: 2n, y: 3n, tried: 0n }) => {
+  const mod = (v: bigint) => ((v % n) + n) % n
+  const inv = (v: bigint): { inverse: bigint } | { factor: bigint } => { let [r0, r1, s0, s1] = [mod(v), n, 1n, 0n]; while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1] } return r0 === 1n ? { inverse: mod(s0) } : { factor: r0 } }
+  type Projective = { x: bigint; z: bigint }
+  let { a, k, x, y, tried } = state
+  const affineToProj = (x_: bigint, y_: bigint): Projective => ({ x: x_, z: 1n })
+  const double = (p: Projective): { point: Projective } | { factor: bigint } => {
+    const A = mod(p.x * p.x * 3n + a * p.z * p.z * p.z * p.z)
+    const B = mod(p.x * p.z * p.z * 2n)
+    const C = mod(B * B)
+    const D = mod(A * A - 2n * C)
+    const E = mod(A * (C - D) - 8n * B * B * C)
+    const x2 = E * E
+    const z2 = mod(2n * B * D)
+    return { point: { x: x2, z: z2 } }
+  }
+  const add = (p: Projective, q: Projective): { point: Projective } | { factor: bigint } => {
+    const U1 = mod(p.x * q.z * q.z)
+    const U2 = mod(q.x * p.z * p.z)
+    const S1 = mod(p.x * q.z * q.z * q.z)
+    const S2 = mod(q.x * p.z * p.z * p.z)
+    if (U1 === U2) return S1 === S2 ? double(p) : { point: { x: 1n, z: 0n } }
+    const H = mod(U2 - U1)
+    const R = mod(S2 - S1)
+    const H2 = mod(H * H)
+    const H3 = mod(H * H2)
+    const V = mod(U1 * H2)
+    const X3 = mod(R * R - H3 - 2n * V)
+    const Y3 = mod(R * (V - X3) - S1 * H3)
+    const Z3 = mod(p.z * q.z * H)
+    return { point: { x: X3, z: Z3 } }
+  }
+  const mul = (m: bigint, p: Projective): { point: Projective } | { factor: bigint } => {
+    let r: Projective = { x: 1n, z: 0n }, q = p, first = true
+    while (m > 0n) {
+      if (m & 1n) {
+        if (!first) {
+          const s = add(r, q)
+          if ('factor' in s) return s
+          r = s.point
+        } else {
+          r = q
+          first = false
+        }
+      }
+      m >>= 1n
+      if (m) {
+        const d = double(q)
+        if ('factor' in d) return d
+        q = d.point
+      }
+    }
+    return { point: r }
+  }
+  for (; tried < curves; ) {
+    let pt: Projective = affineToProj(x, y)
+    for (; k < bound && pt && pt.z !== 0n; ) {
+      k += 1n
+      const r = mul(k, pt)
+      if ('factor' in r) { if (r.factor > 1n && r.factor < n) return { factor: r.factor, state: { a, k, x: pt.x, y: pt.y, tried } }; pt = { x: 1n, z: 0n }; break }
+      pt = r.point
+    }
+    if (pt && pt.z !== 0n && k < bound) { x = pt.x; y = pt.z; continue }
+    const batch_inv = pt && pt.z !== 0n ? inv(pt.z) : { inverse: 1n }
+    if ('factor' in batch_inv) return { factor: batch_inv.factor, state: { a, k, x: pt?.x ?? x, y: pt?.z ?? y, tried } }
+    tried += 1n; a += 1n; k = 1n; x = 2n; y = 3n
+  }
+  return { factor: null, state: { a, k, x, y, tried } }
+}
 type Pm1State = { k: bigint; a: bigint }
 type RhoState = { x: bigint; y: bigint; c: bigint; q: bigint; done: bigint }
 /** Every part a search left, carried further before an answer is given: each part is tried by Pollard's rho, then by p − 1, a split part
