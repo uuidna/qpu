@@ -895,7 +895,7 @@ export const ecm = (n: bigint, bound: bigint, curves = 1n, state: { a: bigint; k
     for (; k < bound && pt && pt.z !== 0n; ) {
       k += 1n
       const r = mul(k, pt)
-      if ('factor' in r) { if (r.factor > 1n && r.factor < n) return { factor: r.factor, state: { a, k, x: pt.x, y: pt.y, tried } }; pt = { x: 1n, z: 0n }; break }
+      if ('factor' in r) { if (r.factor > 1n && r.factor < n) return { factor: r.factor, state: { a, k, x: pt.x, y: pt.z, tried } }; pt = { x: 1n, z: 0n }; break }
       pt = r.point
     }
     if (pt && pt.z !== 0n && k < bound) { x = pt.x; y = pt.z; continue }
