@@ -47,11 +47,11 @@ const rainCascade = (seed: string, frame: number, cols = 24, rows = 3, tty = fal
     return line
   })
 }
-const shaderBar = (speedup: number, tty = false, mode: "unreal" | "matrix" = "unreal", width = 12): string => {
-  const n = Math.min(width, Math.max(1, Math.round(Math.log2(Math.max(1, speedup) + 1) * 3)))
+const shaderBar = (speedup: number, tty = false, mode: "unreal" | "matrix" = "unreal", width = 12, target?: number): string => {
+  const n = typeof target === "number" && target > 1 ? Math.min(width, Math.max(1, Math.round((Math.max(1, speedup) / target) * width))) : Math.min(width, Math.max(1, Math.round(Math.log2(Math.max(1, speedup) + 1) * 3)))
   const edge = n < width ? "▓" : "", rest = "░".repeat(Math.max(0, width - n - (n < width ? 1 : 0))), fill = "█".repeat(n)
   if (!tty) return `${fill}${edge}${rest}`
-  const tone = mode === "matrix" ? MATRIX_PALETTE.bright : speedup >= 4 ? UE5_PALETTE.nanite : UE5_PALETTE.niagara
+  const tone = mode === "matrix" ? MATRIX_PALETTE.bright : n >= width || speedup >= 4 ? UE5_PALETTE.nanite : UE5_PALETTE.niagara
   const bg = mode === "matrix" ? MATRIX_PALETTE.trail : UE5_PALETTE.dim
   return `${tone}${fill}${edge}${bg}${rest}${UE5_PALETTE.reset}`
 }
@@ -64,7 +64,7 @@ const makeSkin = (mode: "unreal" | "matrix" | "dual") => {
   }
   return {
     mode, script: mode === "unreal" ? ("UE5" as const) : ("Glagolitic" as const), glyphs: GLAG_GLYPHS, palette, frames: UE5_FRAMES,
-    shaderBar: (sp: number, tty = false, width = 12) => shaderBar(sp, tty, barMode, width),
+    shaderBar: (sp: number, tty = false, width = 12, target?: number) => shaderBar(sp, tty, barMode, width, target),
     rain: glagoliticRain, rainCascade,
     viewportScene: (step: string, frameIndex: number) => ({ gltf: asset(step), glyph: UE5_FRAMES[frameIndex % UE5_FRAMES.length]!, rain: glagoliticRain(step, frameIndex, false) }),
     hudClear: (tty: boolean) => (tty ? `${ESC}[2K\r` : ""),
@@ -73,34 +73,34 @@ const makeSkin = (mode: "unreal" | "matrix" | "dual") => {
       const title = mode === "unreal" ? `${UE5_PALETTE.bold}${UE5_PALETTE.lumen}[UE5·SLATE·NANITE]${UE5_PALETTE.reset}` : `${MATRIX_PALETTE.bold}${MATRIX_PALETTE.head}[ⰌⰀⰕⰓⰊⰜⰀ·UE5·${total}]${MATRIX_PALETTE.reset}`
       return [title, ...rainCascade(seed || "qpu", total, 18, 3, true)].join("\n")
     },
-    hudLive: (o: { step: string; done: number; total: number; speedup: number; savedMs: number; tty: boolean }) => {
+    hudLive: (o: { step: string; done: number; total: number; speedup: number; savedMs: number; tty: boolean; target?: number }) => {
       if (!o.tty) return ""
       const glyph = mode === "matrix" ? glagoliticRain(o.step, o.done, true, 3) : `${UE5_PALETTE.lumen}${UE5_FRAMES[o.done % UE5_FRAMES.length]!}${UE5_PALETTE.reset}`
       const sp = Math.max(1, o.speedup), saved = o.savedMs > 0 ? ` ${UE5_PALETTE.niagara}saved ${(o.savedMs / 1000).toFixed(1)}s${UE5_PALETTE.reset}` : ""
       const label = mode === "matrix" ? `${MATRIX_PALETTE.bold}${MATRIX_PALETTE.bright}[ⰌⰀⰕⰓⰊⰜⰀ]${MATRIX_PALETTE.reset}` : `${UE5_PALETTE.bold}${UE5_PALETTE.slate}[UE5·SLATE]${UE5_PALETTE.reset}`
-      return `\r${ESC}[2K${label} ${glyph} ${o.step} ${UE5_PALETTE.dim}${o.done}/${o.total}${UE5_PALETTE.reset} · ⚡ ${UE5_PALETTE.nanite}${sp.toFixed(1)}×${UE5_PALETTE.reset} [${shaderBar(sp, true, barMode)}]${saved}`
+      return `\r${ESC}[2K${label} ${glyph} ${o.step} ${UE5_PALETTE.dim}${o.done}/${o.total}${UE5_PALETTE.reset} · ⚡ ${UE5_PALETTE.nanite}${sp.toFixed(1)}×${UE5_PALETTE.reset} [${shaderBar(sp, true, barMode, 12, o.target)}]${saved}`
     },
-    hudStepLine: (o: { name: string; ok: boolean; timedOut?: boolean; cached: boolean; common?: boolean; ms: number; receipt: string | null; speedup: number; savedMs: number; frame: number; tty: boolean }) => {
+    hudStepLine: (o: { name: string; ok: boolean; timedOut?: boolean; cached: boolean; common?: boolean; ms: number; receipt: string | null; speedup: number; savedMs: number; frame: number; tty: boolean; target?: number }) => {
       const sp = Math.max(1, o.speedup), sec = (o.ms / 1000).toFixed(1), spStr = `${sp.toFixed(1)}×`
       if (o.cached && o.receipt) {
         const kind = o.common ? "common receipt" : "receipt", sv = (o.savedMs / 1000).toFixed(1), tagP = tagOf(o.receipt, o.frame, false), tagT = tagOf(o.receipt, o.frame, true)
-        const plain = `✓ ${o.name} (${kind} ${o.receipt} · ${tagP} ⚡ ${spStr} [${shaderBar(sp, false, barMode)}] saved ${sv}s)`
-        const rendered = o.tty ? `${MATRIX_PALETTE.bright}✓${UE5_PALETTE.reset} ${UE5_PALETTE.bold}${o.name}${UE5_PALETTE.reset} (${kind} ${UE5_PALETTE.lumen}${o.receipt}${UE5_PALETTE.reset} · ${tagT} ⚡ ${UE5_PALETTE.nanite}${spStr}${UE5_PALETTE.reset} [${shaderBar(sp, true, barMode)}] ${MATRIX_PALETTE.bright}saved ${sv}s${UE5_PALETTE.reset})` : plain
+        const plain = `✓ ${o.name} (${kind} ${o.receipt} · ${tagP} ⚡ ${spStr} [${shaderBar(sp, false, barMode, 12, o.target)}] saved ${sv}s)`
+        const rendered = o.tty ? `${MATRIX_PALETTE.bright}✓${UE5_PALETTE.reset} ${UE5_PALETTE.bold}${o.name}${UE5_PALETTE.reset} (${kind} ${UE5_PALETTE.lumen}${o.receipt}${UE5_PALETTE.reset} · ${tagT} ⚡ ${UE5_PALETTE.nanite}${spStr}${UE5_PALETTE.reset} [${shaderBar(sp, true, barMode, 12, o.target)}] ${MATRIX_PALETTE.bright}saved ${sv}s${UE5_PALETTE.reset})` : plain
         return { plain, rendered }
       }
       if (o.ok && o.receipt) {
         const glyph = mode === "matrix" ? glagoliticRain(o.receipt, o.frame, false, 1) : UE5_FRAMES[o.frame % UE5_FRAMES.length]!, tagP = tagOf(o.receipt, o.frame, false), tagT = tagOf(o.receipt, o.frame, true)
-        const plain = `✓ ${o.name} (${sec} s, receipt ${o.receipt} · ${tagP} ${glyph} ${spStr} [${shaderBar(sp, false, barMode)}])`
-        const rendered = o.tty ? `${MATRIX_PALETTE.bright}✓${UE5_PALETTE.reset} ${UE5_PALETTE.bold}${o.name}${UE5_PALETTE.reset} (${sec} s, receipt ${UE5_PALETTE.lumen}${o.receipt}${UE5_PALETTE.reset} · ${tagT} ${MATRIX_PALETTE.head}${glyph}${UE5_PALETTE.reset} ${UE5_PALETTE.nanite}${spStr}${UE5_PALETTE.reset} [${shaderBar(sp, true, barMode)}])` : plain
+        const plain = `✓ ${o.name} (${sec} s, receipt ${o.receipt} · ${tagP} ${glyph} ${spStr} [${shaderBar(sp, false, barMode, 12, o.target)}])`
+        const rendered = o.tty ? `${MATRIX_PALETTE.bright}✓${UE5_PALETTE.reset} ${UE5_PALETTE.bold}${o.name}${UE5_PALETTE.reset} (${sec} s, receipt ${UE5_PALETTE.lumen}${o.receipt}${UE5_PALETTE.reset} · ${tagT} ${MATRIX_PALETTE.head}${glyph}${UE5_PALETTE.reset} ${UE5_PALETTE.nanite}${spStr}${UE5_PALETTE.reset} [${shaderBar(sp, true, barMode, 12, o.target)}])` : plain
         return { plain, rendered }
       }
       const badge = o.timedOut ? "⏱" : "✗", plain = `${badge} ${o.name} (${sec} s)`
       return { plain, rendered: o.tty ? `${UE5_PALETTE.crimson}${badge} ${o.name}${UE5_PALETTE.reset} (${sec} s)` : plain }
     },
-    hudSummary: (o: { speedup: number; cached: number; green: number; savedMs: number; tty: boolean }) => {
+    hudSummary: (o: { speedup: number; cached: number; green: number; savedMs: number; tty: boolean; target?: number }) => {
       const sv = (o.savedMs / 1000).toFixed(1), spStr = `${o.speedup.toFixed(2)}×`, tagP = tagOf(spStr, o.green, false), tagT = tagOf(spStr, o.green, true)
-      const plain = `⚡ ${tagP} speedup ${spStr} [${shaderBar(o.speedup, false, barMode)}] · ${o.cached}/${o.green} cached · saved ${sv}s`
-      const rendered = o.tty ? `⚡ ${tagT} ${UE5_PALETTE.nanite}speedup ${spStr}${UE5_PALETTE.reset} [${shaderBar(o.speedup, true, barMode)}] · ${MATRIX_PALETTE.bright}${o.cached}/${o.green} cached · saved ${sv}s${UE5_PALETTE.reset}` : plain
+      const plain = `⚡ ${tagP} speedup ${spStr} [${shaderBar(o.speedup, false, barMode, 12, o.target)}] · ${o.cached}/${o.green} cached · saved ${sv}s`
+      const rendered = o.tty ? `⚡ ${tagT} ${UE5_PALETTE.nanite}speedup ${spStr}${UE5_PALETTE.reset} [${shaderBar(o.speedup, true, barMode, 12, o.target)}] · ${MATRIX_PALETTE.bright}${o.cached}/${o.green} cached · saved ${sv}s${UE5_PALETTE.reset}` : plain
       return { plain, rendered }
     },
   } as const

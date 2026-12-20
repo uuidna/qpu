@@ -4,7 +4,7 @@
 import { trimTrailingSlashes } from './path/index.ts'
 import { EXAMPLES } from '../9/d/4/f/e/4/4/2/index.ts'
 import { ISO_CLAUSES, ISO_STANDARDS, ISO_VOCABULARY, ISO } from '../b/4/2/5/4/0/d/7/index.ts'
-import { THEOREMS } from '../3/f/0/e/7/a/6/f/index.ts'
+import { THEOREMS, THEOREM_BY_HANDLE } from '../3/f/0/e/7/a/6/f/index.ts'
 import { TOOLBOXES, handle } from '../3/8/5/9/0/2/0/f/index.ts'
 import { isCacheableMcpRpc, sanitizeAndSandboxMcpTool } from '../7/6/a/e/5/0/3/9/index.ts'
 import { isProtectedTestInteger } from '../b/1/c/2/3/6/2/1/index.ts'
@@ -25,13 +25,13 @@ import { SHADCN_DESIGN } from '../3/3/f/b/b/6/0/1/index.ts'
 import { HOST_SHADCN_SITES, auditZeroManualOverrides, deriveNaturalHostBrand, observeHostBehavior, renderDesignTemplate, resolveDesignTemplate, resolveHostShadcnCreate, simulateCreateAgent } from '../shadcn/create/index.ts'
 import { OFFICIAL_PAYLOAD_WEBSITE_BLOCKS, OFFICIAL_PAYLOAD_WEBSITE_GLOBALS, PAYLOAD_UI_COMPLETE_ELEMENTS, SHADCN_FOR_PAYLOAD_UI_GAPS_ONLY, renderPayloadWebsiteBlock } from '../shadcn/create/index.ts'
 import { QPU_LOGO_DIMENSIONS, auditAndPurgeCodebaseCad, buildQuantumOsCadModel, enforceStrictCadSvg, purgeNonCadSvgs, representCodeAsStrictCad, verifyCadDimension, verifyComplete10DCad, type Cad10DFault, type CadDimensionEntity } from '../8/9/f/f/0/b/a/3/index.ts'
-import { CODEMOD_AGENCY_JURISDICTIONS, CODEMOD_AGENCY_ROLES, admitHandle, advanceWitnessColorFlow, agencyContractIssuerPublicKey, buildHexbitRaidStripe, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, computeHexbitRaidHarmonicSuperposition, createAgentContractKeypair, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToGlagoliticSpeech, handleToSkuProduct, hueForDimension10D, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, verifyHexbitRaidStripe, type AgencyContractVerificationFault, type AgencyContractVerificationResult, type AgencyJurisdictionPolicy, type AgencyRoleContractClaims, type CodemodAgencyRole, type Contract10DLayerReceipt, type Contract10DUuidEnvelope, type HandleAdmissionReason, type HandleAdmissionResult, type HandleColor, type HandleSkuProduct, type HexbitRaidHarmonicSuperposition, type HexbitRaidShard, type HexbitRaidStripeManifest, type ProductCertificationFault, type SignedAgencyRoleContract, type StrictProductCodemodeResult, type WitnessColorFace, type WordOntologyClassification } from '../8/9/f/f/0/b/a/3/index.ts'
+import { CODEMOD_AGENCY_JURISDICTIONS, CODEMOD_AGENCY_ROLES, accountPixelQubits, admitHandle, advanceWitnessColorFlow, agencyContractIssuerPublicKey, buildHexbitRaidStripe, certifyProductEfficiencyAndCompliance, classifyWordOntology, colorToHandle, computeHexbitRaidHarmonicSuperposition, createAgentContractKeypair, evaluateStrictProductCodemode, exposePixelWitnessDimensions, handleToColor, handleToGlagoliticSpeech, handleToSkuProduct, hueForDimension10D, signAgencyRoleContract, streamWitnessColorFlow, verifyAgencyRoleContract, verifyHexbitRaidStripe, type AgencyContractVerificationFault, type AgencyContractVerificationResult, type AgencyJurisdictionPolicy, type AgencyRoleContractClaims, type CodemodAgencyRole, type Contract10DLayerReceipt, type Contract10DUuidEnvelope, type HandleAdmissionReason, type HandleAdmissionResult, type HandleColor, type HandleSkuProduct, type HexbitRaidHarmonicSuperposition, type HexbitRaidShard, type HexbitRaidStripeManifest, type ProductCertificationFault, type SignedAgencyRoleContract, type StrictProductCodemodeResult, type WitnessColorFace, type WordOntologyClassification } from '../8/9/f/f/0/b/a/3/index.ts'
 import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '../gqai/index.ts'
 import { catalogFillGaps, clay1000CmiGoogleProof, clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp, assessExternalLinkCompleteness, type ExternalUxAnchorSpec } from '../seo/index.ts'
 import { rbacAudit, rbacCheck } from '../rbac/index.ts'
-import { CECCEC_A432_NEURAL_BANDS, CECCEC_ATTUNEMENT_TIER_CYCLES, CECCEC_FIELD_LAYER_DOMAINS, CECCEC_HERO_CYCLE_MS, DOUBLE_TORUS_CLAY_LAYERS, DOUBLE_TORUS_GOAL_CHAIN, QUANTUM_OS_BROWSER_LANES, REALTIME_BEHAVIOUR_KINDS, REALTIME_OG_K_MIN, REALTIME_OG_PHASE_BITS_PER_SAMPLE, REALTIME_OG_WINDOW_MS, animationCertificateIssuerPublicKey, assertZeroPrivacyLeak, auditHarmonicMovieSafety, cadAnimateOpenGraph, classifyRealtimeBehaviour, cssCryptoStyle, doubleTorusClayParity, doubleTorusMovieScript, driveCryptoFromCss, evaluateRealtimeOgPresence, geodesicRad, harmonizeCeccecField, heroInkColor, hypersphereCoordsOf, nextDoubleTorusGoal, openGraphMedia, parseCssDeclarations, parseFramesGradientToSamples, quantumOsBrowserRuntimeScript, quantumQrHypersphere, recordAnonymousRealtimeBehaviour, resetRealtimeOgPresence, snapshotRealtimeOgPresence, verifyAnimationCertificate, verifyAnimationStream, witnessRelatedProducts, type HarmonicMovieFault, type RealtimeBehaviourBucket, type RealtimeBehaviourKind, type RealtimeCnsaVersionDuality, type RealtimeEntropyMixingReceipt, type RealtimeHndlSpacetimeEnergyBounds, type RealtimeHndlTimeCostDefense, type RealtimeObserverBackactionReceipt, type RealtimeOgAuditResult, type RealtimeOgPresenceSnapshot, type RealtimeOgPrivacyFault } from '../8/9/f/f/0/b/a/3/index.ts'
-import { canonicalText, goalDiscoveryFor, GOAL_STEP_FAMILIES, openGraphMediaUrl, registerWorkerCacheReleaser, seal, uuid, LEAN_REGISTER, handleOf, type GoalDiscovery } from '../2/7/1/a/7/6/4/9/index.ts'
+import { CECCEC_A432_NEURAL_BANDS, CECCEC_ATTUNEMENT_TIER_CYCLES, CECCEC_FIELD_LAYER_DOMAINS, CECCEC_HERO_CYCLE_MS, CMI_CLAY_CASE_PIXELS, DOUBLE_TORUS_CLAY_LAYERS, DOUBLE_TORUS_GOAL_CHAIN, OG_1000_BYTE_BUDGET, QUANTUM_OS_BROWSER_LANES, REALTIME_BEHAVIOUR_KINDS, REALTIME_OG_K_MIN, REALTIME_OG_PHASE_BITS_PER_SAMPLE, REALTIME_OG_WINDOW_MS, animationCertificateIssuerPublicKey, assertZeroPrivacyLeak, auditHarmonicMovieSafety, cadAnimateOpenGraph, classifyRealtimeBehaviour, cssCryptoStyle, doubleTorusClayParity, doubleTorusMovieScript, driveCryptoFromCss, evaluateRealtimeOgPresence, geodesicRad, harmonizeCeccecField, heroInkColor, hypersphereCoordsOf, nextDoubleTorusGoal, openGraphMedia, parseCssDeclarations, parseFramesGradientToSamples, quantumOsBrowserRuntimeScript, quantumQrHypersphere, recordAnonymousRealtimeBehaviour, renderProduct1000Byte10DOgSvg, resetRealtimeOgPresence, snapshotRealtimeOgPresence, verifyAnimationCertificate, verifyAnimationStream, witnessRelatedProducts, type HarmonicMovieFault, type RealtimeBehaviourBucket, type RealtimeBehaviourKind, type RealtimeCnsaVersionDuality, type RealtimeEntropyMixingReceipt, type RealtimeHndlSpacetimeEnergyBounds, type RealtimeHndlTimeCostDefense, type RealtimeObserverBackactionReceipt, type RealtimeOgAuditResult, type RealtimeOgPresenceSnapshot, type RealtimeOgPrivacyFault } from '../8/9/f/f/0/b/a/3/index.ts'
+import { canonicalText, foldBitsViaDnaHexbit, goalDiscoveryFor, GOAL_STEP_FAMILIES, openGraphMediaUrl, registerWorkerCacheReleaser, seal, uuid, LEAN_A432_HZ, LEAN_BUDGET_1000, LEAN_COINS_COUNT, LEAN_DIMENSIONS_10D, LEAN_HEXBIT_BITS, LEAN_PIXEL_HANDLE_QUBITS, LEAN_REGISTER, LEAN_RFC_FIXED_BITS, LEAN_THEOREM_CONSTANTS, LEAN_UUID_DIGITS, LEAN_UUID_TOTAL_BITS, LEAN_WITNESS_FACES, LEAN_WITNESS_NEIGHBORHOOD, LEAN_WITNESS_SQUARES, LEAN_WITNESS_TRIANGLES, handleOf, type GoalDiscovery } from '../2/7/1/a/7/6/4/9/index.ts'
 import {
   COLLECTION_PROSE_VALIDATION_RULES,
   DEPENDENCY_SECURITY_AUDIT,
@@ -177,7 +177,11 @@ import {
   QOS_PARTS,
   QPU_HARDWARE_LANES,
   TOKENS_PER_COIN,
+  PSG_ALL_DOMAIN_HOSTS,
+  PSG_DOMAIN_PROFILES,
   auditPsgStrictCompliance,
+  type PsgDomainHost,
+  type PsgComplianceFault,
   billHardwareComputeLane,
   computeClayMirrorTag,
   createQuantumWallet,
@@ -363,6 +367,215 @@ import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, BLOCKCHAIN_API_REGISTRIES,
   mergeUnrealCadHexbitVariants,
   CLOUDFLARE_PRODUCT_ADAPTERS,
   stressTestCloudflareProductAdapters,
+  stressTestNistPerTermProducts,
+  catalogNistCriminologyProducts,
+  ANTI_ORGANIZED_CRIME_STATUTES,
+  screenAntiOrganizedCrime,
+  assertNoOrganizedCrime,
+  CIVIC_WATCH_CLIENT_API_CONNECTORS,
+  CIVIC_WATCH_PILOT_RISK_RULES,
+  CIVIC_WATCH_APPEAL_TRACKS,
+  CIVIC_WATCH_NIST_CRIMINOLOGY_PROFILES,
+  LEAN_VECTOR_PORTS,
+  CIRQ_EXAMPLE_VECTORS,
+  TELECOM_BANK_OPEN_PROBLEMS,
+  stressTestTelecomBankCnsaCompliance,
+  renderAnimatedStressHtml,
+  stressTestAllViaAnimations,
+  type AnimationStressFault,
+  BLOCKCHAIN_RAID_ADAPTERS,
+  createBlockchainRaidAdapter,
+  stressTestBlockchainRaidAdapters,
+  type BlockchainRaidAdapterSpec,
+  type BlockchainRaidFault,
+  type BlockchainRaidProfile,
+  RELATED_SITE_PERSPECTIVES,
+  CONCEPT_LINK_SLUGS,
+  GLAGOLITIC_HEX_DIGITS,
+  processRequestAsClientPerspective,
+  encodeGlagoliticHexbyteStream,
+  decodeGlagoliticHexbyteStream,
+  renderGlagoliticHexbyteStreamHtml,
+  improveAllViaGlagoliticHexbytes,
+  COURT_ADMISSIBILITY_RULES,
+  stressTestLegalCourtClosing,
+  HUMAN_DESIGN_10D_GATES,
+  renderHumanDesign10dAnimatedUiHtml,
+  verifyHumanDesign10dAnimatedUi,
+  type ClientPerspectiveFault,
+  type GlagoliticHexbyteFault,
+  type CourtLegalFault,
+  type HumanDesign10dFault,
+  createApiCallRaidAdapter,
+  verifyAllApiCallsViaRaidAdapter,
+  RBAC_STAMP_ROLE_POLICIES,
+  issueRaidNistSecurityStamp,
+  estimateAiTokenBillFreeFirstRaid,
+  PRESENTABLE_OBJECT_KINDS,
+  renderObjectPresentationHtml,
+  presentObjectViaObject,
+  COLOR_VIOLATION_RULES,
+  renderColorViolationsHtml,
+  catalogColorProducts,
+  fixColorViolationViaColorProduct,
+  auditColorViolationsViaProducts,
+  issueMovieHostCertificate,
+  signRaidProcessWithMovieHostCert,
+  renderMovieRaidCertHtml,
+  auditMovieHostCertRaidSigning,
+  type MovieHostCertFault,
+  type MovieHostRaidSignature,
+  scanPixelForMovieFusion,
+  renderMoviePixelFusionHtml,
+  e2eScanPixelsFusedToMovie,
+  type MoviePixelFusionFault,
+  type FusedMoviePixelRecord,
+  type BidirectionalMovieVectorFusion,
+  verifyAnyProseInput,
+  renderAnyProseVerifyHtml,
+  type AnyProseVerifyFault,
+  type ProseInputSource,
+  certifyHarmonicProductsViaA432Key,
+  renderA432PriceCertHtml,
+  type A432PriceCertFault,
+  type A432PriceHarmonicRecord,
+  type A432VariationCertificate,
+  optimizeProducts1000Byte10DOgAndSeo,
+  renderOg1000ByteSeoHtml,
+  type Og1000ByteSeoFault,
+  type Og1000ByteProductPresentation,
+  NIS2_DIRECTIVE_SOURCE_URL,
+  EU_POLICIES_HUB_URL,
+  ALL_EU_POLICIES_MASK,
+  EU_DIGITAL_STRATEGY_POLICIES,
+  NIS2_ANNEX_SECTORS,
+  NIS2_ART21_MEASURES,
+  NIS2_ART23_TIMELINES,
+  NIS2_ART34_FINE_CAPS,
+  EU_POLICY_BITMASK_INDEX,
+  resolveEuPolicyFastPath,
+  renderNis2DirectiveHtml,
+  auditNis2DirectiveCompliance,
+  type Nis2DirectiveFault,
+  HARDWARE_POLYGRAPH_CHANNELS,
+  ROSETTA_WEB_DEVICE_CLASSES,
+  ROSETTA_INTERACTION_KINDS,
+  UNHARMONIC_JS_CSS_HTML_RULES,
+  scanUnharmonicJsCssHtml,
+  traceRaidRosettaHexbitRay,
+  renderHardwarePolygraphHtml,
+  auditHardwareMovieHeartPolygraph,
+  type HardwarePolygraphFault,
+  PSG_HOMEPAGE_MIRROR_BLOCKS,
+  PSG_CROSSLINK_WEB_NODES,
+  renderPsgTechnicalProofMirrorHtml,
+  auditPsgTechnicalProofMirrorWeb,
+  type PsgProofMirrorFault,
+  SITE_BUILDER_PRODUCT_STAGES,
+  SITE_BUILDER_PRODUCT_SPEC,
+  renderSiteBuilderProductHtml,
+  buildSiteBuilderProduct,
+  type SiteBuilderProductFault,
+  NIST_IAAO_ACADEMIC_URL,
+  NIST_IAAO_OVERVIEW_URL,
+  NIST_IAAO_CONTACT_EMAIL,
+  NIST_IAAO_ACADEMIC_PROGRAMS,
+  renderNistIaaoAcademicHtml,
+  auditNistIaaoAcademicPrograms,
+  type NistIaaoAcademicFault,
+  ENFORCED_UTILITY_PRODUCTS,
+  UTILITY_PRODUCT_ENFORCEMENT_SPEC,
+  renderUtilityViaProductsHtml,
+  enforceUtilitiesViaProducts,
+  type UtilityViaProductFault,
+  QUANTUM_WATCH_HARDWARE_10D_PRODUCTS,
+  renderQuantumWatchHardwareHtml,
+  auditQuantumWatchHardware10DProducts,
+  type QuantumWatchHardwareFault,
+  PUBLISH_TARGET_VERSION,
+  PUBLISH_TARGET_TAG,
+  PUBLISH_READINESS_GATES,
+  renderPublishReadinessSvg,
+  renderPublishReadinessHtml,
+  evaluatePublishReadiness,
+  type PublishReadinessFault,
+  WAVE_LEADS_BULK_SPEC,
+  renderWaveLeadsBulkSvg,
+  renderWaveLeadsBulkHtml,
+  bulkUpdateNextLeadsViaWave,
+  type WaveLeadsBulkFault,
+  ZENODO_LATEST_PUBLISHED_RECORD,
+  ACADEMY_LABS,
+  ACADEMY_HARDWARE_BENCHES,
+  ACADEMY_VECTOR_FAMILIES,
+  renderAcademyLabsHardwareSvg,
+  renderAcademyLabsHardwareHtml,
+  completeAcademyLabsAndHardware,
+  type AcademyLabsHardwareFault,
+  CONTEXT_COLLAPSE_SURFACES,
+  TYPED_CONTEXT_REGISTRY_FAMILIES,
+  TYPED_CONTEXT_NAMES,
+  renderContextCollapseSvg,
+  renderContextCollapseHtml,
+  collapseTypesToContexts,
+  type ContextCollapseSurface,
+  type ContextCollapseFault,
+  EURLEX_HOMEPAGE_URL,
+  EURLEX_CELLAR_SPARQL_URL,
+  EURLEX_ELI_PREFIX,
+  EURLEX_OFFICIAL_LANGUAGES,
+  EURLEX_PORTAL_SURFACES,
+  EURLEX_ADAPTER_RECORDS,
+  buildEurLexSparqlQuery,
+  renderEurLexAdapterSvg,
+  renderEurLexAdapterHtml,
+  createEurLexContextAdapter,
+  type EurLexAdapterFault,
+  PAYLOAD_CMS_BLOCK_DISTRIBUTION,
+  CHALLENGE_TYPE_SPECS,
+  ACHIEVEMENT_STATUS_BADGE_SPECS,
+  renderAchievementStatusBadgeHtml,
+  renderPayloadBlocksAchievementsSvg,
+  renderPayloadBlocksAchievementsHtml,
+  buildPayloadBlocksAchievements,
+  type AchievementBadgeStatus,
+  type PayloadBlocksAchievementsFault,
+  HUMAN_DESIGN_CENTERS,
+  HUMAN_DESIGN_TYPES,
+  HUMAN_DESIGN_AUTHORITIES,
+  HUMAN_DESIGN_PROFILES,
+  HUMAN_DESIGN_SERVICE_TIERS,
+  decodeHumanDesignGateToNistVector,
+  renderHumanDesignNistSvg,
+  renderHumanDesignNistHtml,
+  serveHumanDesignNistPackage,
+  type HumanDesignNistServiceFault,
+  THEOREM_RD_SCHEMA_TYPES,
+  THEOREM_RD_CULTURE_PILLARS,
+  THEOREM_RD_VECTOR_CATALOG,
+  encodeTheoremRdCombinationRank,
+  resolveTheoremRdCombinationByRank,
+  renderTheoremRdSeoCultureSvg,
+  renderTheoremRdSeoCultureHtml,
+  driveTheoremRdHumanExperienceSeo,
+  type TheoremRdExtraAxis,
+  type TheoremRdSeoCultureFault,
+  GRPC_STATUS_CODES, GRPC_CONTENT_TYPES, QPU_GRPC_METHODS, QPU_GRPC_PROTO_SCHEMA, encodeProtoVarint, decodeProtoVarint, encodeProtoFields, decodeProtoFields, encodeGrpcFrame, decodeGrpcFrame, encodeGrpcWebTrailers, renderGrpcTransportSvg, renderGrpcTransportHtml, buildGrpcTransportProduct, serveGrpcRequest,
+  type GrpcTransportFault,
+  resolveProductTrinityByRank, renderTrinitiesPerTypeSvg, renderTrinitiesPerTypeHtml, findRelatedProductsInTrinitiesPerType, type RelatedTrinitiesPerTypeFault,
+  POLICY_HOOK_TRIGGER_BADGES, renderPolicyBadgePartnerReportSvg, renderPolicyBadgePartnerReportHtml, reportPolicyHookBadgeCatchToAllPartners, type PolicyBadgePartnerReportFault,
+  verifyPhysicalEvidenceReceipt,
+  type PhysicalEvidenceReceiptInput,
+  type PresentableObjectKind,
+  type ObjectPresentationFault,
+  type ColorViolationFault,
+  type ApiCallRaidFault,
+  type RaidNistSecurityStampFault,
+  type RbacStampAction,
+  type AiBillEstimateFault,
+  type AntiOrganizedCrimeCategory,
+  type AntiOrganizedCrimeVerdict,
+  type TelecomBankCnsaFault,
   type QpuOriginSplitFaultInject,
   type ZenodoClaimsPublicationFaultInject,
   type IoTEnergyDeviceProfile,
@@ -382,6 +595,7 @@ import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, BLOCKCHAIN_API_REGISTRIES,
   type ForensicWitnessExperienceEntry,
   type UnrealCadFault,
   type CloudflareStressFault,
+  type NistTermStressFault,
   gateStrictShadcnRealtime,
   PAYLOAD_UI_SHADCN_BOUNDARY,
   hasShadcnOutsidePayloadUi,
@@ -485,6 +699,7 @@ import {
 } from './schema/index.ts'
 
 export {
+  foldBitsViaDnaHexbit,
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
   CATALOG_VARIANT_TYPES,
@@ -835,7 +1050,11 @@ export {
   createQpuPayloadEmailAdapter,
   sendQpuPayloadMail,
   type QpuPayloadMailRecord,
+  PSG_ALL_DOMAIN_HOSTS,
+  PSG_DOMAIN_PROFILES,
   auditPsgStrictCompliance,
+  type PsgDomainHost,
+  type PsgComplianceFault,
   computeClayMirrorTag,
   createQuantumWallet,
   creditWalletCoins,
@@ -894,6 +1113,9 @@ export {
   harmonizeCeccecField,
   heroInkColor,
   openGraphMedia,
+  CMI_CLAY_CASE_PIXELS,
+  OG_1000_BYTE_BUDGET,
+  renderProduct1000Byte10DOgSvg,
   quantumOsBrowserRuntimeScript,
   recordAnonymousRealtimeBehaviour,
   resetRealtimeOgPresence,
@@ -923,6 +1145,20 @@ export {
   CLAIM_VERDICTS,
   ECOSYSTEM_REPOSITORIES,
   PRIOR_ART_PRECEDENCE_RECORDS,
+  LEAN_UUID_DIGITS,
+  LEAN_UUID_TOTAL_BITS,
+  LEAN_RFC_FIXED_BITS,
+  LEAN_COINS_COUNT,
+  LEAN_HEXBIT_BITS,
+  LEAN_PIXEL_HANDLE_QUBITS,
+  LEAN_WITNESS_SQUARES,
+  LEAN_WITNESS_TRIANGLES,
+  LEAN_WITNESS_FACES,
+  LEAN_WITNESS_NEIGHBORHOOD,
+  LEAN_DIMENSIONS_10D,
+  LEAN_A432_HZ,
+  LEAN_BUDGET_1000,
+  LEAN_THEOREM_CONSTANTS,
   atomicStandardSlug,
   auditAtomicSlugs,
   auditClaimSet,
@@ -960,6 +1196,7 @@ export {
   admitHandle,
   handleToColor,
   colorToHandle,
+  accountPixelQubits,
   handleToGlagoliticSpeech,
   handleToSkuProduct,
   GLAGOLITIC_LETTER_NAMES,
@@ -1079,6 +1316,216 @@ export {
   mergeUnrealCadHexbitVariants,
   CLOUDFLARE_PRODUCT_ADAPTERS,
   stressTestCloudflareProductAdapters,
+  stressTestNistPerTermProducts,
+  catalogNistCriminologyProducts,
+  ANTI_ORGANIZED_CRIME_STATUTES,
+  screenAntiOrganizedCrime,
+  assertNoOrganizedCrime,
+  CIVIC_WATCH_CLIENT_API_CONNECTORS,
+  CIVIC_WATCH_PILOT_RISK_RULES,
+  CIVIC_WATCH_APPEAL_TRACKS,
+  CIVIC_WATCH_NIST_CRIMINOLOGY_PROFILES,
+  LEAN_VECTOR_PORTS,
+  CIRQ_EXAMPLE_VECTORS,
+  TELECOM_BANK_OPEN_PROBLEMS,
+  stressTestTelecomBankCnsaCompliance,
+  renderAnimatedStressHtml,
+  stressTestAllViaAnimations,
+  type AnimationStressFault,
+  BLOCKCHAIN_RAID_ADAPTERS,
+  createBlockchainRaidAdapter,
+  stressTestBlockchainRaidAdapters,
+  type BlockchainRaidAdapterSpec,
+  type BlockchainRaidFault,
+  type BlockchainRaidProfile,
+  RELATED_SITE_PERSPECTIVES,
+  CONCEPT_LINK_SLUGS,
+  GLAGOLITIC_HEX_DIGITS,
+  processRequestAsClientPerspective,
+  encodeGlagoliticHexbyteStream,
+  decodeGlagoliticHexbyteStream,
+  renderGlagoliticHexbyteStreamHtml,
+  improveAllViaGlagoliticHexbytes,
+  COURT_ADMISSIBILITY_RULES,
+  stressTestLegalCourtClosing,
+  HUMAN_DESIGN_10D_GATES,
+  renderHumanDesign10dAnimatedUiHtml,
+  verifyHumanDesign10dAnimatedUi,
+  type ClientPerspectiveFault,
+  type GlagoliticHexbyteFault,
+  type CourtLegalFault,
+  type HumanDesign10dFault,
+  createApiCallRaidAdapter,
+  verifyAllApiCallsViaRaidAdapter,
+  RBAC_STAMP_ROLE_POLICIES,
+  issueRaidNistSecurityStamp,
+  estimateAiTokenBillFreeFirstRaid,
+  PRESENTABLE_OBJECT_KINDS,
+  renderObjectPresentationHtml,
+  presentObjectViaObject,
+  COLOR_VIOLATION_RULES,
+  renderColorViolationsHtml,
+  catalogColorProducts,
+  fixColorViolationViaColorProduct,
+  auditColorViolationsViaProducts,
+  issueMovieHostCertificate,
+  signRaidProcessWithMovieHostCert,
+  renderMovieRaidCertHtml,
+  auditMovieHostCertRaidSigning,
+  type MovieHostCertFault,
+  type MovieHostRaidSignature,
+  scanPixelForMovieFusion,
+  renderMoviePixelFusionHtml,
+  e2eScanPixelsFusedToMovie,
+  type MoviePixelFusionFault,
+  type FusedMoviePixelRecord,
+  type BidirectionalMovieVectorFusion,
+  verifyAnyProseInput,
+  renderAnyProseVerifyHtml,
+  type AnyProseVerifyFault,
+  type ProseInputSource,
+  certifyHarmonicProductsViaA432Key,
+  renderA432PriceCertHtml,
+  type A432PriceCertFault,
+  type A432PriceHarmonicRecord,
+  type A432VariationCertificate,
+  THEOREM_BY_HANDLE,
+  optimizeProducts1000Byte10DOgAndSeo,
+  renderOg1000ByteSeoHtml,
+  type Og1000ByteSeoFault,
+  type Og1000ByteProductPresentation,
+  NIS2_DIRECTIVE_SOURCE_URL,
+  EU_POLICIES_HUB_URL,
+  ALL_EU_POLICIES_MASK,
+  EU_DIGITAL_STRATEGY_POLICIES,
+  NIS2_ANNEX_SECTORS,
+  NIS2_ART21_MEASURES,
+  NIS2_ART23_TIMELINES,
+  NIS2_ART34_FINE_CAPS,
+  EU_POLICY_BITMASK_INDEX,
+  resolveEuPolicyFastPath,
+  renderNis2DirectiveHtml,
+  auditNis2DirectiveCompliance,
+  type Nis2DirectiveFault,
+  HARDWARE_POLYGRAPH_CHANNELS,
+  ROSETTA_WEB_DEVICE_CLASSES,
+  ROSETTA_INTERACTION_KINDS,
+  UNHARMONIC_JS_CSS_HTML_RULES,
+  scanUnharmonicJsCssHtml,
+  traceRaidRosettaHexbitRay,
+  renderHardwarePolygraphHtml,
+  auditHardwareMovieHeartPolygraph,
+  type HardwarePolygraphFault,
+  PSG_HOMEPAGE_MIRROR_BLOCKS,
+  PSG_CROSSLINK_WEB_NODES,
+  renderPsgTechnicalProofMirrorHtml,
+  auditPsgTechnicalProofMirrorWeb,
+  type PsgProofMirrorFault,
+  SITE_BUILDER_PRODUCT_STAGES,
+  SITE_BUILDER_PRODUCT_SPEC,
+  renderSiteBuilderProductHtml,
+  buildSiteBuilderProduct,
+  type SiteBuilderProductFault,
+  NIST_IAAO_ACADEMIC_URL,
+  NIST_IAAO_OVERVIEW_URL,
+  NIST_IAAO_CONTACT_EMAIL,
+  NIST_IAAO_ACADEMIC_PROGRAMS,
+  renderNistIaaoAcademicHtml,
+  auditNistIaaoAcademicPrograms,
+  type NistIaaoAcademicFault,
+  ENFORCED_UTILITY_PRODUCTS,
+  UTILITY_PRODUCT_ENFORCEMENT_SPEC,
+  renderUtilityViaProductsHtml,
+  enforceUtilitiesViaProducts,
+  type UtilityViaProductFault,
+  QUANTUM_WATCH_HARDWARE_10D_PRODUCTS,
+  renderQuantumWatchHardwareHtml,
+  auditQuantumWatchHardware10DProducts,
+  type QuantumWatchHardwareFault,
+  PUBLISH_TARGET_VERSION,
+  PUBLISH_TARGET_TAG,
+  PUBLISH_READINESS_GATES,
+  renderPublishReadinessSvg,
+  renderPublishReadinessHtml,
+  evaluatePublishReadiness,
+  type PublishReadinessFault,
+  WAVE_LEADS_BULK_SPEC,
+  renderWaveLeadsBulkSvg,
+  renderWaveLeadsBulkHtml,
+  bulkUpdateNextLeadsViaWave,
+  type WaveLeadsBulkFault,
+  ZENODO_LATEST_PUBLISHED_RECORD,
+  ACADEMY_LABS,
+  ACADEMY_HARDWARE_BENCHES,
+  ACADEMY_VECTOR_FAMILIES,
+  renderAcademyLabsHardwareSvg,
+  renderAcademyLabsHardwareHtml,
+  completeAcademyLabsAndHardware,
+  type AcademyLabsHardwareFault,
+  CONTEXT_COLLAPSE_SURFACES,
+  TYPED_CONTEXT_REGISTRY_FAMILIES,
+  TYPED_CONTEXT_NAMES,
+  renderContextCollapseSvg,
+  renderContextCollapseHtml,
+  collapseTypesToContexts,
+  type ContextCollapseSurface,
+  type ContextCollapseFault,
+  EURLEX_HOMEPAGE_URL,
+  EURLEX_CELLAR_SPARQL_URL,
+  EURLEX_ELI_PREFIX,
+  EURLEX_OFFICIAL_LANGUAGES,
+  EURLEX_PORTAL_SURFACES,
+  EURLEX_ADAPTER_RECORDS,
+  buildEurLexSparqlQuery,
+  renderEurLexAdapterSvg,
+  renderEurLexAdapterHtml,
+  createEurLexContextAdapter,
+  type EurLexAdapterFault,
+  PAYLOAD_CMS_BLOCK_DISTRIBUTION,
+  CHALLENGE_TYPE_SPECS,
+  ACHIEVEMENT_STATUS_BADGE_SPECS,
+  renderAchievementStatusBadgeHtml,
+  renderPayloadBlocksAchievementsSvg,
+  renderPayloadBlocksAchievementsHtml,
+  buildPayloadBlocksAchievements,
+  type AchievementBadgeStatus,
+  type PayloadBlocksAchievementsFault,
+  HUMAN_DESIGN_CENTERS,
+  HUMAN_DESIGN_TYPES,
+  HUMAN_DESIGN_AUTHORITIES,
+  HUMAN_DESIGN_PROFILES,
+  HUMAN_DESIGN_SERVICE_TIERS,
+  decodeHumanDesignGateToNistVector,
+  renderHumanDesignNistSvg,
+  renderHumanDesignNistHtml,
+  serveHumanDesignNistPackage,
+  type HumanDesignNistServiceFault,
+  THEOREM_RD_SCHEMA_TYPES,
+  THEOREM_RD_CULTURE_PILLARS,
+  THEOREM_RD_VECTOR_CATALOG,
+  encodeTheoremRdCombinationRank,
+  resolveTheoremRdCombinationByRank,
+  renderTheoremRdSeoCultureSvg,
+  renderTheoremRdSeoCultureHtml,
+  driveTheoremRdHumanExperienceSeo,
+  type TheoremRdExtraAxis,
+  type TheoremRdSeoCultureFault,
+  GRPC_STATUS_CODES, GRPC_CONTENT_TYPES, QPU_GRPC_METHODS, QPU_GRPC_PROTO_SCHEMA, encodeProtoVarint, decodeProtoVarint, encodeProtoFields, decodeProtoFields, encodeGrpcFrame, decodeGrpcFrame, encodeGrpcWebTrailers, renderGrpcTransportSvg, renderGrpcTransportHtml, buildGrpcTransportProduct, serveGrpcRequest,
+  type GrpcTransportFault,
+  resolveProductTrinityByRank, renderTrinitiesPerTypeSvg, renderTrinitiesPerTypeHtml, findRelatedProductsInTrinitiesPerType, type RelatedTrinitiesPerTypeFault,
+  POLICY_HOOK_TRIGGER_BADGES, renderPolicyBadgePartnerReportSvg, renderPolicyBadgePartnerReportHtml, reportPolicyHookBadgeCatchToAllPartners, type PolicyBadgePartnerReportFault,
+  verifyPhysicalEvidenceReceipt,
+  type PhysicalEvidenceReceiptInput,
+  type PresentableObjectKind,
+  type ObjectPresentationFault,
+  type ColorViolationFault,
+  type ApiCallRaidFault,
+  type RaidNistSecurityStampFault,
+  type RbacStampAction,
+  type AiBillEstimateFault,
+  type AntiOrganizedCrimeCategory,
+  type AntiOrganizedCrimeVerdict,
+  type TelecomBankCnsaFault,
   gateStrictShadcnRealtime,
   PAYLOAD_UI_SHADCN_BOUNDARY,
   hasShadcnOutsidePayloadUi,
@@ -2381,7 +2828,7 @@ const sharedCatalogView = (
     })
   }
   if (view === 'psg-compliance') {
-    return auditPsgStrictCompliance({ origin })
+    return auditPsgStrictCompliance({ origin, fault: (params?.get('fault') as PsgComplianceFault | undefined) ?? undefined })
   }
   const simpleCatalogViews: Readonly<Record<string, () => Record<string, unknown>>> = {
     'nist-vectors': () => catalogNistVectorGaps({ ...billingOpts(params, origin) }),
@@ -2797,6 +3244,66 @@ export const sdkFindGlobal = (
       product: params?.get('product') ?? undefined,
       fault: (params?.get('fault') as CloudflareStressFault) ?? undefined,
     })
+    if (view === 'nist-term-stress' || view === 'nist-criminology') return stressTestNistPerTermProducts({
+      origin,
+      clause: params?.get('clause') ?? undefined,
+      pin: params?.get('pin') ?? undefined,
+      agency: params?.get('agency') ?? undefined,
+      protocol: params?.get('protocol') ?? undefined,
+      burst: params?.get('burst') !== null ? Number(params?.get('burst')) : undefined,
+      fault: (params?.get('fault') as NistTermStressFault) ?? undefined,
+    })
+    if (view === 'telecom-bank-cnsa') return stressTestTelecomBankCnsaCompliance({
+      origin,
+      sector: (params?.get('sector') as 'telecom' | 'banking' | null) ?? undefined,
+      problem: params?.get('problem') ?? undefined,
+      burst: params?.get('burst') !== null ? Number(params?.get('burst')) : undefined,
+      fault: (params?.get('fault') as TelecomBankCnsaFault) ?? undefined,
+    })
+    if (view === 'animation-stress') return stressTestAllViaAnimations({
+      origin,
+      burst: params?.get('burst') !== null ? Number(params?.get('burst')) : undefined,
+      fault: (params?.get('fault') as AnimationStressFault) ?? undefined,
+    })
+    if (view === 'blockchain-raid') return stressTestBlockchainRaidAdapters({
+      origin,
+      chain: params?.get('chain') ?? undefined,
+      family: params?.get('family') ?? undefined,
+      profile: (params?.get('profile') as BlockchainRaidProfile) ?? undefined,
+      fault: (params?.get('fault') as BlockchainRaidFault) ?? undefined,
+    })
+    if (view === "client-perspective") return processRequestAsClientPerspective({ origin, method: params?.get("method") ?? undefined, path: params?.get("path") ?? undefined, url: params?.get("url") ?? undefined, fromSite: params?.get("from") ?? undefined, concept: params?.get("concept") ?? undefined, fault: (params?.get("fault") as ClientPerspectiveFault) ?? undefined })
+    if (view === "glagolitic-streams") return improveAllViaGlagoliticHexbytes({ origin, fault: (params?.get("fault") as GlagoliticHexbyteFault) ?? undefined })
+    if (view === "court-closing") return stressTestLegalCourtClosing({ origin, fault: (params?.get("fault") as CourtLegalFault) ?? undefined })
+    if (view === "human-design-10d") return verifyHumanDesign10dAnimatedUi({ origin, subject: params?.get("subject") ?? undefined, fault: (params?.get("fault") as HumanDesign10dFault) ?? undefined })
+    if (view === "api-raid") return verifyAllApiCallsViaRaidAdapter({ origin, domain: params?.get("domain") ?? undefined, profile: (params?.get("profile") as BlockchainRaidProfile) ?? undefined, fault: (params?.get("fault") as ApiCallRaidFault) ?? undefined })
+    if (view === "ai-bill-estimate") return estimateAiTokenBillFreeFirstRaid({ origin, fault: (params?.get("fault") as AiBillEstimateFault) ?? undefined })
+    if (view === "security-stamp") return issueRaidNistSecurityStamp({ origin, subject: params?.get("subject") ?? undefined, role: params?.get("role") ?? undefined, action: (params?.get("action") as RbacStampAction) ?? undefined, fault: (params?.get("fault") as RaidNistSecurityStampFault) ?? undefined })
+    if (view === "object-presentation") return presentObjectViaObject({ origin, source: params?.get("source") ?? undefined, via: params?.get("via") ?? undefined, role: params?.get("role") ?? undefined, fault: (params?.get("fault") as ObjectPresentationFault) ?? undefined })
+    if (view === "color-violations") return auditColorViolationsViaProducts({ origin, fg: params?.get("fg") ?? undefined, bg: params?.get("bg") ?? undefined, html: params?.get("html") ?? undefined, role: params?.get("role") ?? undefined, autoFix: params?.get("autoFix") === "true", fault: (params?.get("fault") as ColorViolationFault) ?? undefined })
+    if (view === "movie-raid-cert") return auditMovieHostCertRaidSigning({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, fault: (params?.get("fault") as MovieHostCertFault) ?? undefined })
+    if (view === "movie-pixel-scan") return e2eScanPixelsFusedToMovie({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, fault: (params?.get("fault") as MoviePixelFusionFault) ?? undefined })
+    if (view === "prose-verify") return verifyAnyProseInput({ origin, host: params?.get("host") ?? undefined, text: params?.get("text") ?? undefined, source: (params?.get("source") as ProseInputSource) ?? "rest", role: params?.get("role") ?? undefined, fault: (params?.get("fault") as AnyProseVerifyFault) ?? undefined })
+    if (view === "a432-price-cert") return certifyHarmonicProductsViaA432Key({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, fault: (params?.get("fault") as A432PriceCertFault) ?? undefined })
+    if (view === "og-1000b-seo") return optimizeProducts1000Byte10DOgAndSeo({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, fault: (params?.get("fault") as Og1000ByteSeoFault) ?? undefined })
+    if (view === "nis2-directive") return auditNis2DirectiveCompliance({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, fault: (params?.get("fault") as Nis2DirectiveFault) ?? undefined })
+    if (view === "hardware-polygraph") return auditHardwareMovieHeartPolygraph({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, fault: (params?.get("fault") as HardwarePolygraphFault) ?? undefined })
+    if (view === "psg-proof-mirror") return auditPsgTechnicalProofMirrorWeb({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, fault: (params?.get("fault") as PsgProofMirrorFault) ?? undefined })
+    if (view === "site-builder-product") return buildSiteBuilderProduct({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, fault: (params?.get("fault") as SiteBuilderProductFault) ?? undefined })
+    if (view === "nist-iaao-academic") return auditNistIaaoAcademicPrograms({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, fault: (params?.get("fault") as NistIaaoAcademicFault) ?? undefined })
+    if (view === "utilities-via-products") return enforceUtilitiesViaProducts({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, fault: (params?.get("fault") as UtilityViaProductFault) ?? undefined })
+    if (view === "quantum-watch-hardware") return auditQuantumWatchHardware10DProducts({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, fault: (params?.get("fault") as QuantumWatchHardwareFault) ?? undefined })
+    if (view === "publish-readiness") return evaluatePublishReadiness({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, gate: params?.get("gate") ?? undefined, targetVersion: params?.get("targetVersion") ?? undefined, faultInject: ((params?.get("faultInject") ?? params?.get("fault")) as PublishReadinessFault) ?? undefined })
+    if (view === "wave-leads-bulk") return bulkUpdateNextLeadsViaWave({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, lead: params?.get("lead") ?? undefined, faultInject: ((params?.get("faultInject") ?? params?.get("fault")) as WaveLeadsBulkFault) ?? undefined })
+    if (view === "academy-labs-hardware") return completeAcademyLabsAndHardware({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, lab: params?.get("lab") ?? undefined, hardware: params?.get("hardware") ?? undefined, agencyType: params?.get("agencyType") ?? undefined, vectorFamily: params?.get("vectorFamily") ?? undefined, faultInject: ((params?.get("faultInject") ?? params?.get("fault")) as AcademyLabsHardwareFault) ?? undefined })
+    if (view === "context-collapse") return collapseTypesToContexts({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, type: params?.get("type") ?? undefined, context: params?.get("context") ?? undefined, surface: (params?.get("surface") as ContextCollapseSurface) ?? undefined, faultInject: ((params?.get("faultInject") ?? params?.get("fault")) as ContextCollapseFault) ?? undefined })
+    if (view === "eurlex-adapter") return createEurLexContextAdapter({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, lang: params?.get("lang") ?? undefined, act: params?.get("act") ?? undefined, celex: params?.get("celex") ?? undefined, surface: (params?.get("surface") as ContextCollapseSurface) ?? undefined, faultInject: ((params?.get("faultInject") ?? params?.get("fault")) as EurLexAdapterFault) ?? undefined })
+    if (view === "payload-blocks-achievements") return buildPayloadBlocksAchievements({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, challengeType: params?.get("challengeType") ?? undefined, status: (params?.get("status") as AchievementBadgeStatus) ?? undefined, block: (params?.get("block") as NonNullable<Parameters<typeof buildPayloadBlocksAchievements>[0]>["block"]) ?? undefined, faultInject: ((params?.get("faultInject") ?? params?.get("fault")) as PayloadBlocksAchievementsFault) ?? undefined })
+    if (view === "human-design-nist") return serveHumanDesignNistPackage({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, tier: params?.get("tier") ?? undefined, gate: params?.get("gate") ? Number(params.get("gate")) : undefined, auraType: params?.get("auraType") ?? undefined, faultInject: ((params?.get("faultInject") ?? params?.get("fault")) as HumanDesignNistServiceFault) ?? undefined })
+    if (view === "theorem-rd-seo-culture") return driveTheoremRdHumanExperienceSeo({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, pillar: params?.get("pillar") ?? undefined, rank: params?.get("rank") ?? undefined, faultInject: ((params?.get("faultInject") ?? params?.get("fault")) as TheoremRdSeoCultureFault) ?? undefined })
+    if (view === "grpc-transport") return buildGrpcTransportProduct({ origin, host: params?.get("host") ?? undefined, role: params?.get("role") ?? undefined, method: params?.get("method") ?? undefined, faultInject: ((params?.get("faultInject") ?? params?.get("fault")) as GrpcTransportFault) ?? undefined })
+    if (view === "trinities-per-type") return findRelatedProductsInTrinitiesPerType({ origin, host: params?.get("host") ?? undefined, family: params?.get("family") ?? undefined, rank: params?.get("rank") ?? undefined, faultInject: ((params?.get("faultInject") ?? params?.get("fault")) as RelatedTrinitiesPerTypeFault) ?? undefined })
+    if (view === "policy-badge-partner-report") return reportPolicyHookBadgeCatchToAllPartners({ origin, host: params?.get("host") ?? undefined, badge: params?.get("badge") ?? undefined, partnerType: params?.get("partnerType") ?? undefined, zenodoPublished: params?.get("zenodoPublished") === null ? undefined : params?.get("zenodoPublished") !== "false", zenodoDoi: params?.get("zenodoDoi") ?? undefined, zenodoRecordId: params?.get("zenodoRecordId") ?? undefined, faultInject: ((params?.get("faultInject") ?? params?.get("fault")) as PolicyBadgePartnerReportFault) ?? undefined })
     if (view === 'coordinated-release-sync') return coordinatePublishedReleaseSync({
       origin,
       manualWorkDetected: params?.get('manualWorkDetected') === 'true',
@@ -2974,6 +3481,9 @@ export const sdkFindGlobal = (
         peers: peersParam ? peersParam.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
         origin,
         title: params?.get('title') ?? undefined,
+        mode: params?.get('mode') === '1000b' ? '1000b' : 'full',
+        sku: params?.get('sku') ?? undefined,
+        priceTag: params?.get('priceTag') ?? undefined,
         realtimePresence,
       })
     }
@@ -3900,6 +4410,141 @@ export const sdkUpdateGlobal = (
   if (slug === 'catalog' && (body.cloudflareStress !== undefined || body.view === 'cloudflare-stress')) {
     return stressTestCloudflareProductAdapters({ ...(typeof body.cloudflareStress === 'object' && body.cloudflareStress !== null ? body.cloudflareStress as Record<string, unknown> : {}), origin } as Parameters<typeof stressTestCloudflareProductAdapters>[0])
   }
+  if (slug === 'catalog' && (body.nistTermStress !== undefined || body.nistCriminology !== undefined || body.view === 'nist-term-stress' || body.view === 'nist-criminology')) {
+    const raw = body.nistTermStress ?? body.nistCriminology
+    return stressTestNistPerTermProducts({ ...(typeof raw === 'object' && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof stressTestNistPerTermProducts>[0])
+  }
+  if (slug === 'catalog' && (body.telecomBankCnsa !== undefined || body.view === 'telecom-bank-cnsa')) {
+    const raw = body.telecomBankCnsa
+    return stressTestTelecomBankCnsaCompliance({ ...(typeof raw === 'object' && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof stressTestTelecomBankCnsaCompliance>[0])
+  }
+  if (slug === 'catalog' && (body.animationStress !== undefined || body.view === 'animation-stress')) {
+    const raw = body.animationStress
+    return stressTestAllViaAnimations({ ...(typeof raw === 'object' && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof stressTestAllViaAnimations>[0])
+  }
+  if (slug === 'catalog' && (body.blockchainRaid !== undefined || body.view === 'blockchain-raid')) {
+    const raw = body.blockchainRaid
+    return stressTestBlockchainRaidAdapters({ ...(typeof raw === 'object' && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof stressTestBlockchainRaidAdapters>[0])
+  }
+  if (slug === "catalog" && (body.clientPerspective !== undefined || body.view === "client-perspective")) {
+    const raw = body.clientPerspective
+    return processRequestAsClientPerspective({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof processRequestAsClientPerspective>[0])
+  }
+  if (slug === "catalog" && (body.glagoliticHexbytes !== undefined || body.view === "glagolitic-streams")) {
+    const raw = body.glagoliticHexbytes
+    return improveAllViaGlagoliticHexbytes({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof improveAllViaGlagoliticHexbytes>[0])
+  }
+  if (slug === "catalog" && (body.courtClosing !== undefined || body.view === "court-closing")) {
+    const raw = body.courtClosing
+    return stressTestLegalCourtClosing({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof stressTestLegalCourtClosing>[0])
+  }
+  if (slug === "catalog" && (body.humanDesign10d !== undefined || body.view === "human-design-10d")) {
+    const raw = body.humanDesign10d
+    return verifyHumanDesign10dAnimatedUi({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof verifyHumanDesign10dAnimatedUi>[0])
+  }
+  if (slug === "catalog" && (body.apiRaid !== undefined || body.view === "api-raid")) {
+    const raw = body.apiRaid
+    return verifyAllApiCallsViaRaidAdapter({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof verifyAllApiCallsViaRaidAdapter>[0])
+  }
+  if (slug === "catalog" && (body.aiBillEstimate !== undefined || body.view === "ai-bill-estimate")) {
+    const raw = body.aiBillEstimate
+    return estimateAiTokenBillFreeFirstRaid({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof estimateAiTokenBillFreeFirstRaid>[0])
+  }
+  if (slug === "catalog" && (body.securityStamp !== undefined || body.view === "security-stamp")) {
+    const raw = body.securityStamp
+    return issueRaidNistSecurityStamp({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof issueRaidNistSecurityStamp>[0])
+  }
+  if (slug === "catalog" && (body.objectPresentation !== undefined || body.view === "object-presentation")) {
+    const raw = body.objectPresentation
+    return presentObjectViaObject({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof presentObjectViaObject>[0])
+  }
+  if (slug === "catalog" && (body.colorViolations !== undefined || body.view === "color-violations")) {
+    const raw = body.colorViolations
+    return auditColorViolationsViaProducts({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof auditColorViolationsViaProducts>[0])
+  }
+  if (slug === "catalog" && (body.movieRaidCert !== undefined || body.view === "movie-raid-cert")) {
+    const raw = body.movieRaidCert
+    return auditMovieHostCertRaidSigning({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof auditMovieHostCertRaidSigning>[0])
+  }
+  if (slug === "catalog" && (body.moviePixelScan !== undefined || body.view === "movie-pixel-scan")) {
+    const raw = body.moviePixelScan
+    return e2eScanPixelsFusedToMovie({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof e2eScanPixelsFusedToMovie>[0])
+  }
+  if (slug === "catalog" && (body.proseVerify !== undefined || body.view === "prose-verify")) {
+    const raw = body.proseVerify
+    return verifyAnyProseInput({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : typeof raw === "string" ? { text: raw, source: "payload" } : {}), origin } as Parameters<typeof verifyAnyProseInput>[0])
+  }
+  if (slug === "catalog" && (body.a432PriceCert !== undefined || body.view === "a432-price-cert")) {
+    const raw = body.a432PriceCert
+    return certifyHarmonicProductsViaA432Key({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof certifyHarmonicProductsViaA432Key>[0])
+  }
+  if (slug === "catalog" && (body.og1000ByteSeo !== undefined || body.view === "og-1000b-seo")) {
+    const raw = body.og1000ByteSeo
+    return optimizeProducts1000Byte10DOgAndSeo({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof optimizeProducts1000Byte10DOgAndSeo>[0])
+  }
+  if (slug === "catalog" && (body.nis2Directive !== undefined || body.view === "nis2-directive")) {
+    const raw = body.nis2Directive
+    return auditNis2DirectiveCompliance({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof auditNis2DirectiveCompliance>[0])
+  }
+  if (slug === "catalog" && (body.hardwarePolygraph !== undefined || body.view === "hardware-polygraph")) {
+    const raw = body.hardwarePolygraph
+    return auditHardwareMovieHeartPolygraph({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof auditHardwareMovieHeartPolygraph>[0])
+  }
+  if (slug === "catalog" && (body.psgProofMirror !== undefined || body.view === "psg-proof-mirror")) {
+    const raw = body.psgProofMirror
+    return auditPsgTechnicalProofMirrorWeb({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof auditPsgTechnicalProofMirrorWeb>[0])
+  }
+  if (slug === "catalog" && (body.siteBuilderProduct !== undefined || body.view === "site-builder-product")) {
+    const raw = body.siteBuilderProduct
+    return buildSiteBuilderProduct({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof buildSiteBuilderProduct>[0])
+  }
+  if (slug === "catalog" && (body.nistIaaoAcademic !== undefined || body.view === "nist-iaao-academic")) {
+    const raw = body.nistIaaoAcademic
+    return auditNistIaaoAcademicPrograms({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof auditNistIaaoAcademicPrograms>[0])
+  }
+  if (slug === "catalog" && (body.utilitiesViaProducts !== undefined || body.view === "utilities-via-products")) {
+    const raw = body.utilitiesViaProducts
+    return enforceUtilitiesViaProducts({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof enforceUtilitiesViaProducts>[0])
+  }
+  if (slug === "catalog" && (body.quantumWatchHardware !== undefined || body.view === "quantum-watch-hardware")) {
+    const raw = body.quantumWatchHardware
+    return auditQuantumWatchHardware10DProducts({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof auditQuantumWatchHardware10DProducts>[0])
+  }
+  if (slug === "catalog" && (body.publishReadiness !== undefined || body.view === "publish-readiness")) {
+    const raw = body.publishReadiness
+    return evaluatePublishReadiness({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof evaluatePublishReadiness>[0])
+  }
+  if (slug === "catalog" && (body.waveLeadsBulk !== undefined || body.view === "wave-leads-bulk")) {
+    const raw = body.waveLeadsBulk
+    return bulkUpdateNextLeadsViaWave({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof bulkUpdateNextLeadsViaWave>[0])
+  }
+  if (slug === "catalog" && (body.academyLabsHardware !== undefined || body.view === "academy-labs-hardware")) {
+    const raw = body.academyLabsHardware
+    return completeAcademyLabsAndHardware({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof completeAcademyLabsAndHardware>[0])
+  }
+  if (slug === "catalog" && (body.contextCollapse !== undefined || body.view === "context-collapse")) {
+    const raw = body.contextCollapse
+    return collapseTypesToContexts({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof collapseTypesToContexts>[0])
+  }
+  if (slug === "catalog" && (body.eurLexAdapter !== undefined || body.view === "eurlex-adapter")) {
+    const raw = body.eurLexAdapter
+    return createEurLexContextAdapter({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof createEurLexContextAdapter>[0])
+  }
+  if (slug === "catalog" && (body.payloadBlocksAchievements !== undefined || body.view === "payload-blocks-achievements")) {
+    const raw = body.payloadBlocksAchievements
+    return buildPayloadBlocksAchievements({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof buildPayloadBlocksAchievements>[0])
+  }
+  if (slug === "catalog" && (body.humanDesignNist !== undefined || body.view === "human-design-nist")) {
+    const raw = body.humanDesignNist
+    return serveHumanDesignNistPackage({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof serveHumanDesignNistPackage>[0])
+  }
+  if (slug === "catalog" && (body.theoremRdSeoCulture !== undefined || body.view === "theorem-rd-seo-culture")) {
+    const raw = body.theoremRdSeoCulture
+    return driveTheoremRdHumanExperienceSeo({ ...(typeof raw === "object" && raw !== null ? raw as Record<string, unknown> : {}), origin } as Parameters<typeof driveTheoremRdHumanExperienceSeo>[0])
+  }
+  if (slug === "catalog" && (body.grpcTransport !== undefined || body.view === "grpc-transport")) return buildGrpcTransportProduct({ ...(typeof body.grpcTransport === "object" && body.grpcTransport !== null ? body.grpcTransport as Record<string, unknown> : {}), origin } as Parameters<typeof buildGrpcTransportProduct>[0])
+  if (slug === "catalog" && (body.trinitiesPerType !== undefined || body.view === "trinities-per-type")) return findRelatedProductsInTrinitiesPerType({ ...(typeof body.trinitiesPerType === "object" && body.trinitiesPerType !== null ? body.trinitiesPerType as Record<string, unknown> : {}), origin } as Parameters<typeof findRelatedProductsInTrinitiesPerType>[0])
+  if (slug === "catalog" && (body.policyBadgePartnerReport !== undefined || body.view === "policy-badge-partner-report")) return reportPolicyHookBadgeCatchToAllPartners({ ...(typeof body.policyBadgePartnerReport === "object" && body.policyBadgePartnerReport !== null ? body.policyBadgePartnerReport as Record<string, unknown> : {}), origin } as Parameters<typeof reportPolicyHookBadgeCatchToAllPartners>[0])
   if (slug === 'catalog' && (body.coordinatedReleaseSync !== undefined || body.view === 'coordinated-release-sync')) {
     return coordinatePublishedReleaseSync({ ...(typeof body.coordinatedReleaseSync === 'object' && body.coordinatedReleaseSync !== null ? body.coordinatedReleaseSync as Record<string, unknown> : {}), origin } as Parameters<typeof coordinatePublishedReleaseSync>[0])
   }
@@ -4724,6 +5369,7 @@ const handleSearchRequest = async (opts: {
 export const isSdkRequest = (request: Request): boolean => {
   const path = trimTrailingSlashes(new URL(request.url).pathname) || '/'
   if (path === '/goal') return request.method === 'GET' || request.method === 'OPTIONS'
+  if (path.startsWith("/qpu.v1.QuantumProcessingService/") || path.startsWith("/grpc.health.v1.Health/") || path.startsWith("/api/grpc/")) return request.method === "POST" || request.method === "OPTIONS"
   if (!path.startsWith(`${SDK_API_PREFIX}/`)) return false
   if (path === '/api/stripe/catalogue' || path === '/api/stripe/pricing-audit' || path === '/api/stripe/monetisation') {
     return request.method === 'GET' || request.method === 'OPTIONS'
@@ -5848,6 +6494,565 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           resp.headers.set('x-qpu-cf-stress', res.header)
           return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + '?view=cloudflare-stress', noStore: true })
         }
+        if (second === 'catalog' && (viewParam === 'nist-term-stress' || viewParam === 'nist-criminology')) {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const rawBurst = url.searchParams.get('burst')
+          const res = stressTestNistPerTermProducts({ origin, clause: url.searchParams.get('clause') ?? undefined, pin: url.searchParams.get('pin') ?? undefined, agency: url.searchParams.get('agency') ?? undefined, protocol: url.searchParams.get('protocol') ?? undefined, burst: rawBurst !== null ? Number(rawBurst) : undefined, fault: (url.searchParams.get('fault') as NistTermStressFault) ?? undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set('x-qpu-nist-term-stress', res.header)
+          resp.headers.set('x-qpu-nist-criminology-protocols', `${res.protocolsCoveredCount}/${res.agencyProtocolsCount}`)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: `${url.pathname}?view=${viewParam}`, noStore: true })
+        }
+        if (second === 'catalog' && viewParam === 'telecom-bank-cnsa') {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const rawBurst = url.searchParams.get('burst')
+          const res = stressTestTelecomBankCnsaCompliance({ origin, sector: (url.searchParams.get('sector') as 'telecom' | 'banking' | null) ?? undefined, problem: url.searchParams.get('problem') ?? undefined, burst: rawBurst !== null ? Number(rawBurst) : undefined, fault: (url.searchParams.get('fault') as TelecomBankCnsaFault) ?? undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set('x-qpu-telecom-bank-cnsa', res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: `${url.pathname}?view=telecom-bank-cnsa`, noStore: true })
+        }
+        if (second === 'catalog' && viewParam === 'animation-stress') {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const rawBurst = url.searchParams.get('burst')
+          const res = stressTestAllViaAnimations({ origin, burst: rawBurst !== null ? Number(rawBurst) : undefined, fault: (url.searchParams.get('fault') as AnimationStressFault) ?? undefined })
+          if (url.searchParams.get('format') === 'html') {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QPU Realtime UX Animated Stress</title></head><body><main id="main">${res.animatedHtml}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { 'content-type': 'text/html; charset=utf-8', 'x-qpu-animation-stress': res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: `${url.pathname}?view=animation-stress&format=html`, noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set('x-qpu-animation-stress', res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: `${url.pathname}?view=animation-stress`, noStore: true })
+        }
+        if (second === 'catalog' && viewParam === 'blockchain-raid') {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = stressTestBlockchainRaidAdapters({
+            origin,
+            chain: url.searchParams.get('chain') ?? undefined,
+            family: url.searchParams.get('family') ?? undefined,
+            profile: (url.searchParams.get('profile') as BlockchainRaidProfile) ?? undefined,
+            fault: (url.searchParams.get('fault') as BlockchainRaidFault) ?? undefined,
+          })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set('x-qpu-blockchain-raid', res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: `${url.pathname}?view=blockchain-raid`, noStore: true })
+        }
+        if (second === "catalog" && viewParam === "client-perspective") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = processRequestAsClientPerspective({ origin, method: url.searchParams.get("method") ?? undefined, path: url.searchParams.get("path") ?? undefined, url: url.searchParams.get("url") ?? undefined, fromSite: url.searchParams.get("from") ?? undefined, concept: url.searchParams.get("concept") ?? undefined, fault: (url.searchParams.get("fault") as ClientPerspectiveFault) ?? undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-client-perspective", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=client-perspective", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "glagolitic-streams") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = improveAllViaGlagoliticHexbytes({ origin, fault: (url.searchParams.get("fault") as GlagoliticHexbyteFault) ?? undefined })
+          if (url.searchParams.get("format") === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glagolitic Hexbyte Streams</title></head><body><main id="main">${res.animatedHtml}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-glagolitic-streams": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=glagolitic-streams&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-glagolitic-streams", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=glagolitic-streams", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "court-closing") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = stressTestLegalCourtClosing({ origin, fault: (url.searchParams.get("fault") as CourtLegalFault) ?? undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-court-closing", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=court-closing", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "human-design-10d") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = verifyHumanDesign10dAnimatedUi({ origin, subject: url.searchParams.get("subject") ?? undefined, fault: (url.searchParams.get("fault") as HumanDesign10dFault) ?? undefined })
+          if (url.searchParams.get("format") === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>10D Human Design UI</title></head><body><main id="main">${res.animatedUiHtml}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-human-design-10d": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=human-design-10d&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-human-design-10d", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=human-design-10d", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "api-raid") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = verifyAllApiCallsViaRaidAdapter({ origin, domain: url.searchParams.get("domain") ?? undefined, profile: (url.searchParams.get("profile") as BlockchainRaidProfile) ?? undefined, fault: (url.searchParams.get("fault") as ApiCallRaidFault) ?? undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-api-raid", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=api-raid", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "ai-bill-estimate") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = estimateAiTokenBillFreeFirstRaid({ origin, fault: (url.searchParams.get("fault") as AiBillEstimateFault) ?? undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-ai-bill-estimate", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=ai-bill-estimate", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "security-stamp") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const rawAction = url.searchParams.get("action")
+          const action = (rawAction === "read" || rawAction === "verify" || rawAction === "audit" || rawAction === "issue" || rawAction === "seal" || rawAction === "revoke" || rawAction === "admin") ? rawAction : "verify"
+          const res = issueRaidNistSecurityStamp({ origin, subject: url.searchParams.get("subject") ?? undefined, role: url.searchParams.get("role") ?? actorInfo.role, action, fault: (url.searchParams.get("fault") as RaidNistSecurityStampFault) ?? undefined })
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.badge.svg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml" + "; charset=utf-8", "x-qpu-security-stamp": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=security-stamp&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBAC RAID NIST Stamp Badge</title></head><body><main id="main"><h1>RBAC RAID NIST Stamp Badge</h1>${res.badge.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-security-stamp": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=security-stamp&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-security-stamp", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=security-stamp", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "object-presentation") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = presentObjectViaObject({ origin, source: url.searchParams.get("source") ?? undefined, via: url.searchParams.get("via") ?? undefined, role: url.searchParams.get("role") ?? actorInfo.role, fault: (url.searchParams.get("fault") as ObjectPresentationFault) ?? undefined })
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml" + "; charset=utf-8", "x-qpu-object-presentation": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=object-presentation&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Object via Object Presentation</title></head><body><main id="main"><h1>Object via Object Presentation</h1>${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html" + "; charset=utf-8", "x-qpu-object-presentation": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=object-presentation&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-object-presentation", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=object-presentation", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "color-violations") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = auditColorViolationsViaProducts({ origin, fg: url.searchParams.get("fg") ?? undefined, bg: url.searchParams.get("bg") ?? undefined, html: url.searchParams.get("html") ?? undefined, role: url.searchParams.get("role") ?? actorInfo.role, autoFix: url.searchParams.get("autoFix") === "true", fault: (url.searchParams.get("fault") as ColorViolationFault) ?? undefined })
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml" + "; charset=utf-8", "x-qpu-color-violations": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=color-violations&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Color Violations Audit</title></head><body><main id="main"><h1>Color Violations Audit</h1>${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html" + "; charset=utf-8", "x-qpu-color-violations": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=color-violations&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-color-violations", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=color-violations", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "movie-raid-cert") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = auditMovieHostCertRaidSigning({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, fault: (url.searchParams.get("fault") as MovieHostCertFault) ?? undefined })
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml" + "; charset=utf-8", "x-qpu-movie-raid-cert": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=movie-raid-cert&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Movie Host Certificate RAID Signing</title></head><body><main id="main"><h1>Movie Host Certificate RAID Signing</h1>${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html" + "; charset=utf-8", "x-qpu-movie-raid-cert": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=movie-raid-cert&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-movie-raid-cert", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=movie-raid-cert", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "movie-pixel-scan") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = e2eScanPixelsFusedToMovie({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, fault: (url.searchParams.get("fault") as MoviePixelFusionFault) ?? undefined })
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml" + "; charset=utf-8", "x-qpu-movie-pixel-scan": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=movie-pixel-scan&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Movie Pixel Fusion Scan</title></head><body><main id="main"><h1>Movie Pixel Fusion Scan</h1>${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html" + "; charset=utf-8", "x-qpu-movie-pixel-scan": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=movie-pixel-scan&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-movie-pixel-scan", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=movie-pixel-scan", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "prose-verify") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = verifyAnyProseInput({ origin, host: url.searchParams.get("host") ?? url.hostname, text: url.searchParams.get("text") ?? undefined, source: (url.searchParams.get("source") as ProseInputSource) ?? "rest", role: url.searchParams.get("role") ?? actorInfo.role, fault: (url.searchParams.get("fault") as AnyProseVerifyFault) ?? undefined })
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml" + "; charset=utf-8", "x-qpu-prose-verify": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=prose-verify&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prose Verification</title></head><body><main id="main"><h1>Prose Verification</h1>${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html" + "; charset=utf-8", "x-qpu-prose-verify": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=prose-verify&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-prose-verify", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=prose-verify", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "a432-price-cert") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = certifyHarmonicProductsViaA432Key({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, fault: (url.searchParams.get("fault") as A432PriceCertFault) ?? undefined })
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml" + "; charset=utf-8", "x-qpu-a432-price-cert": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=a432-price-cert&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A432Hz Pricing</title></head><body><main id="main"><h1>A432Hz Pricing</h1>${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html" + "; charset=utf-8", "x-qpu-a432-price-cert": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=a432-price-cert&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-a432-price-cert", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=a432-price-cert", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "og-1000b-seo") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = optimizeProducts1000Byte10DOgAndSeo({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, fault: (url.searchParams.get("fault") as Og1000ByteSeoFault) ?? undefined })
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml" + "; charset=utf-8", "x-qpu-og-1000b-seo": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=og-1000b-seo&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1000B 10D OG SEO</title></head><body><main id="main"><h1>1000B 10D OG SEO</h1>${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html" + "; charset=utf-8", "x-qpu-og-1000b-seo": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=og-1000b-seo&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-og-1000b-seo", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=og-1000b-seo", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "nis2-directive") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = auditNis2DirectiveCompliance({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, fault: (url.searchParams.get("fault") as Nis2DirectiveFault) ?? undefined })
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml" + "; charset=utf-8", "x-qpu-nis2-directive": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=nis2-directive&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NIS2 EU Policies</title></head><body><main id="main"><h1>NIS2 EU Policies</h1>${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html" + "; charset=utf-8", "x-qpu-nis2-directive": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=nis2-directive&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-nis2-directive", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=nis2-directive", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "hardware-polygraph") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = auditHardwareMovieHeartPolygraph({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, fault: (url.searchParams.get("fault") as HardwarePolygraphFault) ?? undefined })
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml" + "; charset=utf-8", "x-qpu-hardware-polygraph": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=hardware-polygraph&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hardware Polygraph</title></head><body><main id="main"><h1>Hardware Polygraph</h1>${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html" + "; charset=utf-8", "x-qpu-hardware-polygraph": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=hardware-polygraph&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-hardware-polygraph", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=hardware-polygraph", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "psg-proof-mirror") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = auditPsgTechnicalProofMirrorWeb({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, fault: (url.searchParams.get("fault") as PsgProofMirrorFault) ?? undefined })
+          const nodeParam = url.searchParams.get("node")
+          if (nodeParam) {
+            const found = res.nodes.find((n) => n.id === nodeParam)
+            if (!found) return withSdkSecurityHeaders(jsonResponse({ error: "unknown-mirror-node", node: nodeParam, holds: false, refused: true }, 404), { role: actorInfo.role, routeTag: url.pathname + "?view=psg-proof-mirror&node=" + encodeURIComponent(nodeParam), noStore: true })
+            const nodeResp = new Response(found.jsonDescriptor, { status: res.refused ? 403 : 200, headers: { "content-type": "application/json; charset=utf-8", "x-qpu-psg-proof-mirror": res.header, "x-qpu-node-bytes": String(found.jsonBytes) } })
+            return withSdkSecurityHeaders(nodeResp, { role: actorInfo.role, routeTag: url.pathname + "?view=psg-proof-mirror&node=" + encodeURIComponent(nodeParam), noStore: true })
+          }
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-psg-proof-mirror": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=psg-proof-mirror&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PSG Proof Mirror</title></head><body><main id="main">${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-psg-proof-mirror": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=psg-proof-mirror&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-psg-proof-mirror", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=psg-proof-mirror", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "site-builder-product") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = buildSiteBuilderProduct({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, fault: (url.searchParams.get("fault") as SiteBuilderProductFault) ?? undefined })
+          const stageParam = url.searchParams.get("stage")
+          if (stageParam) {
+            const found = res.variants.find((v) => v.id === stageParam)
+            if (!found) return withSdkSecurityHeaders(jsonResponse({ error: "unknown-builder-stage", stage: stageParam, holds: false, refused: true }, 404), { role: actorInfo.role, routeTag: url.pathname + "?view=site-builder-product&stage=" + encodeURIComponent(stageParam), noStore: true })
+            const stageResp = new Response(found.jsonDescriptor, { status: res.refused ? 403 : 200, headers: { "content-type": "application/json; charset=utf-8", "x-qpu-site-builder-product": res.header, "x-qpu-stage-bytes": String(found.jsonBytes) } })
+            return withSdkSecurityHeaders(stageResp, { role: actorInfo.role, routeTag: url.pathname + "?view=site-builder-product&stage=" + encodeURIComponent(stageParam), noStore: true })
+          }
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-site-builder-product": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=site-builder-product&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site Builder Product</title></head><body><main id="main">${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-site-builder-product": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=site-builder-product&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-site-builder-product", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=site-builder-product", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "nist-iaao-academic") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = auditNistIaaoAcademicPrograms({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, fault: (url.searchParams.get("fault") as NistIaaoAcademicFault) ?? undefined })
+          const progParam = url.searchParams.get("program")
+          if (progParam) {
+            const found = res.programs.find((p) => p.id === progParam)
+            if (!found) return withSdkSecurityHeaders(jsonResponse({ error: "unknown-iaao-program", program: progParam, holds: false, refused: true }, 404), { role: actorInfo.role, routeTag: url.pathname + "?view=nist-iaao-academic&program=" + encodeURIComponent(progParam), noStore: true })
+            const progResp = new Response(found.jsonDescriptor, { status: res.refused ? 403 : 200, headers: { "content-type": "application/json; charset=utf-8", "x-qpu-nist-iaao": res.header, "x-qpu-program-bytes": String(found.jsonBytes) } })
+            return withSdkSecurityHeaders(progResp, { role: actorInfo.role, routeTag: url.pathname + "?view=nist-iaao-academic&program=" + encodeURIComponent(progParam), noStore: true })
+          }
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-nist-iaao": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=nist-iaao-academic&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NIST IAAO Academic</title></head><body><main id="main">${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-nist-iaao": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=nist-iaao-academic&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-nist-iaao", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=nist-iaao-academic", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "utilities-via-products") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = enforceUtilitiesViaProducts({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, fault: (url.searchParams.get("fault") as UtilityViaProductFault) ?? undefined })
+          const utilParam = url.searchParams.get("utility")
+          if (utilParam) {
+            const found = res.utilities.find((u) => u.id === utilParam)
+            if (!found) return withSdkSecurityHeaders(jsonResponse({ error: "unknown-utility-product", utility: utilParam, holds: false, refused: true }, 404), { role: actorInfo.role, routeTag: url.pathname + "?view=utilities-via-products&utility=" + encodeURIComponent(utilParam), noStore: true })
+            const utilResp = new Response(found.jsonDescriptor, { status: res.refused ? 403 : 200, headers: { "content-type": "application/json; charset=utf-8", "x-qpu-utilities-via-products": res.header, "x-qpu-utility-bytes": String(found.jsonBytes) } })
+            return withSdkSecurityHeaders(utilResp, { role: actorInfo.role, routeTag: url.pathname + "?view=utilities-via-products&utility=" + encodeURIComponent(utilParam), noStore: true })
+          }
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-utilities-via-products": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=utilities-via-products&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Utilities via Products</title></head><body><main id="main">${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-utilities-via-products": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=utilities-via-products&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-utilities-via-products", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=utilities-via-products", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "quantum-watch-hardware") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = auditQuantumWatchHardware10DProducts({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, fault: (url.searchParams.get("fault") as QuantumWatchHardwareFault) ?? undefined })
+          const partParam = url.searchParams.get("part")
+          if (partParam) {
+            const found = res.parts.find((p) => p.id === partParam)
+            if (!found) return withSdkSecurityHeaders(jsonResponse({ error: "unknown-watch-part", part: partParam, holds: false, refused: true }, 404), { role: actorInfo.role, routeTag: url.pathname + "?view=quantum-watch-hardware&part=" + encodeURIComponent(partParam), noStore: true })
+            const partResp = new Response(found.jsonDescriptor, { status: res.refused ? 403 : 200, headers: { "content-type": "application/json; charset=utf-8", "x-qpu-quantum-watch": res.header, "x-qpu-part-bytes": String(found.jsonBytes) } })
+            return withSdkSecurityHeaders(partResp, { role: actorInfo.role, routeTag: url.pathname + "?view=quantum-watch-hardware&part=" + encodeURIComponent(partParam), noStore: true })
+          }
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-quantum-watch": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=quantum-watch-hardware&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quantum Watch 10D</title></head><body><main id="main">${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-quantum-watch": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=quantum-watch-hardware&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-quantum-watch", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=quantum-watch-hardware", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "publish-readiness") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = evaluatePublishReadiness({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, gate: url.searchParams.get("gate") ?? undefined, targetVersion: url.searchParams.get("targetVersion") ?? undefined, faultInject: (url.searchParams.get("faultInject") ?? url.searchParams.get("fault")) as PublishReadinessFault | undefined })
+          const gateParam = url.searchParams.get("gate")
+          if (gateParam) {
+            const found = res.gates.find((g) => g.id === gateParam)
+            if (!found) return withSdkSecurityHeaders(jsonResponse({ error: "unknown-publish-gate", gate: gateParam, holds: false, refused: true }, 404), { role: actorInfo.role, routeTag: url.pathname + "?view=publish-readiness&gate=" + encodeURIComponent(gateParam), noStore: true })
+            const gateResp = new Response(found.jsonDescriptor, { status: res.refused ? 403 : 200, headers: { "content-type": "application/json; charset=utf-8", "x-qpu-publish-readiness": res.header, "x-qpu-gate-bytes": String(found.jsonBytes) } })
+            return withSdkSecurityHeaders(gateResp, { role: actorInfo.role, routeTag: url.pathname + "?view=publish-readiness&gate=" + encodeURIComponent(gateParam), noStore: true })
+          }
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-publish-readiness": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=publish-readiness&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Publish Readiness</title></head><body><main id="main">${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-publish-readiness": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=publish-readiness&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-publish-readiness", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=publish-readiness", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "wave-leads-bulk") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = bulkUpdateNextLeadsViaWave({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, lead: url.searchParams.get("lead") ?? undefined, faultInject: (url.searchParams.get("faultInject") ?? url.searchParams.get("fault")) as WaveLeadsBulkFault | undefined })
+          const leadParam = url.searchParams.get("lead")
+          if (leadParam) {
+            const found = res.updates.find((u) => u.leadId === leadParam)
+            if (!found) return withSdkSecurityHeaders(jsonResponse({ error: "unknown-wave-lead", lead: leadParam, holds: false, refused: true }, 404), { role: actorInfo.role, routeTag: url.pathname + "?view=wave-leads-bulk&lead=" + encodeURIComponent(leadParam), noStore: true })
+            const leadResp = new Response(found.jsonDescriptor, { status: res.refused ? 403 : 200, headers: { "content-type": "application/json; charset=utf-8", "x-qpu-wave-leads-bulk": res.header, "x-qpu-lead-bytes": String(found.jsonBytes) } })
+            return withSdkSecurityHeaders(leadResp, { role: actorInfo.role, routeTag: url.pathname + "?view=wave-leads-bulk&lead=" + encodeURIComponent(leadParam), noStore: true })
+          }
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-wave-leads-bulk": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=wave-leads-bulk&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wave Leads Bulk</title></head><body><main id="main">${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-wave-leads-bulk": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=wave-leads-bulk&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-wave-leads-bulk", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=wave-leads-bulk", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "academy-labs-hardware") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = completeAcademyLabsAndHardware({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, lab: url.searchParams.get("lab") ?? undefined, hardware: url.searchParams.get("hardware") ?? undefined, agencyType: url.searchParams.get("agencyType") ?? undefined, vectorFamily: url.searchParams.get("vectorFamily") ?? undefined, faultInject: (url.searchParams.get("faultInject") ?? url.searchParams.get("fault")) as AcademyLabsHardwareFault | undefined })
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-academy-labs-hardware": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=academy-labs-hardware&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Academy Labs HW</title></head><body><main id="main">${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-academy-labs-hardware": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=academy-labs-hardware&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-academy-labs-hardware", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=academy-labs-hardware", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "context-collapse") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = collapseTypesToContexts({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, type: url.searchParams.get("type") ?? undefined, context: url.searchParams.get("context") ?? undefined, surface: (url.searchParams.get("surface") as ContextCollapseSurface) ?? undefined, faultInject: (url.searchParams.get("faultInject") ?? url.searchParams.get("fault")) as ContextCollapseFault | undefined })
+          const ctxParam = url.searchParams.get("context")
+          if (ctxParam) {
+            const found = res.contexts.find((c) => c.contextName === ctxParam)
+            if (!found) return withSdkSecurityHeaders(jsonResponse({ error: "unknown-context", context: ctxParam, holds: false, refused: true }, 404), { role: actorInfo.role, routeTag: url.pathname + "?view=context-collapse&context=" + encodeURIComponent(ctxParam), noStore: true })
+            const ctxResp = new Response(found.jsonDescriptor, { status: res.refused ? 403 : 200, headers: { "content-type": "application/json; charset=utf-8", "x-qpu-context-collapse": res.header, "x-qpu-context-bytes": String(found.jsonBytes) } })
+            return withSdkSecurityHeaders(ctxResp, { role: actorInfo.role, routeTag: url.pathname + "?view=context-collapse&context=" + encodeURIComponent(ctxParam), noStore: true })
+          }
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-context-collapse": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=context-collapse&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Context Collapse</title></head><body><main id="main">${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-context-collapse": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=context-collapse&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-context-collapse", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=context-collapse", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "eurlex-adapter") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = createEurLexContextAdapter({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, lang: url.searchParams.get("lang") ?? undefined, act: url.searchParams.get("act") ?? undefined, celex: url.searchParams.get("celex") ?? undefined, surface: (url.searchParams.get("surface") as ContextCollapseSurface) ?? undefined, faultInject: (url.searchParams.get("faultInject") ?? url.searchParams.get("fault")) as EurLexAdapterFault | undefined })
+          const celexParam = url.searchParams.get("celex")
+          if (celexParam) {
+            const found = res.acts.find((a) => a.celex === celexParam)
+            if (!found) return withSdkSecurityHeaders(jsonResponse({ error: "unknown-celex", celex: celexParam, holds: false, refused: true }, 404), { role: actorInfo.role, routeTag: url.pathname + "?view=eurlex-adapter&celex=" + encodeURIComponent(celexParam), noStore: true })
+            const actResp = new Response(found.jsonDescriptor, { status: res.refused ? 403 : 200, headers: { "content-type": "application/json; charset=utf-8", "x-qpu-eurlex-adapter": res.header, "x-qpu-celex-bytes": String(found.jsonBytes) } })
+            return withSdkSecurityHeaders(actResp, { role: actorInfo.role, routeTag: url.pathname + "?view=eurlex-adapter&celex=" + encodeURIComponent(celexParam), noStore: true })
+          }
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-eurlex-adapter": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=eurlex-adapter&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EUR-Lex Contexts</title></head><body><main id="main">${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-eurlex-adapter": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=eurlex-adapter&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-eurlex-adapter", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=eurlex-adapter", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "payload-blocks-achievements") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const res = buildPayloadBlocksAchievements({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, challengeType: url.searchParams.get("challengeType") ?? undefined, status: (url.searchParams.get("status") as AchievementBadgeStatus) ?? undefined, block: (url.searchParams.get("block") as NonNullable<Parameters<typeof buildPayloadBlocksAchievements>[0]>["block"]) ?? undefined, faultInject: (url.searchParams.get("faultInject") ?? url.searchParams.get("fault")) as PayloadBlocksAchievementsFault | undefined })
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-payload-blocks-achievements": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=payload-blocks-achievements&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payload Blocks Achievements</title></head><body><main id="main">${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-payload-blocks-achievements": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=payload-blocks-achievements&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-payload-blocks-achievements", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=payload-blocks-achievements", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "human-design-nist") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const gateParam = url.searchParams.get("gate")
+          const res = serveHumanDesignNistPackage({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, tier: url.searchParams.get("tier") ?? undefined, gate: gateParam ? Number(gateParam) : undefined, auraType: url.searchParams.get("auraType") ?? undefined, faultInject: (url.searchParams.get("faultInject") ?? url.searchParams.get("fault")) as HumanDesignNistServiceFault | undefined })
+          if (gateParam && res.gates.length === 0) return withSdkSecurityHeaders(jsonResponse({ error: "unknown-hd-gate", gate: gateParam, holds: false, refused: true }, 404), { role: actorInfo.role, routeTag: url.pathname + "?view=human-design-nist&gate=" + encodeURIComponent(gateParam), noStore: true })
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-human-design-nist": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=human-design-nist&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Human Design NIST</title></head><body><main id="main">${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-human-design-nist": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=human-design-nist&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-human-design-nist", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=human-design-nist", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "theorem-rd-seo-culture") {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const pillarParam = url.searchParams.get("pillar")
+          const rankParam = url.searchParams.get("rank")
+          const res = driveTheoremRdHumanExperienceSeo({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, pillar: pillarParam ?? undefined, rank: rankParam ?? undefined, faultInject: (url.searchParams.get("faultInject") ?? url.searchParams.get("fault")) as TheoremRdSeoCultureFault | undefined })
+          if (pillarParam && res.products.length === 0) return withSdkSecurityHeaders(jsonResponse({ error: "unknown-rd-pillar", pillar: pillarParam, holds: false, refused: true }, 404), { role: actorInfo.role, routeTag: url.pathname + "?view=theorem-rd-seo-culture&pillar=" + encodeURIComponent(pillarParam), noStore: true })
+          const fmt = url.searchParams.get("format")
+          if (fmt === "svg") {
+            const svgResp = new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-theorem-rd-seo": res.header } })
+            return withSdkSecurityHeaders(svgResp, { role: actorInfo.role, routeTag: url.pathname + "?view=theorem-rd-seo-culture&format=svg", noStore: true })
+          }
+          if (fmt === "html") {
+            const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Theorem RD SEO</title></head><body><main id="main">${res.html}</main></body></html>`
+            const htmlResp = new Response(doc, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8", "x-qpu-theorem-rd-seo": res.header } })
+            return withSdkSecurityHeaders(htmlResp, { role: actorInfo.role, routeTag: url.pathname + "?view=theorem-rd-seo-culture&format=html", noStore: true })
+          }
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-theorem-rd-seo", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=theorem-rd-seo-culture", noStore: true })
+        }
+        if (second === "catalog" && viewParam === "grpc-transport") { const actorInfo = resolveSdkActor(request, env, url.hostname); const res = buildGrpcTransportProduct({ origin, host: url.searchParams.get("host") ?? url.hostname, role: url.searchParams.get("role") ?? actorInfo.role, method: url.searchParams.get("method") ?? undefined, faultInject: (url.searchParams.get("faultInject") ?? url.searchParams.get("fault")) as GrpcTransportFault | undefined }); const fmt = url.searchParams.get("format"); if (fmt === "proto") return withSdkSecurityHeaders(new Response(res.schema, { status: res.refused ? 403 : 200, headers: { "content-type": "text/plain; charset=utf-8" as const, "x-qpu-grpc-transport": res.header } }), { role: actorInfo.role, routeTag: url.pathname + "?view=grpc-transport&format=proto", noStore: true }); if (fmt === "svg") return withSdkSecurityHeaders(new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-grpc-transport": res.header } }), { role: actorInfo.role, routeTag: url.pathname + "?view=grpc-transport&format=svg", noStore: true }); if (fmt === "html") return withSdkSecurityHeaders(new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>gRPC Transport</title></head><body><main id="main">${res.html}</main></body></html>`, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8" as const, "x-qpu-grpc-transport": res.header } }), { role: actorInfo.role, routeTag: url.pathname + "?view=grpc-transport&format=html", noStore: true }); const resp = jsonResponse(res, res.refused ? 403 : 200); resp.headers.set("x-qpu-grpc-transport", res.header); return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=grpc-transport", noStore: true }) }
+        if (second === "catalog" && viewParam === "trinities-per-type") { const actorInfo = resolveSdkActor(request, env, url.hostname); const res = findRelatedProductsInTrinitiesPerType({ origin, host: url.searchParams.get("host") ?? url.hostname, family: url.searchParams.get("family") ?? undefined, rank: url.searchParams.get("rank") ?? undefined, faultInject: (url.searchParams.get("faultInject") ?? url.searchParams.get("fault")) as RelatedTrinitiesPerTypeFault | undefined }); const fmt = url.searchParams.get("format"); if (fmt === "svg") return withSdkSecurityHeaders(new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-trinities-per-type": res.header } }), { role: actorInfo.role, routeTag: url.pathname + "?view=trinities-per-type&format=svg", noStore: true }); if (fmt === "html") return withSdkSecurityHeaders(new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trinities per Type</title></head><body><main id="main">${res.html}</main></body></html>`, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8" as const, "x-qpu-trinities-per-type": res.header } }), { role: actorInfo.role, routeTag: url.pathname + "?view=trinities-per-type&format=html", noStore: true }); const resp = jsonResponse(res, res.refused ? 403 : 200); resp.headers.set("x-qpu-trinities-per-type", res.header); return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=trinities-per-type", noStore: true }) }
+        if (second === "catalog" && viewParam === "policy-badge-partner-report") { const actorInfo = resolveSdkActor(request, env, url.hostname); const res = reportPolicyHookBadgeCatchToAllPartners({ origin, host: url.searchParams.get("host") ?? url.hostname, badge: url.searchParams.get("badge") ?? undefined, partnerType: url.searchParams.get("partnerType") ?? undefined, zenodoPublished: url.searchParams.get("zenodoPublished") === null ? undefined : url.searchParams.get("zenodoPublished") !== "false", zenodoDoi: url.searchParams.get("zenodoDoi") ?? undefined, zenodoRecordId: url.searchParams.get("zenodoRecordId") ?? undefined, faultInject: (url.searchParams.get("faultInject") ?? url.searchParams.get("fault")) as PolicyBadgePartnerReportFault | undefined }); const fmt = url.searchParams.get("format"); if (fmt === "svg") return withSdkSecurityHeaders(new Response(res.cadSvg, { status: res.refused ? 403 : 200, headers: { "content-type": "image/svg+xml; charset=utf-8" as const, "x-qpu-policy-badge-report": res.header } }), { role: actorInfo.role, routeTag: url.pathname + "?view=policy-badge-partner-report&format=svg", noStore: true }); if (fmt === "html") return withSdkSecurityHeaders(new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Policy Badge Partner Report</title></head><body><main id="main">${res.html}</main></body></html>`, { status: res.refused ? 403 : 200, headers: { "content-type": "text/html; charset=utf-8" as const, "x-qpu-policy-badge-report": res.header } }), { role: actorInfo.role, routeTag: url.pathname + "?view=policy-badge-partner-report&format=html", noStore: true }); const resp = jsonResponse(res, res.refused ? 403 : 200); resp.headers.set("x-qpu-policy-badge-report", res.header); return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=policy-badge-partner-report", noStore: true }) }
         if (second === 'catalog' && viewParam === 'coordinated-release-sync') {
           const actorInfo = resolveSdkActor(request, env, url.hostname)
           const res = coordinatePublishedReleaseSync({
@@ -6060,6 +7265,7 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
                   ...SDK_CORS_HEADERS,
                   'content-type': 'image/svg+xml' + '; charset=utf-8',
                   ...(isRealtimeOgInline ? { 'cache-control': 'no-store' } : {}),
+                  ...(viewParam === "og" && url.searchParams.get("mode") === "1000b" ? { "x-qpu-og-mode": "1000b", "x-qpu-og-bytes": String(utf8(svgText).length), "x-qpu-og-budget": String(OG_1000_BYTE_BUDGET) } : {}),
                   'x-qpu-certificate-format': 'QPU-ANIMATION-CERT-V1',
                   'x-qpu-certificate-alg': 'ML-DSA-87',
                   'x-qpu-quantum-qr': 'particle-cloud-animation',
@@ -7659,7 +8865,7 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           'cloudflareOps', 'doubleTorus', 'earthAstronomy', 'discoveryLoop', 'payloadDocs', 'payloadRuntime',
           'pluginAutomation', 'goals', 'og', 'cadOg', 'nist', 'global', 'answers', 'categoryContexts',
           'openProblems', 'seo', 'attach', 'target',
-          'strictShadcnRealtime', 'splitArchitecture', 'zenodoClaims', 'forensicsEntropy', 'forensicsWitnesses', 'unrealCad', 'cloudflareStress', 'coordinatedReleaseSync', 'agencyReportComplete', 'energyBenchmark', 'terminalGaps', 'bitPlasma',
+          'strictShadcnRealtime', 'splitArchitecture', 'zenodoClaims', 'forensicsEntropy', 'forensicsWitnesses', 'unrealCad', 'cloudflareStress', 'nistTermStress', 'nistCriminology', 'telecomBankCnsa', 'animationStress', 'blockchainRaid', "clientPerspective", "glagoliticHexbytes", "courtClosing", "humanDesign10d", "apiRaid", "aiBillEstimate", "securityStamp", "objectPresentation", "colorViolations", "movieRaidCert", "moviePixelScan", "proseVerify", "a432PriceCert", "og1000ByteSeo", "nis2Directive", "hardwarePolygraph", "psgProofMirror", "siteBuilderProduct", "nistIaaoAcademic", "utilitiesViaProducts", "quantumWatchHardware", "publishReadiness", "waveLeadsBulk", "academyLabsHardware", "contextCollapse", "eurLexAdapter", "payloadBlocksAchievements", "humanDesignNist", "theoremRdSeoCulture", 'coordinatedReleaseSync', 'agencyReportComplete', 'energyBenchmark', 'terminalGaps', 'bitPlasma',
           'nestedAnswers', 'seoSlugMeaning', 'ghCloudflare', 'utilityEntropyBill', 'frontendSanity', 'contextCompact', 'siteAutomation', 'next', 'challengeCheckout', 'cadCodePurge',
         ] as const
         const isReadOnlyGlobalQuery =
@@ -7681,7 +8887,7 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           operation: isReadOnlyGlobalQuery ? 'read' : 'update',
           globalSlug: second as SdkGlobal,
           requireAuth: !isReadOnlyGlobalQuery,
-          ...(isReadOnlyGlobalQuery && second === 'catalog' && (body.apiPayloads !== undefined || body.attach !== undefined || viewPost === 'strict-shadcn-realtime' || body.strictShadcnRealtime !== undefined || viewPost === 'seo-slug-meaning' || body.seoSlugMeaning !== undefined || viewPost === 'nested-answers' || body.nestedAnswers !== undefined || viewPost === 'gh-cloudflare' || body.ghCloudflare !== undefined || viewPost === 'utility-entropy-bill' || body.utilityEntropyBill !== undefined || viewPost === 'frontend-sanity' || body.frontendSanity !== undefined || viewPost === 'context-compact' || body.contextCompact !== undefined || viewPost === 'site-automation' || body.siteAutomation !== undefined || viewPost === 'next' || body.next !== undefined || viewPost === 'challenge-checkout' || body.challengeCheckout !== undefined || viewPost === 'cad-code-purge' || body.cadCodePurge !== undefined || viewPost === 'external-coverage-benchmark' || body.externalCoverageBenchmark !== undefined || viewPost === 'sla-audit' || body.slaAudit !== undefined || viewPost === 'web-attack-sanity' || body.webAttackSanity !== undefined || viewPost === 'forensics-entropy' || body.forensicsEntropy !== undefined || viewPost === 'forensics-witnesses' || body.forensicsWitnesses !== undefined || viewPost === 'unreal-cad' || body.unrealCad !== undefined || viewPost === 'cloudflare-stress' || body.cloudflareStress !== undefined || viewPost === 'coordinated-release-sync' || body.coordinatedReleaseSync !== undefined)
+          ...(isReadOnlyGlobalQuery && second === 'catalog' && (body.apiPayloads !== undefined || body.attach !== undefined || viewPost === 'strict-shadcn-realtime' || body.strictShadcnRealtime !== undefined || viewPost === 'seo-slug-meaning' || body.seoSlugMeaning !== undefined || viewPost === 'nested-answers' || body.nestedAnswers !== undefined || viewPost === 'gh-cloudflare' || body.ghCloudflare !== undefined || viewPost === 'utility-entropy-bill' || body.utilityEntropyBill !== undefined || viewPost === 'frontend-sanity' || body.frontendSanity !== undefined || viewPost === 'context-compact' || body.contextCompact !== undefined || viewPost === 'site-automation' || body.siteAutomation !== undefined || viewPost === 'next' || body.next !== undefined || viewPost === 'challenge-checkout' || body.challengeCheckout !== undefined || viewPost === 'cad-code-purge' || body.cadCodePurge !== undefined || viewPost === 'external-coverage-benchmark' || body.externalCoverageBenchmark !== undefined || viewPost === 'sla-audit' || body.slaAudit !== undefined || viewPost === 'web-attack-sanity' || body.webAttackSanity !== undefined || viewPost === 'forensics-entropy' || body.forensicsEntropy !== undefined || viewPost === 'forensics-witnesses' || body.forensicsWitnesses !== undefined || viewPost === 'unreal-cad' || body.unrealCad !== undefined || viewPost === 'cloudflare-stress' || body.cloudflareStress !== undefined || viewPost === 'nist-term-stress' || body.nistTermStress !== undefined || viewPost === 'nist-criminology' || body.nistCriminology !== undefined || viewPost === 'telecom-bank-cnsa' || body.telecomBankCnsa !== undefined || viewPost === 'animation-stress' || body.animationStress !== undefined || viewPost === 'blockchain-raid' || body.blockchainRaid !== undefined || viewPost === "client-perspective" || body.clientPerspective !== undefined || viewPost === "glagolitic-streams" || body.glagoliticHexbytes !== undefined || viewPost === "court-closing" || body.courtClosing !== undefined || viewPost === "human-design-10d" || body.humanDesign10d !== undefined || viewPost === "api-raid" || body.apiRaid !== undefined || viewPost === "ai-bill-estimate" || body.aiBillEstimate !== undefined || viewPost === "security-stamp" || body.securityStamp !== undefined || viewPost === "object-presentation" || body.objectPresentation !== undefined || viewPost === "color-violations" || body.colorViolations !== undefined || viewPost === "movie-raid-cert" || body.movieRaidCert !== undefined || viewPost === "movie-pixel-scan" || body.moviePixelScan !== undefined || viewPost === "prose-verify" || body.proseVerify !== undefined || viewPost === "a432-price-cert" || body.a432PriceCert !== undefined || viewPost === "og-1000b-seo" || body.og1000ByteSeo !== undefined || viewPost === "nis2-directive" || body.nis2Directive !== undefined || viewPost === "hardware-polygraph" || body.hardwarePolygraph !== undefined || viewPost === "psg-proof-mirror" || body.psgProofMirror !== undefined || viewPost === "site-builder-product" || body.siteBuilderProduct !== undefined || viewPost === "nist-iaao-academic" || body.nistIaaoAcademic !== undefined || viewPost === "utilities-via-products" || body.utilitiesViaProducts !== undefined || viewPost === "quantum-watch-hardware" || body.quantumWatchHardware !== undefined || viewPost === "publish-readiness" || body.publishReadiness !== undefined || viewPost === "wave-leads-bulk" || body.waveLeadsBulk !== undefined || viewPost === "academy-labs-hardware" || body.academyLabsHardware !== undefined || viewPost === "context-collapse" || body.contextCollapse !== undefined || viewPost === "eurlex-adapter" || body.eurLexAdapter !== undefined || viewPost === "payload-blocks-achievements" || body.payloadBlocksAchievements !== undefined || viewPost === "human-design-nist" || body.humanDesignNist !== undefined || viewPost === "theorem-rd-seo-culture" || body.theoremRdSeoCulture !== undefined || viewPost === "grpc-transport" || body.grpcTransport !== undefined || viewPost === "trinities-per-type" || body.trinitiesPerType !== undefined || viewPost === "policy-badge-partner-report" || body.policyBadgePartnerReport !== undefined || viewPost === 'coordinated-release-sync' || body.coordinatedReleaseSync !== undefined)
             ? {
                 customPayload: {
                   ...body,
@@ -8161,6 +9367,310 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           resp.headers.set('x-qpu-cf-stress', res.header)
           return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + '?view=cloudflare-stress', noStore: true })
         }
+        if (second === 'catalog' && (viewPost === 'nist-term-stress' || viewPost === 'nist-criminology' || body.nistTermStress !== undefined || body.nistCriminology !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: `${url.pathname}?view=${viewPost || 'nist-term-stress'}`, noStore: true })
+          const raw = body.nistTermStress ?? body.nistCriminology
+          const p = (typeof raw === 'object' && raw !== null ? raw : body) as Record<string, unknown>
+          const res = stressTestNistPerTermProducts({ origin, clause: typeof p.clause === 'string' ? p.clause : undefined, pin: typeof p.pin === 'string' ? p.pin : undefined, agency: typeof p.agency === 'string' ? p.agency : undefined, protocol: typeof p.protocol === 'string' ? p.protocol : undefined, burst: typeof p.burst === 'number' ? p.burst : undefined, fault: typeof p.fault === 'string' ? p.fault as NistTermStressFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set('x-qpu-nist-term-stress', res.header)
+          resp.headers.set('x-qpu-nist-criminology-protocols', `${res.protocolsCoveredCount}/${res.agencyProtocolsCount}`)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: `${url.pathname}?view=${viewPost || 'nist-term-stress'}`, noStore: true })
+        }
+        if (second === 'catalog' && (viewPost === 'telecom-bank-cnsa' || body.telecomBankCnsa !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: `${url.pathname}?view=telecom-bank-cnsa`, noStore: true })
+          const p = (typeof body.telecomBankCnsa === 'object' && body.telecomBankCnsa !== null ? body.telecomBankCnsa : body) as Record<string, unknown>
+          const res = stressTestTelecomBankCnsaCompliance({ origin, sector: p.sector === 'telecom' || p.sector === 'banking' ? p.sector : undefined, problem: typeof p.problem === 'string' ? p.problem : undefined, burst: typeof p.burst === 'number' ? p.burst : undefined, payload: p.payload, fault: typeof p.fault === 'string' ? p.fault as TelecomBankCnsaFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set('x-qpu-telecom-bank-cnsa', res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: `${url.pathname}?view=telecom-bank-cnsa`, noStore: true })
+        }
+        if (second === 'catalog' && (viewPost === 'animation-stress' || body.animationStress !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: `${url.pathname}?view=animation-stress`, noStore: true })
+          const p = (typeof body.animationStress === 'object' && body.animationStress !== null ? body.animationStress : body) as Record<string, unknown>
+          const res = stressTestAllViaAnimations({ origin, burst: typeof p.burst === 'number' ? p.burst : undefined, payload: p.payload, fault: typeof p.fault === 'string' ? p.fault as AnimationStressFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set('x-qpu-animation-stress', res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: `${url.pathname}?view=animation-stress`, noStore: true })
+        }
+        if (second === 'catalog' && (viewPost === 'blockchain-raid' || body.blockchainRaid !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: `${url.pathname}?view=blockchain-raid`, noStore: true })
+          const p = (typeof body.blockchainRaid === 'object' && body.blockchainRaid !== null ? body.blockchainRaid : body) as Record<string, unknown>
+          const res = stressTestBlockchainRaidAdapters({ origin, chain: typeof p.chain === 'string' ? p.chain : undefined, family: typeof p.family === 'string' ? p.family : undefined, profile: typeof p.profile === 'string' ? p.profile as BlockchainRaidProfile : undefined, extraChains: Array.isArray(p.extraChains) ? p.extraChains.map(String) : undefined, fault: typeof p.fault === 'string' ? p.fault as BlockchainRaidFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set('x-qpu-blockchain-raid', res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: `${url.pathname}?view=blockchain-raid`, noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "client-perspective" || body.clientPerspective !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=client-perspective", noStore: true })
+          const p = (typeof body.clientPerspective === "object" && body.clientPerspective !== null ? body.clientPerspective : body) as Record<string, unknown>
+          const res = processRequestAsClientPerspective({ origin, method: typeof p.method === "string" ? p.method : undefined, path: typeof p.path === "string" ? p.path : undefined, url: typeof p.url === "string" ? p.url : undefined, fromSite: typeof p.fromSite === "string" ? p.fromSite : undefined, concept: typeof p.concept === "string" ? p.concept : undefined, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as ClientPerspectiveFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-client-perspective", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=client-perspective", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "glagolitic-streams" || body.glagoliticHexbytes !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=glagolitic-streams", noStore: true })
+          const p = (typeof body.glagoliticHexbytes === "object" && body.glagoliticHexbytes !== null ? body.glagoliticHexbytes : body) as Record<string, unknown>
+          const res = improveAllViaGlagoliticHexbytes({ origin, fault: typeof p.fault === "string" ? p.fault as GlagoliticHexbyteFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-glagolitic-streams", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=glagolitic-streams", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "court-closing" || body.courtClosing !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=court-closing", noStore: true })
+          const p = (typeof body.courtClosing === "object" && body.courtClosing !== null ? body.courtClosing : body) as Record<string, unknown>
+          const res = stressTestLegalCourtClosing({ origin, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as CourtLegalFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-court-closing", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=court-closing", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "human-design-10d" || body.humanDesign10d !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=human-design-10d", noStore: true })
+          const p = (typeof body.humanDesign10d === "object" && body.humanDesign10d !== null ? body.humanDesign10d : body) as Record<string, unknown>
+          const res = verifyHumanDesign10dAnimatedUi({ origin, subject: typeof p.subject === "string" ? p.subject : undefined, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as HumanDesign10dFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-human-design-10d", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=human-design-10d", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "api-raid" || body.apiRaid !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=api-raid", noStore: true })
+          const p = (typeof body.apiRaid === "object" && body.apiRaid !== null ? body.apiRaid : body) as Record<string, unknown>
+          const res = verifyAllApiCallsViaRaidAdapter({ origin, domain: typeof p.domain === "string" ? p.domain : undefined, profile: typeof p.profile === "string" ? p.profile as BlockchainRaidProfile : undefined, fault: typeof p.fault === "string" ? p.fault as ApiCallRaidFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-api-raid", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=api-raid", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "ai-bill-estimate" || body.aiBillEstimate !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=ai-bill-estimate", noStore: true })
+          const p = (typeof body.aiBillEstimate === "object" && body.aiBillEstimate !== null ? body.aiBillEstimate : body) as Record<string, unknown>
+          const res = estimateAiTokenBillFreeFirstRaid({ origin, inputTokens: typeof p.inputTokens === "number" ? p.inputTokens : undefined, outputTokens: typeof p.outputTokens === "number" ? p.outputTokens : undefined, requestsPerDay: typeof p.requestsPerDay === "number" ? p.requestsPerDay : undefined, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as AiBillEstimateFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-ai-bill-estimate", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=ai-bill-estimate", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "security-stamp" || body.securityStamp !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=security-stamp", noStore: true })
+          const p = (typeof body.securityStamp === "object" && body.securityStamp !== null ? body.securityStamp : body) as Record<string, unknown>
+          const rawAct = typeof p.action === "string" ? p.action : "verify"
+          const act = (rawAct === "read" || rawAct === "verify" || rawAct === "audit" || rawAct === "issue" || rawAct === "seal" || rawAct === "revoke" || rawAct === "admin") ? rawAct : "verify"
+          const res = issueRaidNistSecurityStamp({ origin, subject: typeof p.subject === "string" ? p.subject : undefined, role: typeof p.role === "string" ? p.role : actorInfo.role, action: act, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as RaidNistSecurityStampFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-security-stamp", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=security-stamp", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "object-presentation" || body.objectPresentation !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=object-presentation", noStore: true })
+          const p = (typeof body.objectPresentation === "object" && body.objectPresentation !== null ? body.objectPresentation : body) as Record<string, unknown>
+          const res = presentObjectViaObject({ origin, source: p.source, via: p.via, chain: Array.isArray(p.chain) ? p.chain : undefined, role: typeof p.role === "string" ? p.role : actorInfo.role, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as ObjectPresentationFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-object-presentation", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=object-presentation", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "color-violations" || body.colorViolations !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=color-violations", noStore: true })
+          const p = (typeof body.colorViolations === "object" && body.colorViolations !== null ? body.colorViolations : body) as Record<string, unknown>
+          const res = auditColorViolationsViaProducts({ origin, fg: typeof p.fg === "string" ? p.fg : undefined, bg: typeof p.bg === "string" ? p.bg : undefined, html: typeof p.html === "string" ? p.html : undefined, svg: typeof p.svg === "string" ? p.svg : undefined, handle: typeof p.handle === "string" ? p.handle : undefined, role: typeof p.role === "string" ? p.role : actorInfo.role, payload: p.payload, autoFix: p.autoFix === true, fault: typeof p.fault === "string" ? p.fault as ColorViolationFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-color-violations", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=color-violations", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "movie-raid-cert" || body.movieRaidCert !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=movie-raid-cert", noStore: true })
+          const p = (typeof body.movieRaidCert === "object" && body.movieRaidCert !== null ? body.movieRaidCert : body) as Record<string, unknown>
+          const res = auditMovieHostCertRaidSigning({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as MovieHostCertFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-movie-raid-cert", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=movie-raid-cert", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "movie-pixel-scan" || body.moviePixelScan !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=movie-pixel-scan", noStore: true })
+          const p = (typeof body.moviePixelScan === "object" && body.moviePixelScan !== null ? body.moviePixelScan : body) as Record<string, unknown>
+          const res = e2eScanPixelsFusedToMovie({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, pixels: Array.isArray(p.pixels) ? p.pixels as (string | readonly [number, number, number, number])[] : undefined, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as MoviePixelFusionFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-movie-pixel-scan", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=movie-pixel-scan", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "prose-verify" || body.proseVerify !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=prose-verify", noStore: true })
+          const p = (typeof body.proseVerify === "object" && body.proseVerify !== null ? body.proseVerify : typeof body.proseVerify === "string" ? { text: body.proseVerify, source: "rest" } : body) as Record<string, unknown>
+          const res = verifyAnyProseInput({ origin, host: typeof p.host === "string" ? p.host : url.hostname, text: typeof p.text === "string" ? p.text : undefined, source: typeof p.source === "string" ? p.source as ProseInputSource : "rest", role: typeof p.role === "string" ? p.role : actorInfo.role, fault: typeof p.fault === "string" ? p.fault as AnyProseVerifyFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-prose-verify", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=prose-verify", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "a432-price-cert" || body.a432PriceCert !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=a432-price-cert", noStore: true })
+          const p = (typeof body.a432PriceCert === "object" && body.a432PriceCert !== null ? body.a432PriceCert : body) as Record<string, unknown>
+          const res = certifyHarmonicProductsViaA432Key({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as A432PriceCertFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-a432-price-cert", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=a432-price-cert", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "og-1000b-seo" || body.og1000ByteSeo !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=og-1000b-seo", noStore: true })
+          const p = (typeof body.og1000ByteSeo === "object" && body.og1000ByteSeo !== null ? body.og1000ByteSeo : body) as Record<string, unknown>
+          const res = optimizeProducts1000Byte10DOgAndSeo({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as Og1000ByteSeoFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-og-1000b-seo", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=og-1000b-seo", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "nis2-directive" || body.nis2Directive !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=nis2-directive", noStore: true })
+          const p = (typeof body.nis2Directive === "object" && body.nis2Directive !== null ? body.nis2Directive : body) as Record<string, unknown>
+          const res = auditNis2DirectiveCompliance({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as Nis2DirectiveFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-nis2-directive", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=nis2-directive", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "hardware-polygraph" || body.hardwarePolygraph !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=hardware-polygraph", noStore: true })
+          const p = (typeof body.hardwarePolygraph === "object" && body.hardwarePolygraph !== null ? body.hardwarePolygraph : body) as Record<string, unknown>
+          const res = auditHardwareMovieHeartPolygraph({ origin, host: typeof p.host === "string" ? p.host : url.hostname, js: typeof p.js === "string" ? p.js : undefined, css: typeof p.css === "string" ? p.css : undefined, html: typeof p.html === "string" ? p.html : undefined, role: typeof p.role === "string" ? p.role : actorInfo.role, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as HardwarePolygraphFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-hardware-polygraph", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=hardware-polygraph", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "psg-proof-mirror" || body.psgProofMirror !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=psg-proof-mirror", noStore: true })
+          const p = (typeof body.psgProofMirror === "object" && body.psgProofMirror !== null ? body.psgProofMirror : body) as Record<string, unknown>
+          const res = auditPsgTechnicalProofMirrorWeb({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as PsgProofMirrorFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-psg-proof-mirror", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=psg-proof-mirror", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "site-builder-product" || body.siteBuilderProduct !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=site-builder-product", noStore: true })
+          const p = (typeof body.siteBuilderProduct === "object" && body.siteBuilderProduct !== null ? body.siteBuilderProduct : body) as Record<string, unknown>
+          const res = buildSiteBuilderProduct({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as SiteBuilderProductFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-site-builder-product", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=site-builder-product", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "nist-iaao-academic" || body.nistIaaoAcademic !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=nist-iaao-academic", noStore: true })
+          const p = (typeof body.nistIaaoAcademic === "object" && body.nistIaaoAcademic !== null ? body.nistIaaoAcademic : body) as Record<string, unknown>
+          const res = auditNistIaaoAcademicPrograms({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as NistIaaoAcademicFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-nist-iaao", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=nist-iaao-academic", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "utilities-via-products" || body.utilitiesViaProducts !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=utilities-via-products", noStore: true })
+          const p = (typeof body.utilitiesViaProducts === "object" && body.utilitiesViaProducts !== null ? body.utilitiesViaProducts : body) as Record<string, unknown>
+          const res = enforceUtilitiesViaProducts({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as UtilityViaProductFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-utilities-via-products", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=utilities-via-products", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "quantum-watch-hardware" || body.quantumWatchHardware !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=quantum-watch-hardware", noStore: true })
+          const p = (typeof body.quantumWatchHardware === "object" && body.quantumWatchHardware !== null ? body.quantumWatchHardware : body) as Record<string, unknown>
+          const res = auditQuantumWatchHardware10DProducts({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, payload: p.payload, fault: typeof p.fault === "string" ? p.fault as QuantumWatchHardwareFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-quantum-watch", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=quantum-watch-hardware", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "publish-readiness" || body.publishReadiness !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=publish-readiness", noStore: true })
+          const p = (typeof body.publishReadiness === "object" && body.publishReadiness !== null ? body.publishReadiness : body) as Record<string, unknown>
+          const res = evaluatePublishReadiness({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, gate: typeof p.gate === "string" ? p.gate : undefined, targetVersion: typeof p.targetVersion === "string" ? p.targetVersion : undefined, faultInject: typeof p.faultInject === "string" ? p.faultInject as PublishReadinessFault : typeof p.fault === "string" ? p.fault as PublishReadinessFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-publish-readiness", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=publish-readiness", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "wave-leads-bulk" || body.waveLeadsBulk !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=wave-leads-bulk", noStore: true })
+          const p = (typeof body.waveLeadsBulk === "object" && body.waveLeadsBulk !== null ? body.waveLeadsBulk : body) as Record<string, unknown>
+          const res = bulkUpdateNextLeadsViaWave({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, lead: typeof p.lead === "string" ? p.lead : undefined, extraLeads: Array.isArray(p.extraLeads) ? p.extraLeads as { id: string; statement?: string; publishRequired?: boolean }[] : undefined, faultInject: typeof p.faultInject === "string" ? p.faultInject as WaveLeadsBulkFault : typeof p.fault === "string" ? p.fault as WaveLeadsBulkFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-wave-leads-bulk", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=wave-leads-bulk", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "academy-labs-hardware" || body.academyLabsHardware !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=academy-labs-hardware", noStore: true })
+          const p = (typeof body.academyLabsHardware === "object" && body.academyLabsHardware !== null ? body.academyLabsHardware : body) as Record<string, unknown>
+          const res = completeAcademyLabsAndHardware({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, lab: typeof p.lab === "string" ? p.lab : undefined, hardware: typeof p.hardware === "string" ? p.hardware : undefined, agencyType: typeof p.agencyType === "string" ? p.agencyType : undefined, vectorFamily: typeof p.vectorFamily === "string" ? p.vectorFamily : undefined, faultInject: typeof p.faultInject === "string" ? p.faultInject as AcademyLabsHardwareFault : typeof p.fault === "string" ? p.fault as AcademyLabsHardwareFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-academy-labs-hardware", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=academy-labs-hardware", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "context-collapse" || body.contextCollapse !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=context-collapse", noStore: true })
+          const p = (typeof body.contextCollapse === "object" && body.contextCollapse !== null ? body.contextCollapse : body) as Record<string, unknown>
+          const res = collapseTypesToContexts({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, type: typeof p.type === "string" ? p.type : undefined, context: typeof p.context === "string" ? p.context : undefined, surface: typeof p.surface === "string" ? p.surface as ContextCollapseSurface : undefined, faultInject: typeof p.faultInject === "string" ? p.faultInject as ContextCollapseFault : typeof p.fault === "string" ? p.fault as ContextCollapseFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-context-collapse", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=context-collapse", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "eurlex-adapter" || body.eurLexAdapter !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=eurlex-adapter", noStore: true })
+          const p = (typeof body.eurLexAdapter === "object" && body.eurLexAdapter !== null ? body.eurLexAdapter : body) as Record<string, unknown>
+          const res = createEurLexContextAdapter({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, lang: typeof p.lang === "string" ? p.lang : undefined, act: typeof p.act === "string" ? p.act : undefined, celex: typeof p.celex === "string" ? p.celex : undefined, surface: typeof p.surface === "string" ? p.surface as ContextCollapseSurface : undefined, faultInject: typeof p.faultInject === "string" ? p.faultInject as EurLexAdapterFault : typeof p.fault === "string" ? p.fault as EurLexAdapterFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-eurlex-adapter", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=eurlex-adapter", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "payload-blocks-achievements" || body.payloadBlocksAchievements !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=payload-blocks-achievements", noStore: true })
+          const p = (typeof body.payloadBlocksAchievements === "object" && body.payloadBlocksAchievements !== null ? body.payloadBlocksAchievements : body) as Record<string, unknown>
+          const res = buildPayloadBlocksAchievements({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, challengeType: typeof p.challengeType === "string" ? p.challengeType : undefined, status: typeof p.status === "string" ? p.status as AchievementBadgeStatus : undefined, block: typeof p.block === "string" ? p.block as NonNullable<Parameters<typeof buildPayloadBlocksAchievements>[0]>["block"] : undefined, faultInject: typeof p.faultInject === "string" ? p.faultInject as PayloadBlocksAchievementsFault : typeof p.fault === "string" ? p.fault as PayloadBlocksAchievementsFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-payload-blocks-achievements", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=payload-blocks-achievements", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "human-design-nist" || body.humanDesignNist !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=human-design-nist", noStore: true })
+          const p = (typeof body.humanDesignNist === "object" && body.humanDesignNist !== null ? body.humanDesignNist : body) as Record<string, unknown>
+          const res = serveHumanDesignNistPackage({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, tier: typeof p.tier === "string" ? p.tier : undefined, gate: typeof p.gate === "number" ? p.gate : undefined, auraType: typeof p.auraType === "string" ? p.auraType : undefined, faultInject: typeof p.faultInject === "string" ? p.faultInject as HumanDesignNistServiceFault : typeof p.fault === "string" ? p.fault as HumanDesignNistServiceFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-human-design-nist", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=human-design-nist", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "theorem-rd-seo-culture" || body.theoremRdSeoCulture !== undefined)) {
+          const crimeVerdict = screenAntiOrganizedCrime(body)
+          if (!crimeVerdict.allowed) return withSdkSecurityHeaders(jsonResponse({ error: crimeVerdict.reason, flag: crimeVerdict.flag, matchedCategories: crimeVerdict.matchedCategories, statutes: crimeVerdict.statutes, agencies: crimeVerdict.agencies, holds: false, refused: true }, 403), { role: actorInfo.role, routeTag: url.pathname + "?view=theorem-rd-seo-culture", noStore: true })
+          const p = (typeof body.theoremRdSeoCulture === "object" && body.theoremRdSeoCulture !== null ? body.theoremRdSeoCulture : body) as Record<string, unknown>
+          const res = driveTheoremRdHumanExperienceSeo({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, pillar: typeof p.pillar === "string" ? p.pillar : undefined, rank: (typeof p.rank === "string" || typeof p.rank === "number" || typeof p.rank === "bigint") ? p.rank : undefined, extraAxes: Array.isArray(p.extraAxes) ? p.extraAxes as TheoremRdExtraAxis[] : undefined, faultInject: typeof p.faultInject === "string" ? p.faultInject as TheoremRdSeoCultureFault : typeof p.fault === "string" ? p.fault as TheoremRdSeoCultureFault : undefined })
+          const resp = jsonResponse(res, res.refused ? 403 : 200)
+          resp.headers.set("x-qpu-theorem-rd-seo", res.header)
+          return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=theorem-rd-seo-culture", noStore: true })
+        }
+        if (second === "catalog" && (viewPost === "grpc-transport" || body.grpcTransport !== undefined)) { const p = (typeof body.grpcTransport === "object" && body.grpcTransport !== null ? body.grpcTransport : body) as Record<string, unknown>; const res = buildGrpcTransportProduct({ origin, host: typeof p.host === "string" ? p.host : url.hostname, role: typeof p.role === "string" ? p.role : actorInfo.role, method: typeof p.method === "string" ? p.method : undefined, faultInject: typeof p.faultInject === "string" ? p.faultInject as GrpcTransportFault : typeof p.fault === "string" ? p.fault as GrpcTransportFault : undefined }); const resp = jsonResponse(res, res.refused ? 403 : 200); resp.headers.set("x-qpu-grpc-transport", res.header); return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=grpc-transport", noStore: true }) }
+        if (second === "catalog" && (viewPost === "trinities-per-type" || body.trinitiesPerType !== undefined)) { const p = (typeof body.trinitiesPerType === "object" && body.trinitiesPerType !== null ? body.trinitiesPerType : body) as Record<string, unknown>; const res = findRelatedProductsInTrinitiesPerType({ origin, host: typeof p.host === "string" ? p.host : url.hostname, family: typeof p.family === "string" ? p.family : undefined, rank: (typeof p.rank === "string" || typeof p.rank === "number" || typeof p.rank === "bigint") ? p.rank : undefined, faultInject: typeof p.faultInject === "string" ? p.faultInject as RelatedTrinitiesPerTypeFault : typeof p.fault === "string" ? p.fault as RelatedTrinitiesPerTypeFault : undefined }); const resp = jsonResponse(res, res.refused ? 403 : 200); resp.headers.set("x-qpu-trinities-per-type", res.header); return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=trinities-per-type", noStore: true }) }
+        if (second === "catalog" && (viewPost === "policy-badge-partner-report" || body.policyBadgePartnerReport !== undefined)) { const p = (typeof body.policyBadgePartnerReport === "object" && body.policyBadgePartnerReport !== null ? body.policyBadgePartnerReport : body) as Record<string, unknown>; const res = reportPolicyHookBadgeCatchToAllPartners({ origin, host: typeof p.host === "string" ? p.host : url.hostname, badge: typeof p.badge === "string" ? p.badge : undefined, partnerType: typeof p.partnerType === "string" ? p.partnerType : undefined, zenodoPublished: typeof p.zenodoPublished === "boolean" ? p.zenodoPublished : undefined, zenodoDoi: typeof p.zenodoDoi === "string" ? p.zenodoDoi : undefined, zenodoRecordId: typeof p.zenodoRecordId === "string" ? p.zenodoRecordId : undefined, faultInject: typeof p.faultInject === "string" ? p.faultInject as PolicyBadgePartnerReportFault : typeof p.fault === "string" ? p.fault as PolicyBadgePartnerReportFault : undefined }); const resp = jsonResponse(res, res.refused ? 403 : 200); resp.headers.set("x-qpu-policy-badge-report", res.header); return withSdkSecurityHeaders(resp, { role: actorInfo.role, routeTag: url.pathname + "?view=policy-badge-partner-report", noStore: true }) }
         if (second === 'catalog' && (viewPost === 'coordinated-release-sync' || body.coordinatedReleaseSync !== undefined)) {
           const p = (typeof body.coordinatedReleaseSync === 'object' && body.coordinatedReleaseSync !== null ? body.coordinatedReleaseSync : body) as Record<string, unknown>
           const res = coordinatePublishedReleaseSync({ origin, repoStates: Array.isArray(p.repoStates) ? p.repoStates as NonNullable<Parameters<typeof coordinatePublishedReleaseSync>[0]>['repoStates'] : undefined, timeouts: Array.isArray(p.timeouts) ? p.timeouts as ForensicTimeoutEvent[] : undefined, manualWorkDetected: p.manualWorkDetected === true, fault: typeof p.fault === 'string' ? p.fault as CoordinatedReleaseSyncFault : undefined })
@@ -8440,6 +9950,7 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
 
 /** Cloudflare Worker fetch handler implementing standard Payload REST operations with realtime 1000-bit 100% SLA Certificate auditing on every request. */
 export const serveSdk = async (request: Request, env: Record<string, unknown> = {}): Promise<Response> => {
+  const grpcUrl = new URL(request.url); if (grpcUrl.pathname.startsWith("/qpu.v1.QuantumProcessingService/") || grpcUrl.pathname.startsWith("/grpc.health.v1.Health/") || grpcUrl.pathname.startsWith("/api/grpc/")) return await serveGrpcRequest(request, { origin: grpcUrl.origin })
   const res = await serveSdkCore(request, env)
   if (request.method === 'OPTIONS' || res.status === 101 || res.headers.has('x-qpu-sla-cert-format')) {
     return res

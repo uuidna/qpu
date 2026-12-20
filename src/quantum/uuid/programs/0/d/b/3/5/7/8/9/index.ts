@@ -16,7 +16,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, 
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { availableParallelism, freemem, homedir, loadavg, tmpdir, totalmem } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, analyzeNextObservability, coveredBy, forecastTimes, materializeProductUuidRamSpace, observePresentNext, redact, type NextObservabilityInput, type NextStep, type NextStepHistorySample } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
+import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, analyzeNextObservability, coveredBy, forecastTimes, isRequiredToPublish, materializeProductUuidRamSpace, observePresentNext, redact, type NextObservabilityInput, type NextStep, type NextStepHistorySample } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import { clock, stamp, tick } from '../../../../../../../../clock/index.ts'
 import { canonicalText, uuid, handleOf, hexTrinity, goalDiscoveryFor, seal, type GoalDiscovery } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import unreal from "../../../../../../../../5/3/9/1/9/c/9/f/index.ts"
@@ -823,6 +823,15 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     const entry = entryOf.get(s.name)
     if (entry) { const set = closure(entry); return (p) => set.has(p) }
     if (s.cmd === 'lake') return (p) => /\.lean$|^lake|^scripts\/proseCheck\.ts$/.test(p)
+    if (s.name === "publish:gate") return (p) => /^package\.json$|^src\/quantum\/package\.json$|^\.zenodo\.json$|^CITATION\.cff$|^\.github\/workflows\/(release|publish)\.yml$|^src\/quantum\/uuid\/programs\/(3\/2\/7\/5\/4\/2\/0\/1|3\/3\/0\/8\/2\/1\/e\/a)\/index\.ts$/.test(p)
+    if (s.name === "leads:wave-bulk") return (p) => /^src\/quantum\/uuid\/programs\/(9\/0\/e\/0\/c\/2\/f\/4|3\/2\/7\/5\/4\/2\/0\/1|3\/3\/0\/8\/2\/1\/e\/a|7\/b\/0\/4\/c\/3\/6\/8|f\/3\/5\/3\/8\/2\/1\/2)\/index\.ts$/.test(p)
+    if (s.name === "context:collapse") return (p) => /^src\/quantum\/uuid\/programs\/(3\/2\/7\/5\/4\/2\/0\/1|3\/3\/0\/8\/2\/1\/e\/a|sdk\/payload|sdk\/schema)\/index\.ts$/.test(p)
+    if (s.name === "academy:labs-hw") return (p) => /^src\/quantum\/uuid\/programs\/(3\/2\/7\/5\/4\/2\/0\/1|3\/3\/0\/8\/2\/1\/e\/a|nist)\/index\.ts$/.test(p)
+    if (s.name === "eurlex:adapter") return (p) => /^src\/quantum\/uuid\/programs\/(3\/2\/7\/5\/4\/2\/0\/1|3\/3\/0\/8\/2\/1\/e\/a|sdk)\/index\.ts$/.test(p)
+    if (s.name === "blocks:achievements") return (p) => /^src\/quantum\/uuid\/programs\/(3\/2\/7\/5\/4\/2\/0\/1|3\/3\/0\/8\/2\/1\/e\/a|shadcn\/create)\/index\.ts$|^scripts\/site\.ts$/.test(p)
+    if (s.name === "humandesign:nist") return (p) => /^src\/quantum\/uuid\/programs\/(3\/2\/7\/5\/4\/2\/0\/1|3\/3\/0\/8\/2\/1\/e\/a|nist)\/index\.ts$/.test(p)
+    if (s.name === "rd:theorem-seo") return (p) => /^src\/quantum\/uuid\/programs\/(3\/2\/7\/5\/4\/2\/0\/1|3\/3\/0\/8\/2\/1\/e\/a|nist)\/index\.ts$/.test(p)
+    if (s.name === "grpc:transport") return (p) => /^src\/quantum\/uuid\/programs\/(3\/2\/7\/5\/4\/2\/0\/1|3\/3\/0\/8\/2\/1\/e\/a|sdk|8\/7\/b\/1\/e\/7\/e\/9)\/index\.ts$/.test(p)
     if (s.name === 'clay:gen') return (p) => p === 'lean/Qpu/General/Clay.lean'
     if (s.name === "blueprint:gen" || s.name === "tex:gen" || s.name === "theorems:index") return (p) => /\.lean$|^lake/.test(p)
     if (s.name === "docs:gen") return (p) => /^lean\/Qpu\/General\/Textbook\.lean$|^src\/quantum\/uuid\/programs\/(?:3\/f\/0\/e\/7\/a\/6\/f|2\/f\/b\/0\/0\/f\/c\/e)\/index\.ts$/.test(p)
@@ -854,7 +863,12 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     const globs = words.slice(2).map((g) => new RegExp(`^${g.split(/(\*\*\/|\*)/).map((t) => (t === '**/' ? '(?:.*/)?' : t === '*' ? '[^/]*' : t.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))).join('')}$`))
     const files = [...blobs.keys()].filter((p) => globs.some((g) => g.test(p))).sort()
     if (!files.length) return [s]
-    return files.map((f) => { entryOf.set(`${s.name}:${f}`, f); return { ...s, name: `${s.name}:${f}`, cmd: process.execPath, args: ['--test', f] } })
+    const shardCount = Math.min(8, Math.max(2, availableParallelism()))
+    return files.flatMap((f) => {
+      let size = 0; try { size = readFileSync(join(o.cwd, f), "utf8").length } catch { size = 0 }
+      if (size > 150_000) return Array.from({ length: shardCount }, (_, idx) => { const nm = `${s.name}:${f}#${idx + 1}/${shardCount}`; entryOf.set(nm, f); return { ...s, name: nm, cmd: process.execPath, args: ["--test", `--test-shard=${idx + 1}/${shardCount}`, f] } })
+      entryOf.set(`${s.name}:${f}`, f); return [{ ...s, name: `${s.name}:${f}`, cmd: process.execPath, args: ["--test", f] }]
+    })
   }
   await read(); index()
   const rawSteps = (await expand()).filter((s) => !o.generators || s.via === 'generator' || s.name === 'lean').flatMap(perFile)
@@ -872,7 +886,7 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
         })
         const keptTests = impactedTests.length > 0
           ? impactedTests
-          : testSteps.filter((s) => s.name.endsWith('e/5/1/d/e/c/1/5/index.test.ts'))
+          : testSteps.filter((s) => s.name.includes("e/5/1/d/e/c/1/5/index.test.ts"))
         return [...nonTest, ...(keptTests.length > 0 ? keptTests : testSteps.slice(0, 1))]
       })()
     : rawSteps
@@ -882,12 +896,13 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   const skin = unreal.selectSkin(process.env.QPU_TERMINAL_SKIN)
   const banner = skin.hudBanner(head, steps.length, tty); if (banner) console.log(banner)
   let doneCount = 0, cachedCount = 0, cumSumMs = 0, cumSavedMs = 0
+  let chainPrev: string | null = process.env.QPU_CONTEXT || readJson<{ address?: string }>(join(chainDir(o.cwd), 'exit.json'))?.address || null
   const ramStepReceipts = new Map<string, { had: Record<string, unknown>; bytes: number }>()
   const emitStep = (line: { plain: string; rendered: string }) => { const clr = skin.hudClear(tty); if (clr) process.stdout.write(clr); console.log(line.rendered); o.onLine?.(line.plain) }
   const run = async (s: NextStep, attempt: number): Promise<boolean> => {
     const skip = s.needs === 'online' && o.offline ? 'offline' : s.long && o.fast ? 'fast' : null
     // a skipped step is not done: the run names the workflow that runs it, or records it as a gap the green rule refuses
-    if (skip) { const covered = coveredBy(s, workflows); receipt.steps.push({ name: s.name, status: 'skipped', ms: 0, via: s.via, tail: skip, attempt, covered, goal: goalDiscoveryFor({ step: s.name, tool: s.tool }) }); say(`· ${s.name}: ${skip} → ${covered.length ? covered.join(', ') : PROSE.quantumProcessingMachineRun_uncovered}`); return true }
+    if (skip) { const covered = coveredBy(s, workflows); receipt.steps.push({ name: s.name, status: 'skipped', ms: 0, via: s.via, tail: skip, attempt, covered, goal: goalDiscoveryFor({ step: s.name, tool: s.tool, prev: chainPrev }) }); say(`· ${s.name}: ${skip} → ${covered.length ? covered.join(', ') : PROSE.quantumProcessingMachineRun_uncovered}`); return true }
     const t0 = clock(), at = kept(s), from = existsSync(at) ? at : shared(at), receiptId = basename(at, ".json")
     const priorStats = observation.observability.byStep[s.name] ?? observation.observability.byStep[s.name.split(':')[0]!]
     const stepAnalytics = (msNow: number) => priorStats ? { samples: priorStats.samples, forecastMs: priorStats.forecastMs, deltaMs: priorStats.samples > 0 ? Math.round(msNow - priorStats.forecastMs) : null, cacheHitRate: priorStats.cacheHitRate, trend: priorStats.trend } : undefined
@@ -899,17 +914,18 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
       if (had && had.status === "green" && (!had.receipt || had.receipt === receiptId)) {
         const hadMs = Number(had.ms ?? 0), sp = Math.max(1, (cumSumMs + hadMs) / Math.max(1, clock() - wall0))
         doneCount++; cachedCount++; cumSumMs += hadMs; cumSavedMs += hadMs
-        receipt.steps.push({ ...had, receipt: receiptId, cached: true, attempt, analytics: stepAnalytics(hadMs), goal: had.goal ?? goalDiscoveryFor({ step: s.name, tool: s.tool }) })
-        emitStep(skin.hudStepLine({ name: s.name, ok: true, cached: true, common: from !== at, ms: hadMs, receipt: receiptId, speedup: sp, savedMs: hadMs, frame: doneCount, tty })); return true
+        receipt.steps.push({ ...had, receipt: receiptId, cached: true, attempt, analytics: stepAnalytics(hadMs), goal: had.goal ?? goalDiscoveryFor({ step: s.name, tool: s.tool, address: receiptId, prev: chainPrev }) })
+        chainPrev = receiptId
+        emitStep(skin.hudStepLine({ name: s.name, ok: true, cached: true, common: from !== at, ms: hadMs, receipt: receiptId, speedup: sp, savedMs: hadMs, frame: doneCount, tty, target: Math.max(1, lanes) })); return true
       }
     }
-    const liveHud = skin.hudLive({ step: s.name, done: doneCount, total: steps.length, speedup: Math.max(1, cumSumMs / Math.max(1, clock() - wall0)), savedMs: cumSavedMs, tty }); if (liveHud) process.stdout.write(liveHud)
+    const liveHud = skin.hudLive({ step: s.name, done: doneCount, total: steps.length, speedup: Math.max(1, cumSumMs / Math.max(1, clock() - wall0)), savedMs: cumSavedMs, tty, target: Math.max(1, lanes) }); if (liveHud) process.stdout.write(liveHud)
     if (s.name === 'lean') {
       const { gateLeanDecideViaHarmonicTests } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')
       const gate = gateLeanDecideViaHarmonicTests({})
       if (!gate.admittedToLeanDecide) {
         const msg = `lean-decide-harmonic-gate:${gate.violations.join(',')}`
-        receipt.steps.push({ name: s.name, status: 'red', ms: clock() - t0, cpuS: null, via: s.via, tail: msg, attempt, goal: goalDiscoveryFor({ step: s.name, tool: s.tool }) })
+        receipt.steps.push({ name: s.name, status: 'red', ms: clock() - t0, cpuS: null, via: s.via, tail: msg, attempt, goal: goalDiscoveryFor({ step: s.name, tool: s.tool, prev: chainPrev }) })
         say(`✗ ${s.name} (${msg})`)
         return false
       }
@@ -917,7 +933,7 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     // each step measured by the system's own accounting of its process: POSIX time reports the CPU seconds the step's process spent, user
     // and system, so every step's receipt carries its own heat's measure; where no such clock exists the step runs unmeasured
     const [cmd, args] = s.via === 'process' ? [s.cmd!, s.args!] : [process.execPath, [SELF, 'step', s.tool!, JSON.stringify(s.arguments ?? {}), ...(s.via === 'generator' ? ['--write'] : [])]]
-    const timed = process.platform !== 'win32' && existsSync('/usr/bin/time'), env = { ...(cmd === 'lake' ? Object.fromEntries(Object.keys(process.env).filter((k) => /^GIT_(DIR|INDEX_FILE|WORK_TREE|COMMON_DIR|PREFIX|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES)$/.test(k)).map((k) => [k, undefined])) : {}), ...(s.via !== 'process' ? { QPU_STEP_BUDGET_MS: String(s.budgetMs) } : {}) }
+    const timed = process.platform !== 'win32' && existsSync('/usr/bin/time'), env = { ...(chainPrev ? { QPU_CONTEXT: chainPrev } : {}), ...(cmd === 'lake' ? Object.fromEntries(Object.keys(process.env).filter((k) => /^GIT_(DIR|INDEX_FILE|WORK_TREE|COMMON_DIR|PREFIX|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES)$/.test(k)).map((k) => [k, undefined])) : {}), ...(s.via !== 'process' ? { QPU_STEP_BUDGET_MS: String(s.budgetMs) } : {}) }
     const r = timed ? await spawnRun('/usr/bin/time', ['-p', cmd, ...args], { cwd: o.cwd, budgetMs: s.budgetMs, env }) : await spawnRun(cmd, args, { cwd: o.cwd, budgetMs: s.budgetMs, env })
     const clocked = timed ? /\buser\s+([\d.]+)\s+sys\s+([\d.]+)/.exec(r.stderr) : null, cpuS = clocked ? Math.round((Number(clocked[1]) + Number(clocked[2])) * 1000) / 1000 : null
     const out = `${r.stdout}${r.stderr ? `\n${r.stderr}` : ''}`, ok = r.status === 0 && !r.timedOut
@@ -927,9 +943,10 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     if (r.timedOut) stepTimeouts.push({ source: 'step', target: s.name, budgetMs: s.budgetMs, elapsedMs: elapsed, signal: 'SIGKILL', receipt: stepReceipt, tail: tail.slice(0, 160) })
     doneCount++; cumSumMs += elapsed
     const sp = Math.max(1, cumSumMs / Math.max(1, clock() - wall0))
-    receipt.steps.push({ name: s.name, status: ok ? "green" : "red", ms: elapsed, cpuS, via: s.via, tail, attempt, receipt: stepReceipt, cached: false, analytics: stepAnalytics(elapsed), goal: goalDiscoveryFor({ step: s.name, tool: s.tool }) })
+    receipt.steps.push({ name: s.name, status: ok ? "green" : "red", ms: elapsed, cpuS, via: s.via, tail, attempt, receipt: stepReceipt, cached: false, analytics: stepAnalytics(elapsed), goal: goalDiscoveryFor({ step: s.name, tool: s.tool, ...(stepReceipt ? { address: stepReceipt } : {}), prev: chainPrev }) })
     if (ok && s.needs !== "online" && stepReceipt) { const stepDoc = { name: s.name, status: "green", ms: elapsed, cpuS, via: s.via, tail: `${tail}\nkept ${stamp()}`, receipt: stepReceipt, device: await readDevice(o.cwd) }, stepText = JSON.stringify(stepDoc); mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, stepText); ramStepReceipts.set(stepReceipt, { had: stepDoc, bytes: Buffer.byteLength(stepText, "utf8") }) }
-    emitStep(skin.hudStepLine({ name: s.name, ok, timedOut: r.timedOut, cached: false, ms: elapsed, receipt: stepReceipt, speedup: sp, savedMs: 0, frame: doneCount, tty }))
+    if (ok && stepReceipt) chainPrev = stepReceipt
+    emitStep(skin.hudStepLine({ name: s.name, ok, timedOut: r.timedOut, cached: false, ms: elapsed, receipt: stepReceipt, speedup: sp, savedMs: 0, frame: doneCount, tty, target: Math.max(1, lanes) }))
     if (!ok) for (const l of tail.split('\n').slice(0, 6)) say(`  ${l}`)
     return ok
   }
@@ -949,9 +966,10 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     if (waveLanes > lanes) lanes = waveLanes
     const measuring = inWave.length > 0 && inWave.every((s) => s.measures), results = await pool(inWave, (s) => run(s, attempt), waveLanes)
     if (measuring) { await read(); stampChanges(); for (const [p, t] of changedAt) if (t === tick) entropy.add(p) }
+    if (chainPrev) process.env.QPU_CONTEXT = chainPrev
     return results
   }
-  const lptWave = (list: readonly NextStep[]) => [...list].sort((a, b) => (observation.observability.priorityByStep[b.name] ?? b.budgetMs) - (observation.observability.priorityByStep[a.name] ?? a.budgetMs) || a.name.localeCompare(b.name))
+  const lptWave = (list: readonly NextStep[]) => [...list].sort((a, b) => (isRequiredToPublish(a) ? 0 : 1) - (isRequiredToPublish(b) ? 0 : 1) || (observation.observability.priorityByStep[b.name] ?? b.budgetMs) - (observation.observability.priorityByStep[a.name] ?? a.budgetMs) || a.name.localeCompare(b.name))
   for (const wave of [...new Set(steps.map((s) => s.wave))].sort((a, b) => a - b)) {
     const inWave = lptWave(steps.filter((s) => s.wave === wave)), results = await runWave(inWave, 1)
     for (const [i, ok] of results.entries()) if (!ok) failed.push(inWave[i]!)
@@ -1000,7 +1018,7 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   if (stepTimeouts.length > 0) say(`⏱ timeout→forensics ${fxReport.receipt} (${fxReport.timedOutCount})`)
   if (PROSE.quantumProcessingMachineRun_analytics) say(proseFill(PROSE.quantumProcessingMachineRun_analytics, last.length, Math.round(receipt.observability.cacheHitRatio * 100), receipt.speedup ?? 1, receipt.observability.improvements.length, receipt.observability.handle))
   say(proseFill(PROSE.quantumProcessingMachineRun_s3, receipt.green, receipt.red, receipt.skipped, (receipt.wallMs / 1000).toFixed(1), receipt.lanes, receipt.speedup))
-  emitStep(skin.hudSummary({ speedup: receipt.speedup ?? 1, cached: cachedCount, green: receipt.green, savedMs: cumSavedMs, tty }))
+  emitStep(skin.hudSummary({ speedup: receipt.speedup ?? 1, cached: cachedCount, green: receipt.green, savedMs: cumSavedMs, tty, target: Math.max(1, lanes) }))
   // the run's receipt is kept beside the step receipts, in the store the tree and its copies share, under the address of its text, so a
   // gate's verdict outlives the console it was printed to: verify { uuid, content } reads it again
   const text = JSON.stringify(receipt), runs = join(common, '.qpu', 'runs')
@@ -1853,6 +1871,7 @@ if (isCliEntry) {
   else if (action === 'catchup') process.exitCode = await runCatchup(rest, process.cwd())
   else if (action === 'reap') process.exitCode = await runReap(rest, process.cwd())
   else if (action === 'intake') process.exitCode = await runIntake(rest.length ? rest : (process.env.QPU_SCRATCH ?? '').split(':').filter(Boolean), process.cwd())
+  else if (action === 'verify-prose') { const txt = rest.includes('--stdin') || !rest.length ? await readPatch('/dev/stdin') : rest.join(' '); const { verifyAnyProseInput } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts'); const res = verifyAnyProseInput({ text: txt, source: 'terminal' }); console.log(JSON.stringify({ phase: res.phase, source: res.source, holds: res.holds, verified: res.verified, inLeanProse: res.inLeanProse, leanProseKey: res.leanProseKey, textSha384: res.textSha384, citedTheorems: res.citedTheorems, matchedIsoTerms: res.matchedIsoTerms, pixelFused: res.pixel.fused, raidSigned: res.raidSigned.verified, receipt: res.receipt, handle: res.handle, violations: res.violations })); process.exitCode = res.holds ? 0 : 1 }
   // any allowed action, its parameters as the MCP door takes them: --files names the paths up to the next flag, --patch the file holding the unified diff
   else if (action) { const at = rest.indexOf('--files'), tail = at >= 0 ? rest.slice(at + 1) : [], end = tail.findIndex((a) => a.startsWith('-')), files = at >= 0 ? (end < 0 ? tail : tail.slice(0, end)) : undefined; const r = await runMachine({ action, confirm: rest.includes('--confirm'), message: rest.includes('-m') ? rest[rest.indexOf('-m') + 1] : undefined, branch: rest.includes('--branch') ? rest[rest.indexOf('--branch') + 1] : undefined, ...(files ? { files } : {}), ...(rest.includes('--patch') ? { patch: await readPatch(rest[rest.indexOf('--patch') + 1]!) } : {}) }, process.cwd()); console.log(JSON.stringify(r.answer)); const held = r.answer as { record?: { entry?: { id?: string } }; stash?: string }; exitExtra = { record: held.record?.entry?.id ?? null, stash: held.stash ?? null }; process.exitCode = (r as { record?: { ok: boolean } }).record?.ok === false ? 1 : 0 }
   else console.log(proseFill(PROSE.quantumProcessingMachineRun_s4, MACHINE_RUNNER, MACHINE_ACTIONS.map((a) => a.id).join(' | ')))

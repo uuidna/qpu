@@ -38,11 +38,16 @@ const carries = (response: Response, at: string) => { for (const [name, value] o
 test('every answer of the Worker leaves with each header of Config.securityHeaders, its status, body and other headers kept', async () => {
   assert.ok(Object.keys(SECURITY_HEADERS).length > 0)
   // a browser at the home page: the Worker is run first and hands the request to the static assets
-  const home = await worker.fetch(new Request('https://qpu.uuidna.com/', { headers: { accept: 'text/html' } }), env(page))
+  // canonical HTML host is qpu.psg.bg while qpu.uuidna.com redirects HTML routes with 301 for SEO
+  const home = await worker.fetch(new Request("https://qpu.psg.bg/", { headers: { accept: "text/html" } }), env(page))
   carries(home, 'home')
   assert.deepEqual([home.status, home.headers.get('content-type'), home.headers.get('cache-control'), await home.text()], [200, 'text/html; charset=utf-8', 'public, max-age=0, must-revalidate', 'page'])
   // the security audit's own check (no-sniff) reads this header on every reply
   assert.equal(home.headers.get('x-content-type-options'), 'nosniff')
+  const seoRedir = await worker.fetch(new Request("https://qpu.uuidna.com/", { headers: { accept: "text/html" } }), env(page))
+  carries(seoRedir, "seo-redirect")
+  assert.equal(seoRedir.status, 301)
+  assert.equal(seoRedir.headers.get("location"), "https://qpu.psg.bg/")
   // a page that is not there, and a redirect, keep their status
   const missing = await worker.fetch(new Request('https://qpu.uuidna.com/api/no-such-file', { headers: { accept: 'text/html' } }), env(() => new Response('not found', { status: 404 })))
   carries(missing, 'missing'); assert.equal(missing.status, 404)
@@ -65,7 +70,7 @@ test('the static assets Cloudflare serves without the Worker carry the same head
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: Worker QEC fallback recovers on cache failure and seals internal erasures without leaking exception text. */
 test('Worker QEC fallback recovers on cache failure and seals internal erasures without leaking exception text', async () => {
-  const thrown = await worker.fetch(new Request('https://qpu.uuidna.com/missing-page'), env(() => { throw new Error('secret-stack-detail-must-not-leak') }))
+  const thrown = await worker.fetch(new Request("https://qpu.psg.bg/missing-page"), env(() => { throw new Error("secret-stack-detail-must-not-leak") }))
   carries(thrown, 'qec-erasure')
   assert.equal(thrown.status, 500)
   assert.equal(thrown.headers.get('x-qpu-qec-outcome'), 'erased')
@@ -299,7 +304,10 @@ test('Worker sets x-qpu-shadcn-gate strict header and enforces realtime 403 reje
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: Worker deep strict nested slug entry resolves full answers with strict shadcn and SEO meaning headers and rejects non-strict slugs. */
 test('Worker deep strict nested slug entry resolves full answers with strict shadcn and SEO meaning headers and rejects non-strict slugs', async () => {
   const miss = () => new Response('not found', { status: 404 })
-  const htmlRes = await worker.fetch(new Request('https://qpu.uuidna.com/agencies/eu/cert-eu', { headers: { accept: 'text/html' } }), env(miss))
+  const agenciesRedir = await worker.fetch(new Request("https://qpu.uuidna.com/agencies/eu/cert-eu", { headers: { accept: "text/html" } }), env(miss))
+  assert.equal(agenciesRedir.status, 301)
+  assert.equal(agenciesRedir.headers.get("location"), "https://qpu.psg.bg/agencies/eu/cert-eu")
+  const htmlRes = await worker.fetch(new Request("https://qpu.psg.bg/agencies/eu/cert-eu", { headers: { accept: "text/html" } }), env(miss))
   carries(htmlRes, 'nested-entry-html')
   assert.equal(htmlRes.status, 200)
   assert.ok((htmlRes.headers.get('content-type') ?? '').includes('text/html'))
@@ -311,17 +319,17 @@ test('Worker deep strict nested slug entry resolves full answers with strict sha
   assert.ok(html.includes('data-qpu-nested-answers="true"') && html.includes('Formula:') && html.includes('Axioms:'))
   assert.ok(html.includes('data-qpu-self-reader="true"') && html.includes('data-qpu-dialect-select="true"') && html.includes('data-qpu-tts-play="true"') && html.includes('data-qpu-stt-listen="true"'))
   assert.ok(html.includes('data-link-type="internal"') && html.includes('data-internal-id=') && !/<a\b[^>]*\bhref=["']https?:\/\//i.test(html))
-  const bgHtmlRes = await worker.fetch(new Request('https://qpu.uuidna.com/agencies/eu/cert-eu', { headers: { accept: 'text/html', 'accept-language': 'bg-BG,bg;q=0.9' } }), env(miss))
+  const bgHtmlRes = await worker.fetch(new Request("https://qpu.psg.bg/agencies/eu/cert-eu", { headers: { accept: "text/html", "accept-language": "bg-BG,bg;q=0.9" } }), env(miss))
   const bgHtml = await bgHtmlRes.text()
   assert.ok(bgHtml.includes('data-qpu-dialect="bg-BG"'))
-  const jsonRes = await worker.fetch(new Request('https://qpu.uuidna.com/agencies/eu/cert-eu', { headers: { accept: 'application/json' } }), env(miss))
+  const jsonRes = await worker.fetch(new Request("https://qpu.psg.bg/agencies/eu/cert-eu", { headers: { accept: "application/json" } }), env(miss))
   carries(jsonRes, 'nested-entry-json')
   assert.equal(jsonRes.status, 200)
   assert.ok((jsonRes.headers.get('content-type') ?? '').includes('application/json'))
   const payload = await jsonRes.json() as { holds: boolean; answers: unknown[]; seo: { holds: boolean; score: number } }
   assert.equal(payload.holds, true)
   assert.ok(payload.answers.length >= 6 && payload.seo.holds && payload.seo.score === 100)
-  const badSlug = await worker.fetch(new Request('https://qpu.uuidna.com/Agencies/BadSlug', { headers: { accept: 'text/html' } }), env(miss))
+  const badSlug = await worker.fetch(new Request("https://qpu.psg.bg/Agencies/BadSlug", { headers: { accept: "text/html" } }), env(miss))
   carries(badSlug, 'nested-entry-bad-slug')
   assert.equal(badSlug.status, 403)
   assert.equal((await badSlug.json() as { suggested: string }).suggested, '/agencies/bad-slug')
@@ -436,10 +444,10 @@ test('Cloudflare Workers, Routes, Assets, Edge Cache, Workers AI, and Cron adapt
 
   const miss = () => new Response('not found', { status: 404 })
   const assetBurst = await Promise.all(Array.from({ length: 16 }, (_, i) =>
-    worker.fetch(new Request(`https://qpu.uuidna.com${i % 2 === 0 ? '/' : '/agencies/eu/cert-eu'}`, { headers: { accept: 'text/html' } }), env(i % 2 === 0 ? page : miss)),
+    worker.fetch(new Request(`https://qpu.psg.bg${i % 2 === 0 ? "/" : "/agencies/eu/cert-eu"}`, { headers: { accept: "text/html" } }), env(i % 2 === 0 ? page : miss)),
   ))
   assert.ok(assetBurst.every((r) => r.status === 200))
-  const assetsCrash = await worker.fetch(new Request('https://qpu.uuidna.com/broken'), env(() => { throw new Error('secret-assets-boom') }))
+  const assetsCrash = await worker.fetch(new Request("https://qpu.psg.bg/broken"), env(() => { throw new Error("secret-assets-boom") }))
   assert.equal(assetsCrash.status, 500)
   assert.equal(assetsCrash.headers.get('x-qpu-qec-outcome'), 'erased')
   assert.equal(assetsCrash.headers.get('x-qpu-qec-syndrome'), '111')
@@ -713,4 +721,71 @@ test('site builder wires real 10D CAD graphics for all theorem and Lake/Lean pro
   assert.equal(stepRes.status, 200)
   const stepBody = await stepRes.text()
   assert.ok(stepBody.includes('ISO-10303-21') && stepBody.includes('AP242'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Worker redirects qpu.uuidna.com HTML routes to qpu.psg.bg with 301 for SEO compliance while keeping API and MCP on qpu.uuidna.com */
+test("Worker redirects qpu.uuidna.com HTML routes to qpu.psg.bg with 301 for SEO compliance while keeping API and MCP on qpu.uuidna.com", async () => {
+  const { THEOREM_BY_HANDLE, sdkFindById } = await import("../../../../../../../../sdk/index.ts")
+  const sfRedir = await worker.fetch(new Request("https://qpu.uuidna.com/storefront?cat=pqc", { headers: { accept: "text/html" } }), env(page))
+  carries(sfRedir, "seo-301-sf")
+  assert.equal(sfRedir.status, 301)
+  assert.equal(sfRedir.headers.get("location"), "https://qpu.psg.bg/storefront?cat=pqc")
+  assert.equal(sfRedir.headers.get("x-qpu-seo-redirect"), "qpu.uuidna.com->qpu.psg.bg")
+  assert.equal(sfRedir.headers.get("vary"), "Host")
+  const headRedir = await worker.fetch(new Request("https://qpu.uuidna.com/", { method: "HEAD", headers: { accept: "text/html" } }), env(page))
+  assert.equal(headRedir.status, 301)
+  assert.equal(headRedir.headers.get("location"), "https://qpu.psg.bg/")
+  const firstHandleEntry = [...THEOREM_BY_HANDLE.entries()].find(([, v]) => sdkFindById("products", v.key)?.id)
+  assert.ok(firstHandleEntry)
+  const [sampleHandle, sampleVal] = firstHandleEntry!
+  const sampleId = sdkFindById("products", sampleVal.key)!.id
+  const phBackend = await worker.fetch(new Request("https://qpu.uuidna.com/products/" + sampleHandle), env(page))
+  assert.equal(phBackend.status, 301)
+  assert.equal(phBackend.headers.get("location"), "https://qpu.psg.bg/catalog/" + sampleId)
+  const phFrontend = await worker.fetch(new Request("https://qpu.psg.bg/products/" + sampleHandle), env(page))
+  assert.equal(phFrontend.status, 301)
+  assert.equal(phFrontend.headers.get("location"), "/catalog/" + sampleId)
+  assert.equal((await worker.fetch(new Request("https://qpu.uuidna.com/api/feed"), env(page))).status, 200)
+  assert.equal((await worker.fetch(new Request("https://qpu.uuidna.com/robots.txt"), env(page))).status, 200)
+  assert.equal((await worker.fetch(new Request("https://qpu.uuidna.com/.well-known/mta-sts.txt"), env(page))).status, 200)
+  assert.equal((await worker.fetch(new Request("https://qpu.uuidna.com/mcp", { method: "POST", headers: { "content-type": "application/json", accept: "application/json", host: "qpu.uuidna.com" }, body: JSON.stringify({ jsonrpc: "2.0", id: 99, method: "tools/list", params: {} }) }), env(page))).status, 200)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Worker rewrites sitemap and robots.txt origins to match the request host */
+test("Worker rewrites sitemap and robots.txt origins to match the request host", async () => {
+  const xmlSample = ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>", "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">", "<url><loc>https://qpu.psg.bg/</loc></url>", "<url><loc>https://qpu.psg.bg/releases</loc></url>", "</urlset>"].join("\n")
+  const idxSample = ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>", "<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">", "<sitemap><loc>https://qpu.psg.bg/sitemap-agencies.xml</loc></sitemap>", "<sitemap><loc>https://qpu.psg.bg/sitemap.xml</loc></sitemap>", "</sitemapindex>"].join("\n")
+  const robotsSample = ["User-agent: *", "Allow: /", "", "Sitemap: https://qpu.psg.bg/sitemap-index.xml"].join("\n")
+  const mapEnv = (body: string, ct: string) => env(() => new Response(body, { status: 200, headers: { "content-type": ct, "etag": "\"static\"", "content-length": String(body.length) } }))
+  for (const host of ["qpu.psg.bg", "qpu.uuidna.com", "preview.example.org"] as const) {
+    const rMap = await worker.fetch(new Request(`https://${host}/sitemap.xml`), mapEnv(xmlSample, "application/xml"))
+    carries(rMap, `sitemap-${host}`)
+    assert.equal(rMap.status, 200)
+    assert.equal(rMap.headers.get("vary"), "Host")
+    assert.equal(rMap.headers.get("x-qpu-sitemap-host"), host)
+    assert.equal(rMap.headers.get("x-qpu-sitemap-origin"), `https://${host}`)
+    assert.equal(rMap.headers.get("etag"), null)
+    const txtMap = await rMap.text()
+    assert.ok(txtMap.includes("xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\""))
+    assert.ok(txtMap.includes(`<loc>https://${host}/</loc>`))
+    assert.ok(txtMap.includes(`<loc>https://${host}/releases</loc>`))
+    const rIdx = await worker.fetch(new Request(`https://${host}/sitemap-index.xml`), mapEnv(idxSample, "application/xml"))
+    assert.ok((await rIdx.text()).includes(`<loc>https://${host}/sitemap-agencies.xml</loc>`))
+    const rAg = await worker.fetch(new Request(`https://${host}/sitemap-agencies.xml`), mapEnv(xmlSample, "application/xml"))
+    assert.ok((await rAg.text()).includes(`<loc>https://${host}/releases</loc>`))
+    const rRob = await worker.fetch(new Request(`https://${host}/robots.txt`), mapEnv(robotsSample, "text/plain"))
+    assert.ok((await rRob.text()).includes(`Sitemap: https://${host}/sitemap-index.xml`))
+  }
+  const rHdr = await worker.fetch(new Request("https://qpu.psg.bg/sitemap.xml", { headers: { host: "custom-tenant.bg" } }), mapEnv(xmlSample, "application/xml"))
+  assert.equal(rHdr.headers.get("x-qpu-sitemap-host"), "custom-tenant.bg")
+  assert.ok((await rHdr.text()).includes("<loc>https://custom-tenant.bg/releases</loc>"))
+  const rBadHdr = await worker.fetch(new Request("https://qpu.psg.bg/sitemap.xml", { headers: { host: "evil.test/path?x=1" } }), mapEnv(xmlSample, "application/xml"))
+  assert.equal(rBadHdr.headers.get("x-qpu-sitemap-host"), "qpu.psg.bg")
+  assert.ok((await rBadHdr.text()).includes("<loc>https://qpu.psg.bg/releases</loc>"))
+  const rHead = await worker.fetch(new Request("https://qpu.uuidna.com/sitemap.xml", { method: "HEAD" }), mapEnv(xmlSample, "application/xml"))
+  assert.equal(rHead.status, 200)
+  assert.equal(rHead.headers.get("vary"), "Host")
+  assert.equal(rHead.headers.get("x-qpu-sitemap-host"), "qpu.uuidna.com")
+  assert.equal(rHead.headers.get("content-type"), "application/xml; charset=utf-8")
+  assert.equal(await rHead.text(), "")
 })

@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1924 |
+| products | 1925 |
 | standards | 40 (39 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1924 products, 1924/1924 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1925 products, 1925/1925 under a declared claim context (0 without context), with 1116 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 40 standards, 39 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -12636,6 +12636,15 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_relation_
 
 ```lean
 ∀ (x n : ℕ), x.Coprime n → x ^ n.totient ≡ 1 [MOD n]
+```
+
+### `textbook_release_without_preference`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_release_without_preference" (Qpu.General.Textbook). Variants: repository-releasable.
+
+```lean
+[true, true, true].all id = true ∧
+  [false, true, true].all id = false ∧ [true, false, true].all id = false ∧ [true, true, false].all id = false
 ```
 
 ### `textbook_repair_kernel_top`
