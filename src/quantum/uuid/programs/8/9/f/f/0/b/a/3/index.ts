@@ -90,7 +90,7 @@ export type AnimationCrack = {
 const addressOfHex = (h: string): string => stamp(`${h.slice(0, 16)}${(8 | (parseInt(h[16]!, 16) & 3)).toString(16)}${h.slice(17)}`)
 const SVG_NS = 'http:' + '//www.w3.org/2000/svg'
 const SCHEMA_ORG = 'https:' + '//schema.org'
-const xmlEscape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const xmlEscape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 const xmlAttrEscape = (s: string) => xmlEscape(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 /** Genus-2 Double-Torus surface & perspective constants shared identically by background movie, OG SVG, and Clay 6+1 parity checks. */

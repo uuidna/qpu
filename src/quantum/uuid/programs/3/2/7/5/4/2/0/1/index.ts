@@ -7359,7 +7359,7 @@ export type MovieCoinCoilFaultInject =
   | 'bypass-payload-hooks'
   | 'bypass-1000bit-logic'
 
-const parseLeanNatEq = (key: string, lhs: string): bigint => { const st = THEOREMS.find((t) => t.key === key)?.statement ?? ""; const m = new RegExp(lhs.replace(/\./g, "\\.") + "\\s*=\\s*([0-9]+)").exec(st); return BigInt(m?.[1] ?? "0") }
+const parseLeanNatEq = (key: string, lhs: string): bigint => { const st = THEOREMS.find((t) => t.key === key)?.statement ?? ""; const m = new RegExp(lhs.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*=\\s*([0-9]+)").exec(st); return BigInt(m?.[1] ?? "0") }
 const LEAN_PLANCK_MANTISSA = parseLeanNatEq("PhysicalConstant.planck_constant_value", "PhysicalConstant.planck_constant")
 const LEAN_BOLTZMANN_MANTISSA = parseLeanNatEq("PhysicalConstant.boltzmann_constant_value", "PhysicalConstant.boltzmann_constant")
 const LEAN_CRYOSTAT_KELVIN_SCALE = parseLeanNatEq("Cryostat.kelvin_scale_value", "Cryostat.kelvinScale")
@@ -34421,7 +34421,7 @@ const computeVerifyAnyProseInput = (opts: { text?: string, source?: ProseInputSo
   const textSha384 = hex(sha384(utf8(effectiveText)))
   const nonEmpty = effectiveText.trim().length > 0
   const noControlChars = !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(effectiveText)
-  const noHtmlTags = !(/<[a-z/!]/i.test(effectiveText) && /<[^>]+>/.test(effectiveText))
+  const noHtmlTags = !(/<[a-z/!]/i.test(effectiveText) && /<[^<>]+>/.test(effectiveText))
   const openPh = (effectiveText.match(/\u27e6/g) ?? []).length, closePh = (effectiveText.match(/\u27e7/g) ?? []).length
   const balancedPlaceholders = openPh === closePh
   const citedRaw = [...new Set([...(effectiveText.match(/textbook_[a-z0-9_]+/g) ?? []), ...(effectiveText.match(/(?:Qpu|Nist|Iso)\.[A-Za-z0-9_.]+/g) ?? [])])]
@@ -34817,7 +34817,7 @@ export const scanUnharmonicJsCssHtml = (input: { js?: string; css?: string; html
   if (/\bdocument\.write\s*\(|\bnew\s+Function\s*\(|\beval\s*\(\s*[a-zA-Z_$]/.test(js)) jsFindings.push("js-dynamic-exec")
   if (/\b440\s*Hz\b/i.test(js)) jsFindings.push("js-a440-unharmonic")
   if (/\+\s*0\.35\s*\*\s*z\b/.test(js)) jsFindings.push("js-fake-z-oblique")
-  if (/\bwhile\s*\(\s*true\s*\)|setInterval\s*\([^,]+,\s*[01]\s*\)/.test(js)) jsFindings.push("js-busy-spin-loop")
+  if (/\bwhile\s*\(\s*true\s*\)/.test(js) || js.split(/setInterval\s*\(/).slice(1).some((call) => { const comma = call.indexOf(","); return comma > 0 && /^\s*[01]\s*\)/.test(call.slice(comma + 1)) })) jsFindings.push("js-busy-spin-loop")
   if (js.split("\n").some((ln) => !ln.includes("cnsa-downgrade-refused") && /\b(?:md5|sha1)\s*\(|\bRSA-1024\b/i.test(ln))) jsFindings.push("js-legacy-crypto")
   const cssFindings: string[] = []
   if (/!important/i.test(css)) cssFindings.push("css-important-override")

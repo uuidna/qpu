@@ -953,3 +953,17 @@ test('handle rejects unauthenticated 1000-bit test-integer factoring with -32003
   assert.equal([...(out.factors ?? []), ...(out.left ?? [])].reduce((a, b) => a * BigInt(b), 1n), BigInt(TEST_INTEGER_DECIMAL))
   assert.ok(Array.isArray(out.next) && out.next.length >= 6)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a client batch routes each idea on its own words, not on the words most of the batch carries. */
+test('a client batch routes each idea on its own words, not on the words most of the batch carries', () => {
+  const idea = (ratchet: string) => ({ statement: JSON.stringify({ family: ratchet.split('.')[0], gate: `verify:${ratchet.split('.')[0]}`, kind: 'floor', ratchet }) })
+  const r = call('leads', { client: { namespace: 'acme-school', ideas: [idea('paths.dead-strings'), idea('caps.in-facet-folds'), idea('scope.narrated')] } })
+  assert.ok('result' in r)
+  const data = (r.result as { structuredContent: { shared: string[]; rows: { subject: string; status: string; by: string | null }[] } }).structuredContent
+  for (const word of ['family', 'gate', 'kind', 'floor', 'verify', 'ratchet']) assert.ok(data.shared.includes(word), `${word} is carried by the whole batch`)
+  for (const row of data.rows) for (const word of data.shared) assert.ok(!row.subject.split(' ').includes(word), `${word} is not routed on`)
+  assert.ok(data.rows.every((row) => !String(row.by ?? '').includes('cnot_is_an_involution')), 'no idea reaches a theorem through a word the whole batch carries')
+  const one = call('leads', { client: { namespace: 'acme-school', ideas: [idea('paths.dead-strings')] } })
+  assert.ok('result' in one)
+  assert.deepEqual((one.result as { structuredContent: { shared: string[] } }).structuredContent.shared, [], 'a batch under three ideas strips nothing')
+})
