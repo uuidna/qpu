@@ -131,7 +131,7 @@ const toEntry = (collection: string, doc: Doc, replaces?: string): { id: string;
  *  (one program's versions in one folder), its R2 key and its GCS object, and beside the address of its collection and id a pointer to its latest version. */
 const hexPath = documentPath
 /** The RAID's order by profile: Payload, then the profile's database and object store, then binding 0, which always answers. */
-const RAID_ORDER = { cloudflare: ['payload', 'd1', 'r2', 'filesystem'], google: ['payload', 'cloudsql', 'gcs', 'filesystem'], vercel: ['payload', 'filesystem'], local: ['payload', 'filesystem'] } as const
+export const RAID_ORDER = { cloudflare: ['payload', 'd1', 'r2', 'filesystem'], google: ['payload', 'cloudsql', 'gcs', 'filesystem'], vercel: ['payload', 'filesystem'], local: ['payload', 'filesystem'] } as const
 // every file by the address its name ends with (a version, or its pointer with .latest), wherever it lies, the first-four-digit folders included
 const named = (files: Readonly<Record<string, string>>) => Object.entries(files).flatMap(([path, text]) => { const m = /([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(\.latest)?$/.exec(path); return m ? [{ path, text, id: m[1]!, latest: m[2], to: hexPath(m[1]!) + (m[2] ?? '') }] : [] })
 // bit 0: a version's bytes recompute its address, else it is not read
@@ -145,7 +145,7 @@ export const getBinding0 = (collection: string, docs: readonly Doc[] | null, fil
 }
 /** Every copy of every version checked against bit 0, the address its own bytes recompute: per binding the copies verified, missing or differing,
  *  a rebuild from a verified copy for each of the others, and every file not at its middle-part path moved there (textbook_raid_bit_zero_verify). */
-const verifyCopies = (copies: Readonly<Record<string, Readonly<Record<string, string>>>>) => {
+export const verifyCopies = (copies: Readonly<Record<string, Readonly<Record<string, string>>>>) => {
   const by = Object.entries(copies).map(([binding, files]) => { const all = named(files); return { binding, all, at: Object.fromEntries(all.filter((f) => !f.latest).map((f) => [f.id, f.text])) } })
   const ids = [...new Set(by.flatMap((b) => Object.keys(b.at)))], good = (b: (typeof by)[number], id: string) => !!addressed(id, b.at[id]), from = (id: string) => by.find((b) => good(b, id))?.at[id], of = (k: (id: string) => boolean) => ids.filter(k).length
   return {
@@ -159,7 +159,7 @@ const verifyCopies = (copies: Readonly<Record<string, Readonly<Record<string, st
  *  (entries, verified, reallocated = missing, pending = differing) and a status, the RAID failed only when a version no copy holds (refused),
  *  degraded while a binding is missing or differs (rebuildable from a verified copy), so the Payload admin shows each disk's health and the
  *  degraded ones as leads. Pure: the client hands the copies, the admin lists what comes back. */
-const smartHealth = (copies: Readonly<Record<string, Readonly<Record<string, string>>>>) => {
+export const smartHealth = (copies: Readonly<Record<string, Readonly<Record<string, string>>>>) => {
   const v = verifyCopies(copies)
   const disks = Object.entries(v.bindings).map(([binding, b]) => { const entries = b.verified + b.missing + b.differ; return { binding, status: b.missing + b.differ > 0 ? 'degraded' : 'healthy', online: b.verified > 0 || entries === 0, attributes: { entries, verified: b.verified, reallocated: b.missing, pending: b.differ }, health: entries ? Math.round((b.verified / entries) * 100) : 100 } })
   const degraded = disks.filter((d) => d.status !== 'healthy'), status = v.refused.length ? 'failed' : degraded.length ? 'degraded' : 'healthy'

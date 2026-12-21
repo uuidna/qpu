@@ -38,6 +38,10 @@ The six CIPM Mutual Recognition Arrangement regional metrology organizations.
 \[ \mathrm{Nist.cnsa2ApprovedAlgorithms.Nodup} \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L399}
 
+\paragraph{\texttt{Nist.cnsa2\_coordinated\_disclosure\_separates\_spec\_hazards}}
+\[ \mathrm{Nist.cnsa2RequiresDisclosure}\ \mathrm{Nist.cnsa2SpecHazards.length}\ 0\ 0 = \mathrm{true} \land \mathrm{Nist.cnsa2RequiresCoordinatedDisclosure}\ 0\ 0 = \mathrm{false} \land \mathrm{Nist.cnsa2RequiresCoordinatedDisclosure}\ 1\ 0 = \mathrm{true} \land \mathrm{Nist.cnsa2RequiresCoordinatedDisclosure}\ 0\ 1 = \mathrm{true} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L430}
+
 \paragraph{\texttt{Nist.cnsa2\_disclosure\_agencies\_count}}
 \[ \mathrm{Nist.cnsa2DisclosureAgencies.length} = 18 \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L417}
@@ -96,46 +100,46 @@ The six CIPM Mutual Recognition Arrangement regional metrology organizations.
 
 \paragraph{\texttt{Nist.cnsa3\_coin\_patches\_count}}
 \[ \mathrm{Nist.cnsa3CoinPatches.length} = 8 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L444}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L454}
 
 \paragraph{\texttt{Nist.cnsa3\_coin\_patches\_nodup}}
 \[ (\mathrm{List.map}\ \mathrm{Prod.fst}\ \mathrm{Nist.cnsa3CoinPatches})\mathrm{.Nodup} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L445}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L455}
 
 \paragraph{\texttt{Nist.cnsa3\_coin\_register\_faces}}
 \[ \mathrm{Nist.cnsa3CoinQubits} = 32 \cdot 4 - 4 - 2 \land \mathrm{Nist.cnsa3CoinFaces} = 2 \cdot 7 \land \mathrm{Nist.cnsa3SpongeCapacityBits} = 1024 \land \mathrm{Nist.cnsa3StatefulCounters} = 0 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L450}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L460}
 
 \paragraph{\texttt{Nist.cnsa3\_double\_torus\_octant\_alignment}}
 \[ \mathrm{Nist.cnsa3CoinPatches.length} = \mathrm{Nist.cnsa2DoubleTorusOctants} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L453}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L463}
 
 \paragraph{\texttt{Nist.cnsa3\_grover\_256\_restored}}
 \[ \mathrm{Nist.cnsa3KeyBits} / 2 = \mathrm{Nist.cnsa3GroverFloorBits} \land \mathrm{Nist.cnsa3GroverFloorBits} = 2 \cdot \mathrm{Nist.cnsa2Aes256GroverBits} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L448}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L458}
 
 \paragraph{\texttt{Nist.cnsa3\_patches\_all\_cnsa2\_spec\_hazards}}
 \[ (\mathrm{Nist.cnsa2SpecHazards.all}\ \lambda \ h \mapsto (\mathrm{List.map}\ \mathrm{Prod.snd}\ \mathrm{Nist.cnsa3CoinPatches})\mathrm{.contains}\ h) = \mathrm{true} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L446}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L456}
 
 \paragraph{\texttt{Nist.cnsa3\_verified\_clean\_of\_cnsa2\_vulns}}
 \[ \mathrm{Nist.cnsa3ResidualCnsa2Vulns} = 0 \land \mathrm{Nist.cnsa3CoinPatches.length} = 8 \land \mathrm{Nist.cnsa3CoinPatches.length} = \mathrm{Nist.cnsa2ApprovedAlgorithms.length} \land (\mathrm{Nist.cnsa2SpecHazards.all}\ \lambda \ h \mapsto (\mathrm{List.map}\ \mathrm{Prod.snd}\ \mathrm{Nist.cnsa3CoinPatches})\mathrm{.contains}\ h) = \mathrm{true} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L463}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L473}
 
 \paragraph{\texttt{Nist.codata\_site\_hosts\_complete}}
 All 8 https://codata.org ecosystem hosts are distinct and complete.
 \[ \mathrm{Nist.codataSiteHosts.length} = 8 \land \mathrm{Nist.codataSiteHosts.Nodup} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L847}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L857}
 
 \paragraph{\texttt{Nist.codata\_site\_paths\_complete}}
 All 63 https://codata.org portal paths are distinct and complete.
 \[ \mathrm{Nist.codataSitePaths.length} = 63 \land \mathrm{Nist.codataSitePaths.Nodup} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L843}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L853}
 
 \paragraph{\texttt{Nist.codata\_wp\_and\_sitemaps\_complete}}
 All 13 https://codata.org WP REST API types and 4 Yoast sitemap shards are distinct and complete.
 \[ \mathrm{Nist.codataWpTypes.length} = 13 \land \mathrm{Nist.codataSitemapShards.length} = 4 \land \mathrm{Nist.codataWpTypes.Nodup} \land \mathrm{Nist.codataSitemapShards.Nodup} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L851}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L861}
 
 \paragraph{\texttt{Nist.compliance\_goals\_count}}
 The four compliance and traceability goals served by the global crosswalk.
@@ -154,35 +158,35 @@ The seven NIST education programs (including NEST-R and Classroom).
 
 \paragraph{\texttt{Nist.fips140\_3\_cast\_and\_pct\_complete}}
 \[ \mathrm{Nist.fips140\_3CastAlgorithms.length} = 16 \land \mathrm{Nist.fips140\_3CastAlgorithms.Nodup} \land \mathrm{Nist.fips140\_3PctAlgorithms.length} = 6 \land \mathrm{Nist.fips140\_3PctAlgorithms.Nodup} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L591}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L601}
 
 \paragraph{\texttt{Nist.fips140\_3\_entropy\_health\_bounds}}
 \[ \mathrm{Nist.fips140\_3RctCutoff}\ 1\ 20 = 21 \land \mathrm{Nist.fips140\_3RctCutoff}\ 8\ 40 = 6 \land \mathrm{Nist.fips140\_3AptWindow} = 512 \land \mathrm{Nist.fips140\_3DrbgReseedLimit} = 2 ^{48} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L595}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L605}
 
 \paragraph{\texttt{Nist.fips140\_3\_fsm\_blocks\_crypto\_outside\_approved}}
 \[ \mathrm{Nist.fips140\_3FsmStates.length} = 6 \land \mathrm{Nist.fips140\_3FsmStates.Nodup} \land \mathrm{Nist.fips140\_3CryptoAllowed} "\mathrm{OPERATIONAL\_APPROVED}" = \mathrm{true} \land \mathrm{Nist.fips140\_3CryptoAllowed} "\mathrm{POWER\_OFF}" = \mathrm{false} \land \mathrm{Nist.fips140\_3CryptoAllowed} "\mathrm{POWER\_ON\_SELF\_TEST}" = \mathrm{false} \land \mathrm{Nist.fips140\_3CryptoAllowed} "\mathrm{OPERATIONAL\_NON\_APPROVED}" = \mathrm{false} \land \mathrm{Nist.fips140\_3CryptoAllowed} "\mathrm{CRITICAL\_ERROR}" = \mathrm{false} \land \mathrm{Nist.fips140\_3CryptoAllowed} "\mathrm{ZEROIZED}" = \mathrm{false} \land \mathrm{Nist.fips140\_3ValidTransition} "\mathrm{CRITICAL\_ERROR}" "\mathrm{OPERATIONAL\_APPROVED}" = \mathrm{false} \land \mathrm{Nist.fips140\_3ValidTransition} "\mathrm{ZEROIZED}" "\mathrm{OPERATIONAL\_APPROVED}" = \mathrm{false} \land \mathrm{Nist.fips140\_3ValidTransition} "\mathrm{POWER\_OFF}" "\mathrm{OPERATIONAL\_APPROVED}" = \mathrm{false} \land \mathrm{Nist.fips140\_3ValidTransition} "\mathrm{POWER\_ON\_SELF\_TEST}" "\mathrm{OPERATIONAL\_APPROVED}" = \mathrm{true} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L578}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L588}
 
 \paragraph{\texttt{Nist.fips140\_3\_nv\_backends\_honest}}
 \[ \mathrm{Nist.fips140\_3NvBackends.length} = 5 \land (\mathrm{List.map}\ \mathrm{Prod.fst}\ \mathrm{Nist.fips140\_3NvBackends})\mathrm{.Nodup} \land (\mathrm{List.filter} (\lambda \ p \mapsto \mathrm{p.2}) \mathrm{Nist.fips140\_3NvBackends})\mathrm{.length} = 3 \land (\mathrm{List.filter} (\lambda \ p \mapsto \neg \mathrm{p.2}) \mathrm{Nist.fips140\_3NvBackends})\mathrm{.length} = 2 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L605}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L615}
 
 \paragraph{\texttt{Nist.fips140\_3\_nv\_counter\_monotone\_invariants}}
 \[ \mathrm{Nist.fips140\_3NvCounterCanSign}\ 0\ 0\ 32 = \mathrm{true} \land \mathrm{Nist.fips140\_3NvCounterCanSign}\ 31\ 0\ 32 = \mathrm{true} \land \mathrm{Nist.fips140\_3NvCounterCanSign}\ 32\ 0\ 32 = \mathrm{false} \land \mathrm{Nist.fips140\_3NvCounterCanSign}\ 4\ 5\ 32 = \mathrm{false} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L599}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L609}
 
 \paragraph{\texttt{Nist.fips140\_3\_security\_areas\_complete}}
 \[ \mathrm{Nist.fips140\_3SecurityAreas.length} = 11 \land \mathrm{Nist.fips140\_3SecurityAreas.Nodup} \land \mathrm{Nist.fips140\_3Roles.length} = 4 \land \mathrm{Nist.fips140\_3Roles.Nodup} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L574}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L584}
 
 \paragraph{\texttt{Nist.full\_site\_hosts\_complete}}
 \[ \mathrm{Nist.fullSiteHosts.length} = 20 \land \mathrm{Nist.fullSiteHosts.Nodup} \land \mathrm{Nist.siteHosts.length} \le \mathrm{Nist.fullSiteHosts.length} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L734}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L744}
 
 \paragraph{\texttt{Nist.full\_site\_paths\_complete}}
 \[ \mathrm{Nist.fullSitePaths.length} = 88 \land \mathrm{Nist.fullSitePaths.Nodup} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L731}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L741}
 
 \paragraph{\texttt{Nist.global\_cyber\_frameworks\_count}}
 The fifteen cybersecurity, AI governance, and privacy frameworks in the global crosswalk.
@@ -206,7 +210,7 @@ A cross-verification meet verified by both doors cannot exceed the minimum verif
 
 \paragraph{\texttt{Nist.lab\_disciplines\_complete}}
 \[ \mathrm{Nist.labDisciplines.length} = 12 \land (\mathrm{List.map}\ \mathrm{Prod.fst}\ \mathrm{Nist.labDisciplines})\mathrm{.Nodup} \land \mathrm{Nist.labDisciplines.length} \le \mathrm{Nist.installedPluginSuiteCount} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L610}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L620}
 
 \paragraph{\texttt{Nist.laboratories\_count}}
 The six NIST research laboratories (CTL, EL, ITL, MML, NCNR, PML).
@@ -220,11 +224,11 @@ The five NIST major programs (Baldrige, CHIPS, MEP, OAM, NCCoE).
 
 \paragraph{\texttt{Nist.nist\_acvp\_approved\_hashes\_complete}}
 \[ \mathrm{Nist.nistApprovedHashesPinned} = \mathrm{Nist.nistApprovedHashesCount} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L468}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L478}
 
 \paragraph{\texttt{Nist.nist\_acvp\_cnsa\_vectors\_complete}}
 \[ \mathrm{Nist.nistApprovedHashesPinned} = 12 \land \mathrm{Nist.nistHmacSuitesPinned} = 5 \land \mathrm{Nist.nistAcvpPinnedFiles} \ge 50 \land \mathrm{Nist.nistAcvpCrossModePairs} = 8 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L471}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L481}
 
 \paragraph{\texttt{Nist.nist\_catalog\_offerings\_count}}
 Total NIST complete-catalog offerings (7 pillars + 27 topics + 7 education + 10 NIST domains = 51).
@@ -258,7 +262,7 @@ Each of the eleven mirrored NIST hosts is covered by the sixteen live registries
 
 \paragraph{\texttt{Nist.sitemap\_unbounded\_capacity}}
 \[ \mathrm{Nist.sitemapShardCount} = 55 \land \mathrm{Nist.sitemapUrlsPerShard} = 2000 \land \mathrm{Nist.sitemapShardCount} \cdot \mathrm{Nist.sitemapUrlsPerShard} = 110000 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L738}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L748}
 
 \paragraph{\texttt{Nist.topics\_count}}
 All 27 official topics on https://www.nist.gov/topics.

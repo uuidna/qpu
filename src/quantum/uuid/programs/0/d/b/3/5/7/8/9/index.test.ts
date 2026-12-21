@@ -199,6 +199,40 @@ test('each test file a package script names is a step of its own kept under the 
   } finally { rmSync(repo, { recursive: true, force: true }) }
 })
 
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a run of next leaves the context a hook was handed as it found it, so the hook before a push reads a push started by hand as carrying none and the commit's own as the commit's. */
+test("a run of next leaves the context a hook was handed as it found it, so the hook before a push reads a push started by hand as carrying none and the commit's own as the commit's", async () => {
+  const repo = mkdtempSync(join(tmpdir(), 'qpu-context-test-'))
+  const { GIT_DIR: _d, GIT_INDEX_FILE: _i, GIT_WORK_TREE: _w, ...env } = process.env
+  const git = (...a: string[]) => execFileSync('git', a, { cwd: repo, env, encoding: 'utf8' })
+  const files: Record<string, string> = {
+    'package.json': JSON.stringify({ type: 'module', scripts: { test: 'node --test "t/**/*_test.ts"' } }),
+    'a.ts': 'export const a = 1\n',
+    't/a_test.ts': "import { test } from 'node:test'\nimport assert from 'node:assert/strict'\nimport { a } from '../a.ts'\ntest('a', () => assert.equal(a, 1))\n",
+    'README.md': 'text\n<!-- hardware -->\nissued 1\n',
+    '.gitignore': '.qpu/\n',
+  }
+  // the context this test's own process was handed, and the test context a child test must not report to, are put back as they were
+  const handed = process.env.QPU_CONTEXT, context = process.env.NODE_TEST_CONTEXT
+  const run = async (given: string | undefined) => {
+    if (given === undefined) delete process.env.QPU_CONTEXT; else process.env.QPU_CONTEXT = given
+    const r = await runNext({ cwd: repo, only: ['test'] })
+    return { red: r.red, ran: r.steps.some((s) => s.status === 'green'), left: process.env.QPU_CONTEXT }
+  }
+  try {
+    delete process.env.NODE_TEST_CONTEXT
+    git('init', '-q'); git('config', 'user.email', 'context@example.invalid'); git('config', 'user.name', 'context'); git('config', 'commit.gpgsign', 'false')
+    for (const [f, t] of Object.entries(files)) { mkdirSync(join(repo, f, '..'), { recursive: true }); writeFileSync(join(repo, f), t) }
+    git('add', '.'); git('commit', '-q', '-m', 'first')
+    assert.deepEqual(await run(undefined), { red: 0, ran: true, left: undefined }, 'a push started by hand carries no context, and a green step of the gate hands it none')
+    const given = uuid("the commit's context")
+    assert.deepEqual(await run(given), { red: 0, ran: true, left: given }, "the commit's context is the one the hook was handed, not a step's receipt")
+  } finally {
+    if (handed === undefined) delete process.env.QPU_CONTEXT; else process.env.QPU_CONTEXT = handed
+    if (context !== undefined) process.env.NODE_TEST_CONTEXT = context
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a failure's FIX lines are read as door calls only, each once, and nothing else is taken as a fix. */
 test("a failure's FIX lines are read as door calls only, each once, and nothing else is taken as a fix", async () => {
   const { fixesIn } = await import('./index.ts')

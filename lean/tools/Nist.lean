@@ -226,6 +226,7 @@ private def crossVerifyUrl (dom : String) : String :=
     , ``Nist.cnsa2_symmetric_hash_bounds
     , ``Nist.cnsa2_double_torus_clay_closure
     , ``Nist.cnsa2_is_approved_decide
+    , ``Nist.cnsa2_coordinated_disclosure_separates_spec_hazards
     , ``Nist.cnsa3_verified_clean_of_cnsa2_vulns
     , ``Nist.nist_acvp_approved_hashes_complete
     , ``Nist.nist_acvp_cnsa_vectors_complete ] do
@@ -471,7 +472,8 @@ private def crossVerifyUrl (dom : String) : String :=
     , "Nist.cnsa2_disclosure_agencies_nodup"
     , "Nist.cnsa2_disclosure_min_sla_hours"
     , "Nist.cnsa2_disclosure_required_on_spec_hazards"
-    , "Nist.cnsa2_disclosure_clear_only_when_zero" ]
+    , "Nist.cnsa2_disclosure_clear_only_when_zero"
+    , "Nist.cnsa2_coordinated_disclosure_separates_spec_hazards" ]
   let cnsa2Bounds := Json.mkObj
     [ ("mlKem1024Pk", .num cnsa2MlKem1024Pk)
     , ("mlKem1024Ct", .num cnsa2MlKem1024Ct)

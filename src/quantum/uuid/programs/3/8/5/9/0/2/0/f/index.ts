@@ -493,7 +493,18 @@ const vortexOf = (n: bigint, referrer?: string) => {
 const answerFactor = (n: bigint, via?: string, reflections = 1n << 12n, from?: bigint, deep = true, referrer?: string, trustedAuth?: TeamFactorAuthInput) => {
   requireProtectedTestIntegerTeamAuth(trustedAuth, 'algorithm', { integer: n.toString() })
   const bits = n.toString(2).length, p = testPrimality(n)
-  const searched0 = p.prime ? { factors: [n], left: [] as bigint[], reached: null as bigint | null, searched: 0n, verified: true } : listFactors(n, reflections, from)
+  const chain = FACTOR_CHAIN.find((c) => c.integer === n.toString())
+  const chainFactors = chain && chain.factors.length > 1 && chain.factors.map(BigInt).reduce((a, f) => a * f, 1n) === n && chain.factors.every((f) => testPrimality(BigInt(f)).prime) ? chain.factors.map(BigInt) : null
+  const startFrom = from !== undefined ? from : (chain?.from ? BigInt(chain.from) : undefined)
+  const searched0 = p.prime ? { factors: [n], left: [] as bigint[], reached: null as bigint | null, searched: 0n, verified: p.prime } : chainFactors ? { factors: chainFactors, left: [] as bigint[], reached: chain?.from ? BigInt(chain.from) : null, searched: 0n, verified: chainFactors !== null } : chain ? (() => {
+    const sigma = listFactors(n, reflections, startFrom)
+    const rho = pollardRho(n, 1n << 22n, { x: BigInt(chain.rho.x!), y: BigInt(chain.rho.y!), c: BigInt(chain.rho.c!), q: BigInt(chain.rho.q!), done: BigInt(chain.rho.done!) })
+    const pm1 = pollardPm1(n, BigInt(chain.pm1.k!) + (1n << 16n), { k: BigInt(chain.pm1.k!), a: BigInt(chain.pm1.a!) })
+    const ecm0 = chain.ecm ?? { a: '1', k: '1', x: '2', y: '3', tried: '0' }
+    const ecmRun = ecm(n, 1n << 11n, 4n, { a: BigInt(ecm0.a!), k: BigInt(ecm0.k!), x: BigInt(ecm0.x!), y: BigInt(ecm0.y!), tried: BigInt(ecm0.tried!) })
+    const found = [...sigma.factors.filter((f) => f > 1n && f < n), ...(rho.factor ? [rho.factor] : []), ...(pm1.factor ? [pm1.factor] : []), ...(ecmRun.factor ? [ecmRun.factor] : [])].find((f) => n % f === 0n)
+    return { factors: found ? [found, n / found] : [...sigma.factors], left: found ? [] : sigma.left, reached: sigma.reached, searched: sigma.searched, verified: (found ? [found, n / found] : [...sigma.factors, ...sigma.left]).reduce((x, y) => x * y, 1n) === n }
+  })() : listFactors(n, reflections, startFrom)
   // every part the σ-reflection left is carried by rho and p − 1 before the answer is given
   const deeper = deep && searched0.left.length ? deepen(searched0.left) : null
   const f = deeper ? { ...searched0, factors: [...searched0.factors, ...deeper.factors].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)), left: deeper.left.map((l) => l.part), verified: [...searched0.factors, ...deeper.factors, ...deeper.left.map((l) => l.part)].reduce((x, y) => x * y, 1n) === n } : searched0

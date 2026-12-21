@@ -57,6 +57,9 @@ export const buildReleaseNotes = (input: {
   siteOrigin?: string
   zenodo: Record<string, any>
   commits?: readonly string[]
+  cnsaUpgrade?: { cnsa2VulnerabilitiesFixed: number; cnsa2VulnerabilitiesRemaining: number; cnsa3Standard: string; coinCoilPatchesVerified: number; coinCoilPatchesTotal: number; cnsa2AuditUuid: string; cnsa3AuditUuid: string; externalNsaOrNistAdoptionHeld: false }
+  reports?: readonly { partnerType: string; reportedRecipientsCount: number; omittedCount: number; originalSealUuid: string; patchReceiptUuid: string; psgInfoLinks?: readonly string[] }[]
+  patches?: readonly { patchId: string; badgeId: string; originalSealUuid: string; patchReceiptUuid: string; cnsaSuite: string; verified: boolean }[]
 }): string => {
   const host = (input.siteOrigin ?? 'https://qpu.uuidna.com').replace(/\/$/, '')
   const repo = `https://github.com/${RELEASE_REPOSITORY}`
@@ -99,6 +102,9 @@ export const buildReleaseNotes = (input: {
     }
     return `- ${line}`
   })
+  const reportRows = (input.reports ?? []).map((r) => { const pUrl = r.psgInfoLinks?.[0] ?? ""; return ["|", "`" + r.partnerType + "`", "|", String(r.reportedRecipientsCount), "|", String(r.omittedCount), "|", "`" + r.originalSealUuid + "`", "|", "`" + r.patchReceiptUuid + "`", "|", pUrl ? `[${pUrl}](${pUrl})` : "", "|"].join(" ") })
+  const patchRows = (input.patches ?? []).map((p) => ["|", "`" + p.patchId + "`", "|", "`" + p.badgeId + "`", "|", "`" + p.originalSealUuid + "`", "|", "`" + p.patchReceiptUuid + "`", "|", "`" + p.cnsaSuite + "`", "|", String(p.verified), "|"].join(" "))
+  const cnsaLines = input.cnsaUpgrade ? ["", "## CNSA-2.0 CNSA-3.0 CoinCoil PQC", `- cnsa2: fixed=${input.cnsaUpgrade.cnsa2VulnerabilitiesFixed} remaining=${input.cnsaUpgrade.cnsa2VulnerabilitiesRemaining} audit=\`${input.cnsaUpgrade.cnsa2AuditUuid}\``, `- cnsa3: standard=\`${input.cnsaUpgrade.cnsa3Standard}\` coinCoilPatches=${input.cnsaUpgrade.coinCoilPatchesVerified}/${input.cnsaUpgrade.coinCoilPatchesTotal} audit=\`${input.cnsaUpgrade.cnsa3AuditUuid}\` externalNsaOrNistAdoptionHeld=${input.cnsaUpgrade.externalNsaOrNistAdoptionHeld}`] : []
 
   const row = (k: string, u: string) => ['|', k, '|', `[${u}](${u})`, '|'].join(' ')
   const surfaceRows: readonly (readonly [string, string])[] = [
@@ -113,6 +119,11 @@ export const buildReleaseNotes = (input: {
     ['cnsa-self-audit', `${host}/api/globals/catalog?view=cnsa-self-audit`],
     ['clay-1000bit-fill-gaps', `${host}/api/globals/clay-1000bit?view=fill-gaps`],
     ['clay-1000bit-cmi-google', `${host}/api/globals/clay-1000bit?view=cmi-google`],
+    ["policy-badge-partner-report", `${host}/api/globals/catalog?view=policy-badge-partner-report`],
+    ["trinities-per-type", `${host}/api/globals/catalog?view=trinities-per-type`],
+    ["grpc-transport", `${host}/api/globals/catalog?view=grpc-transport`],
+    ["cnsa-3-coins", `${host}/api/globals/catalog?view=cnsa-3-coins`],
+    ["cnsa-3-audit", `${host}/api/globals/catalog?view=cnsa-3-audit`],
     ['github-release', `${repo}/releases/tag/${input.tag}`],
     ['lean-tree', `${repo}/tree/${input.tag}/lean`],
     ['npm', npmUrl],
@@ -133,6 +144,9 @@ export const buildReleaseNotes = (input: {
     ...(receiptRows.length ? ['', '## Cryptographic Receipts', '| key | value | evidence |', '| --- | --- | --- |', ...receiptRows] : []),
     ...(extLinks.length ? ['', '## External Evidence Links', ...extLinks] : []),
     ...(refs.length ? ['', '## Normative References', ...refs.map((r: string) => `- ${r}`)] : []),
+    ...cnsaLines,
+    ...(reportRows.length ? ["", "## Reports", ["partnerType", "reported", "omitted", "originalSeal", "patchReceipt", "psgInfo"].join(" | "), new Array(6).fill("-".repeat(3)).join(" | "), ...reportRows] : []),
+    ...(patchRows.length ? ["", "## Patches", ["patchId", "badge", "originalSeal", "patchReceipt", "suite", "verified"].join(" | "), new Array(6).fill("-".repeat(3)).join(" | "), ...patchRows] : []),
     ...(commits.length ? ['', '## Changelog', ...commits] : []),
     '',
   ].join('\n')

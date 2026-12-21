@@ -256,6 +256,8 @@ const imagine = defineTool('flow', {
       if (a.siteAutomation !== undefined) return catalogNist({ siteAutomation: a.siteAutomation }) as never
       if (a.next !== undefined) return catalogNist({ next: a.next }) as never
       if (a.challengeCheckout !== undefined) return catalogNist({ challengeCheckout: a.challengeCheckout }) as never
+      // the asks the products program answers by name through extraAsked (catalogNist): forwarded as asked, none dropped at the door
+      for (const key of ['academyLabsHardware', 'contextCollapse', 'eurLexAdapter', 'grpcTransport', 'humanDesignNist', 'payloadBlocksAchievements', 'policyBadgePartnerReport', 'publishReadiness', 'theoremRdSeoCulture', 'trinitiesPerType', 'waveLeadsBulk'] as const) { const asked = (a as Record<string, unknown>)[key]; if (asked !== undefined) return catalogNist({ [key]: asked } as Parameters<typeof catalogNist>[0]) as never }
       if (a.movieHarmonics !== undefined) return catalogNist({ movieHarmonics: a.movieHarmonics }) as never
       if (a.everydayFrontend !== undefined) return catalogNist({ everydayFrontend: a.everydayFrontend }) as never
       if (a.modernWebGuidance !== undefined) return catalogNist({ modernWebGuidance: a.modernWebGuidance }) as never
@@ -269,7 +271,7 @@ const imagine = defineTool('flow', {
       if (a.tools !== undefined) return catalogMcpTools(ctx.examples, typeof a.tools === 'string' ? a.tools : undefined, a.page === undefined ? undefined : Number(a.page), a.limit === undefined ? undefined : Number(a.limit)) as never
       return (isObj(a.order) ? catalogOrder(ctx.examples, a.order) : typeof a.seeds === 'string' ? catalogSeeds(ctx.examples, a.seeds, a.page === undefined ? undefined : Number(a.page), a.limit === undefined ? undefined : Number(a.limit)) : catalogProduct(ctx.examples, String(a.product))) as never
     }
-    if (args.llm !== undefined) return integerLlm(args.llm === true ? '' : args.llm) as never
+    if (args.llm !== undefined) return { ...integerLlm(args.llm === true ? '' : args.llm), llmMode: 'strict-lite-movie-router' as const, movieRouter: { script: 'https://qpu.psg.bg/movie.js', inlineDocsKey: '@qpu-movie-inline-docs', polygraph: 'https://qpu.psg.bg/polygraph', pixelScan: 'https://qpu.psg.bg/movie/pixel-scan', raidCert: 'https://qpu.psg.bg/raid/movie-cert', nis2: 'https://qpu.psg.bg/nis2', canvasId: 'qpu-bg-movie', lite: true as const, challengeCta: { id: 'movie-cnsa-flaw-hunt', action: 'audit-movie-cnsa-flaws', suite: 'CNSA-2.0', target: 'https://qpu.psg.bg/movie.js', auditUrl: 'https://qpu.psg.bg/api/globals/catalog?view=hardware-polygraph', cnsaAuditUrl: 'https://qpu.psg.bg/api/globals/catalog?view=movie-raid-cert', mcpCall: { tool: 'e2e', arguments: { audit: ['hardware-movie-polygraph', 'movie-host-cert-raid-signing', 'movie-pixel-fusion-scan'] } } } } } as never
     if (args.next === true) { const clay = ctx.call('clay', {}) as { relations?: { name: string; statement: string; holds: boolean; sides: { value: number }[]; theorems: { theorem: string; proof: string }[] }[] }; return imagineClayNext(clay.relations ?? []) as never }
     if (args.all === true) return allAsUuid(ctx.leads)
     if (args.clay === true || isObj(args.clay)) return claySession(ctx.leads, args.clay === true ? true : args.clay as { session?: unknown; microdata?: unknown }) as never

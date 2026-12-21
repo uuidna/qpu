@@ -58,7 +58,7 @@
     "QPU_CNSA2_CMI_SUPERPOSITION_SAFE": "no-1000bit-prime-exposure-uuid-coins-coils",
     "QPU_BEACON_EXPONENTIAL_PRICING": "beacon-and-cnsa-version-exponential-drop",
     "QPU_CONSORTIUM_FULL_PACKAGE_DUTY": "nist-choice-qpu-delivers-for-psg-bg",
-    "QPU_VULNERABILITY_REPORT_VIA_PSG_BG": "private-psg-bg-embargo-zero-advance-exposure"
+    "QPU_VULNERABILITY_REPORT_VIA_PSG_BG": "private-psg-bg-lawful-coordinated-zero-advance-exposure"
   },
   "params": {
     "backend": "https://qpu.uuidna.com",
@@ -79,7 +79,7 @@
     "cnsa2CmiSuperpositionSafe": "no-1000bit-prime-exposure-uuid-coins-coils",
     "beaconExponentialPricing": "beacon-and-cnsa-version-exponential-drop",
     "consortiumFrameworkDuty": "nist-choice-qpu-delivers-for-psg-bg",
-    "vulnerabilityReportingViaPsgBg": "private-psg-bg-embargo-zero-advance-exposure",
+    "vulnerabilityReportingViaPsgBg": "private-psg-bg-lawful-coordinated-zero-advance-exposure",
     "selfFold": [
       "psg",
       "qpu"
@@ -179,10 +179,10 @@
     "method": "cheap-o1-seal-sha384",
     "theorem": "textbook_cheap_gates",
     "registerQubits": 122,
-    "address": "f0415e63-20f6-2283-84a1-7d4dd3afa92c",
-    "handle": "f0415e63",
+    "address": "c7826214-90cd-2e96-8016-02c4c6f1aca6",
+    "handle": "c7826214",
     "sealed": true,
-    "sha384": "5eda2fb78b9de8b04410836d48bae56e727679bbca6766f5a628bae5746b72ac03a1bd466a9fa0d5b844b1229492fa98",
+    "sha384": "6854f4cf4a08a1b8563b5df72d9eff25e56fda33dee3433a327c82f2782485d63572aa07b829e3879354a5fbd3d0e349",
     "groverBits": 192,
     "defenderLlmTokens": 0,
     "defenderDbQueries": 0,

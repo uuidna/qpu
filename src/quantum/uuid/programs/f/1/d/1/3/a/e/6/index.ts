@@ -792,27 +792,30 @@ const PARTIAL_DIFF_IGNORED_VIOLATIONS = new Set(['missing-layer-ui-sdk-first', '
 
 /** Realtime git-diff gate enforcing strict shadcn x ui-sdk across UI files and patches before commit or apply. */
 export const auditStagedShadcnDiff = (diff: string) => {
-  const addedByFile = new Map<string, string[]>()
+  // each hunk's added lines are audited on their own: lines of two hunks are not adjacent in the file, so joining them would read a
+  // structure the file does not have (an element opened in one hunk and closed by unchanged lines would run on into the next hunk)
+  const addedByFile = new Map<string, string[][]>()
   let current = ''
   for (const line of String(diff ?? '').split('\n')) {
     if (line.startsWith('+++ b/')) { current = line.slice(6).trim(); continue }
     if (line.startsWith('+++ ')) { current = ''; continue }
     if (!current || line.startsWith('--- ')) continue
+    if (line.startsWith('@@')) { addedByFile.set(current, [...(addedByFile.get(current) ?? []), []]); continue }
     if (line.startsWith('+')) {
-      const list = addedByFile.get(current) ?? []
-      list.push(line.slice(1))
-      addedByFile.set(current, list)
+      const hunks = addedByFile.get(current) ?? [[]]
+      hunks[hunks.length - 1]!.push(line.slice(1))
+      addedByFile.set(current, hunks)
     }
   }
   const checkedFiles: string[] = []
   const violations: string[] = []
-  for (const [file, lines] of addedByFile.entries()) {
+  for (const [file, hunks] of addedByFile.entries()) {
     if (!UI_SURFACE_FILE_RE.test(file)) continue
     if (/\.(?:test|spec)\./.test(file) || file.startsWith('docs/dist/') || file.endsWith('shadcn/create/index.ts')) continue
     checkedFiles.push(file)
     const mode = file.endsWith('.tsx') || file.endsWith('.jsx') ? 'tsx' : 'html'
-    const res = auditZeroManualOverrides(lines.join('\n'), { mode, base: 'ui-sdk' })
-    for (const v of res.violations) {
+    const found = new Set(hunks.filter((h) => h.length).flatMap((h) => auditZeroManualOverrides(h.join('\n'), { mode, base: 'ui-sdk' }).violations))
+    for (const v of found) {
       if (!PARTIAL_DIFF_IGNORED_VIOLATIONS.has(v)) violations.push(`${file}: ${v}`)
     }
   }

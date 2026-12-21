@@ -11,6 +11,19 @@ on:
 permissions:
   contents: read
 jobs:
+  # the release, once every gate has passed on main: a run the repository token started, as land starts this one, fires no workflow_run,
+  # so the gate dispatches publish itself; release.yml reads whether deploy has passed on this tree too, and the gate that ends second releases
+  publish:
+    needs: [gates, prover, lake-build, build, test, slh, ldt, vectors, external-coverage]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref main -f allow_noop=true
   # from alpine: every gate in qpu's one environment, the image alpine/Dockerfile builds (Lean from source on musl,
   # Node 26, pnpm), so a branch is verified whatever the pushing session could run. One build per branch and event: a
   # newer head waits for the running one, which finishes and fills the layer cache, instead of cancelling it.

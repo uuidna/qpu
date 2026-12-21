@@ -1,6 +1,6 @@
 // The qpu Worker: the receipts streaming at /api/receipts through serveReceipts, MCP at /, /mcp or /api/mcp through serveMcp, harmonized Payload/VitePress/Google/Pipeline SDK at /api/* through serveSdk, autonomous scheduled edge self-audit, VitePress static assets, and the mail of its address through deliverMail: Email Routing hands it here and it is posted to the room the recipient names. Every answer leaves with the headers of Config.securityHeaders.
 import { SECURITY_HEADERS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
-import { BACKEND_ORIGIN, FRONTEND_ORIGIN, GITHUB_FORENSICS_FALLBACK } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
+import { BACKEND_HOST, BACKEND_ORIGIN, FRONTEND_ORIGIN, GITHUB_FORENSICS_FALLBACK } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import type { CloudflareWorkerEnv } from '../../../../../../../../sdk/schema/index.ts'
 import type { MailboxNamespace } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import type { ProverNamespace } from '../../../../../../../../6/a/b/e/3/a/d/f/index.ts'
@@ -92,7 +92,7 @@ const isEdgeCacheableGet = (request: Request, path: string): boolean => {
   if (path === '/api/globals/catalog') {
     const u = new URL(request.url)
     const view = u.searchParams.get('view')
-    if (view === 'admin' || view === 'psg-compliance' || view === 'qos' || view === 'sla-audit' || view === 'agency-reports' || view === 'agency-teams' || view === 'agency-partnerships' || view === 'auto-answer' || view === 'law-enforcement' || view === 'global-cooperation-grants' || view === 'web-attack-sanity' || view === 'truth-walk' || view === 'quantum-self-governance' || view === 'os-management' || view === 'cad-benchmarks' || view === 'legal-protection' || view === 'seo-external-coverage' || view === 'movie-coin-coil' || view === 'goal-priority' || view === 'realtime-og' || view === 'split-architecture' || view === 'zenodo-claims' || view === 'forensics-entropy' || view === 'forensics-witnesses' || view === 'unreal-cad' || view === 'cloudflare-stress' || view === 'coordinated-release-sync' || view === 'agency-report-complete' || view === 'energy-benchmark' || view === 'terminal-gaps' || view === 'bit-plasma' || view === 'strict-shadcn-realtime' || view === 'nested-answers' || view === 'seo-slug-meaning' || view === 'gh-cloudflare' || view === 'utility-entropy-bill' || view === 'frontend-sanity' || view === 'context-compact' || view === 'site-automation' || view === 'next' || view === 'challenge-checkout' || (view === 'og' && u.searchParams.get('realtime') === 'true')) return false
+    if (view === 'admin' || view === 'psg-compliance' || view === 'qos' || view === 'sla-audit' || view === 'agency-reports' || view === 'agency-teams' || view === 'agency-partnerships' || view === 'auto-answer' || view === 'law-enforcement' || view === 'global-cooperation-grants' || view === 'web-attack-sanity' || view === 'truth-walk' || view === 'quantum-self-governance' || view === 'os-management' || view === 'cad-benchmarks' || view === 'legal-protection' || view === 'seo-external-coverage' || view === 'movie-coin-coil' || view === 'goal-priority' || view === 'realtime-og' || view === 'split-architecture' || view === 'zenodo-claims' || view === 'forensics-entropy' || view === 'forensics-witnesses' || view === 'unreal-cad' || view === 'cloudflare-stress' || view === 'nist-term-stress' || view === 'nist-criminology' || view === 'telecom-bank-cnsa' || view === 'animation-stress' || view === 'blockchain-raid' || view === 'client-perspective' || view === 'glagolitic-streams' || view === 'court-closing' || view === 'human-design-10d' || view === "api-raid" || view === "ai-bill-estimate" || view === "security-stamp" || view === "object-presentation" || view === "color-violations" || view === "movie-raid-cert" || view === "movie-pixel-scan" || view === "prose-verify" || view === "a432-price-cert" || view === "og-1000b-seo" || view === "nis2-directive" || view === "hardware-polygraph" || view === "psg-proof-mirror" || view === "site-builder-product" || view === "nist-iaao-academic" || view === "utilities-via-products" || view === "quantum-watch-hardware" || view === "publish-readiness" || view === "wave-leads-bulk" || view === "academy-labs-hardware" || view === "context-collapse" || view === "eurlex-adapter" || view === "payload-blocks-achievements" || view === "human-design-nist" || view === "theorem-rd-seo-culture" || view === "grpc-transport" || view === "trinities-per-type" || view === "policy-badge-partner-report" || view === 'coordinated-release-sync' || view === 'agency-report-complete' || view === 'energy-benchmark' || view === 'terminal-gaps' || view === 'bit-plasma' || view === 'strict-shadcn-realtime' || view === 'nested-answers' || view === 'seo-slug-meaning' || view === 'gh-cloudflare' || view === 'utility-entropy-bill' || view === 'frontend-sanity' || view === 'context-compact' || view === 'site-automation' || view === 'next' || view === 'challenge-checkout' || (view === 'og' && u.searchParams.get('realtime') === 'true')) return false
   }
   return true
 }
@@ -245,6 +245,18 @@ const handleMcpEdge = async (request: Request, env: Env, ctx?: ExecutionContext)
 let kernelMod: Promise<typeof import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')> | undefined
 const loadKernel = () => (kernelMod ??= import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts'))
 
+const HOST_HEADER_RE = /^[a-z0-9.-]+(?::\d{1,5})?$/i
+const resolveRequestOrigin = (request: Request, requestUrl: URL): { origin: string; host: string } => {
+  const hdrHost = (request.headers.get("host") ?? "").trim()
+  if (hdrHost && HOST_HEADER_RE.test(hdrHost)) return { origin: `${requestUrl.protocol}//${hdrHost}`, host: hdrHost }
+  return { origin: requestUrl.origin, host: requestUrl.host }
+}
+const SITEMAP_PATHS = new Set(["/sitemap.xml", "/sitemap-index.xml", "/sitemap-agencies.xml", "/robots.txt"])
+const rewriteSitemapForOrigin = (path: string, body: string, origin: string): string => {
+  if (path === "/robots.txt") return body.replace(/^(Sitemap:\s*)https?:\/\/[^/\s]+/gmi, `$1${origin}`)
+  return body.replace(/(<loc>)https?:\/\/[^/<]+/gi, `$1${origin}`)
+}
+
 export default {
   fetch: async (request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> => {
     const requestUrl = new URL(request.url)
@@ -328,6 +340,10 @@ export default {
           throw mcpError
         }
       }
+      if (path.startsWith("/qpu.v1.QuantumProcessingService/") || path.startsWith("/grpc.health.v1.Health/") || path.startsWith("/api/grpc/")) {
+        const sdk = await loadSdk()
+        return secured(await sdk.serveGrpcRequest(request, { origin: new URL(request.url).origin }))
+      }
       if (path.startsWith('/api/')) {
         return await withEdgeCache(request, path, ctx, async () => {
           const sdk = await loadSdk()
@@ -377,6 +393,36 @@ export default {
             return withQecHeaders(res.value, res.qec)
           }
         })
+      }
+      const prodHandleMatch = request.method === "GET" ? path.match(/^\/products\/([0-9a-f]{8})(?:\.html)?$/i) : null
+      if (prodHandleMatch) {
+        const sdkH = await loadSdk()
+        const entry = sdkH.THEOREM_BY_HANDLE.get(prodHandleMatch[1]!.toLowerCase())
+        const targetId = entry ? sdkH.sdkFindById("products", entry.key)?.id : null
+        if (targetId) {
+          const isBackend = requestUrl.hostname === BACKEND_HOST
+          const loc = isBackend ? `${FRONTEND_ORIGIN}/catalog/${targetId}` : `/catalog/${targetId}`
+          const hdrs: Record<string, string> = isBackend ? { location: loc, "cache-control": "public, max-age=86400", "x-qpu-seo-redirect": "qpu.uuidna.com->qpu.psg.bg", vary: "Host" } : { location: loc, "cache-control": "public, max-age=86400" }
+          return secured(new Response(null, { status: 301, headers: hdrs }))
+        }
+      }
+      if ((request.method === "GET" || request.method === "HEAD") && requestUrl.hostname === BACKEND_HOST && !path.startsWith("/.") && !/\.(css|js|svg|json|xml|txt|webmanifest|png|webp|ico|glb|step|wasm)$/i.test(path)) {
+        return secured(new Response(null, { status: 301, headers: { location: `${FRONTEND_ORIGIN}${path}${requestUrl.search}`, "cache-control": "public, max-age=86400", "x-qpu-seo-redirect": "qpu.uuidna.com->qpu.psg.bg", vary: "Host" } }))
+      }
+      if ((request.method === "GET" || request.method === "HEAD") && SITEMAP_PATHS.has(path)) {
+        const mapRes = await env.ASSETS.fetch(request)
+        if (!mapRes.ok) return secured(mapRes)
+        const { origin: reqOrigin, host: reqHost } = resolveRequestOrigin(request, requestUrl)
+        const hdrs = new Headers(mapRes.headers)
+        hdrs.delete("content-length")
+        hdrs.delete("etag")
+        hdrs.set("vary", "Host")
+        hdrs.set("x-qpu-sitemap-host", reqHost)
+        hdrs.set("x-qpu-sitemap-origin", reqOrigin)
+        hdrs.set("content-type", path === "/robots.txt" ? ("text/plain; charset=utf-8" as const) : ("application/xml; charset=utf-8" as const))
+        if (request.method === "HEAD") return secured(new Response(null, { status: mapRes.status, headers: hdrs }))
+        const rewritten = rewriteSitemapForOrigin(path, await mapRes.text(), reqOrigin)
+        return secured(new Response(rewritten, { status: mapRes.status, headers: hdrs }))
       }
       const assetRes = await env.ASSETS.fetch(request)
       if (assetRes.status !== 404 || request.method !== 'GET' || path.startsWith('/.') || path.startsWith('/api/') || /\.[a-z0-9]{1,8}$/i.test(path)) return secured(assetRes)
