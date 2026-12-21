@@ -82,6 +82,16 @@ Author rules every agent (any model) obeys here. The theorem-backed form of each
 
 <!-- BEGIN:nextjs-agent-rules -->
 
+### Massive batches
+
+- **Massive batches run on crypto logic, for minimum time and cost at all times:**
+  - Key every item by its content address (UUID, SHA-256).
+  - An item whose address is already sealed is checked with one hash comparison (qpu `verify { uuid, content }`), never recomputed or asked again.
+  - Split the rest with qpu `shard { list, index, count: 16 }`; its shares cover the list exactly once (`textbook_shards_cover`, `textbook_shards_disjoint`). Run the shares in parallel.
+  - Fold the results into one merkle root, so the whole batch is verified by one comparison, and memoise by that root.
+  - Reuse this repo's own content-addressed caches where it has them, and never rerun what an unchanged digest already sealed.
+  - Report a batch's wall time and how many items were actually recomputed.
+
 ## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
