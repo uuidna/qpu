@@ -6,7 +6,7 @@
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { Circuit, CNOT, CZ, DensityMatrixSimulator, getExpectation, H, LineQubit, measure, type Operation, type Qubit, SWAP, Simulator, TOFFOLI, X, Y, Z, ZZ, adjointGate, applied, defineGate, qubitKey, raiseGate, type Gate } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
 import { numpyWeights } from '../../../../../../../../f/c/e/1/4/b/0/0/index.ts'
-import { registerWorkerCacheReleaser, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { memo, registerWorkerCacheReleaser, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { sha256, utf8, hex, rsaModPow as powMod } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { HELD_FACTORS } from '../../../../../../../../4/a/2/2/a/f/5/e/index.ts'
 import { FACTOR_CHAIN } from '../../../../../../../../8/9/c/8/3/2/5/c/index.ts'
@@ -836,7 +836,7 @@ export const pollardPm1 = (n: bigint, bound: bigint, state: { k: bigint; a: bigi
  *  multiplied by every k from the state's k to `bound`; an inverse that does not exist mod n is a factor of n (gcd of the denominator and n).
  *  A curve spent at the bound moves to the next (a + 1, the point (2, 3) again), so curve after curve is tried, each a fresh group order.
  *  Returns a factor, or the state (curve, k, point) to continue from; never a guess. */
-export const ecm = (n: bigint, bound: bigint, curves = 1n, state: { a: bigint; k: bigint; x: bigint; y: bigint; tried: bigint } = { a: 1n, k: 1n, x: 2n, y: 3n, tried: 0n }) => {
+const ecmSearch = (n: bigint, bound: bigint, curves: bigint, state: { a: bigint; k: bigint; x: bigint; y: bigint; tried: bigint }) => {
   const mod = (v: bigint) => ((v % n) + n) % n
   const inv = (v: bigint): { inverse: bigint } | { factor: bigint } => { let [r0, r1, s0, s1] = [mod(v), n, 1n, 0n]; while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1] } return r0 === 1n ? { inverse: mod(s0) } : { factor: r0 } }
   type Pt = { x: bigint; y: bigint } | null
@@ -863,6 +863,15 @@ export const ecm = (n: bigint, bound: bigint, curves = 1n, state: { a: bigint; k
     if (pt && tried >= curves) return { factor: null, state: { a, k, x, y, tried } }
   }
   return { factor: null, state: { a, k, x, y, tried } }
+}
+/** The same curves over the same n from the same state find the same factor, so the search runs once per content address and the
+ *  answer after that is one lookup (memo, textbook_memo_identity). A worked example replayed by several readers — the doc page, the
+ *  test, the audit — then costs one search, and the state it hands back is its own copy, so a reader that keeps it cannot touch the
+ *  cache. Lithe for the same reason the commit gate is: an address already computed is not computed again. */
+const ecmMemo = memo(ecmSearch)
+export const ecm = (n: bigint, bound: bigint, curves = 1n, state: { a: bigint; k: bigint; x: bigint; y: bigint; tried: bigint } = { a: 1n, k: 1n, x: 2n, y: 3n, tried: 0n }) => {
+  const held = ecmMemo(n, bound, curves, state)
+  return { factor: held.factor, state: { ...held.state } }
 }
 type Pm1State = { k: bigint; a: bigint }
 type RhoState = { x: bigint; y: bigint; c: bigint; q: bigint; done: bigint }
