@@ -360,6 +360,9 @@ const mcpHandlerFor = (pathname: string, grantedEnv: Env, trustedAuth?: TeamFact
 
 const MCP_WRITE_TOOLS = new Set(['send', 'land', 'commit', 'push', 'deploy', 'step', 'run'])
 const MCP_STATIC_ANALYSIS_TOOLS = new Set(['audit'])
+// tools whose payload is only the text they digest: the 64 KiB default refused receipts a client must re-seal whole
+// (uuidna's claim receipts, up to 67 KB), so they take the static-analysis size and keep every content scan
+const MCP_DIGEST_TOOLS = new Set(['seal'])
 const MCP_STATIC_ANALYSIS_MAX_BYTES = 16 * 1024 * 1024
 
 const isMcpWriteOrScriptTool = (toolName: string, args: Record<string, unknown>): boolean => {
@@ -410,7 +413,7 @@ export const sanitizeAndSandboxMcpTool = (opts: {
     },
     isReadOnlyStaticAnalysis
       ? { maxPayloadBytes: MCP_STATIC_ANALYSIS_MAX_BYTES, readOnlyStaticAnalysis: true }
-      : {},
+      : !writeTool && MCP_DIGEST_TOOLS.has(opts.toolName) ? { maxPayloadBytes: MCP_STATIC_ANALYSIS_MAX_BYTES } : {},
   )
   return { cleanArgs, clockCheck, writeTool, op, overrideAttempt, sandbox }
 }

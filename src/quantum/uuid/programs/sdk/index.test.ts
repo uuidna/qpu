@@ -751,6 +751,30 @@ test('serveMcp and gateMcpRpcRequest enforce fail-closed RBAC, sandbox path/over
   })
   assert.equal(nonAuditLargeGate.allowed, false)
   assert.equal(nonAuditLargeGate.status, 403)
+
+  // seal digests its text: a receipt past 64 KiB is sealed whole, while a write flag, a <script and the protected test
+  // integer stay refused on it
+  const largeSealGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 30, method: 'tools/call', params: { name: 'seal', arguments: { texts: ['lean;' + 'x'.repeat(70_000)], brief: true } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(largeSealGate.allowed, true)
+  assert.equal(largeSealGate.status, 200)
+  for (const [id, args] of [
+    [31, { texts: ['<script>alert(1)</script>' + 'x'.repeat(70_000)], brief: true }],
+    [32, { texts: ['x'.repeat(70_000)], apply: true }],
+    [33, { texts: [`n = ${TEST_INTEGER_DECIMAL}`], brief: true }],
+  ] as const) {
+    const refused = await gateMcpRpcRequest({
+      rpc: { jsonrpc: '2.0', id, method: 'tools/call', params: { name: 'seal', arguments: args } },
+      request: new Request(url, { method: 'POST' }),
+      grantedEnv: {},
+      host: 'qpu.uuidna.com',
+    })
+    assert.equal(refused.allowed, false, `seal ${String(id)} stays refused`)
+  }
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: isSdkRequest routes /api/admin and /api/admin/workspace, and Admin UI HTTP endpoints enforce fail-closed RBAC, posture checks, and rollback actor/override anti-spoofing. */
