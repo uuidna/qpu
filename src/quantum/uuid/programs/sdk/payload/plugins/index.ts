@@ -58,7 +58,7 @@ import {
   type RuntimeUser,
 } from '../runtime/index.ts'
 import { isProtectedTestInteger } from '../../../b/1/c/2/3/6/2/1/index.ts'
-import { containsAlgorithmFactorTestInteger, stripClientQpuAuth as stripSandboxClientAuth } from '../../../c/b/4/8/a/7/f/4/index.ts'
+import { containsAlgorithmFactorTestInteger, isProtectedTestIntegerMcpOp, stripClientQpuAuth as stripSandboxClientAuth } from '../../../c/b/4/8/a/7/f/4/index.ts'
 
 export {
   PLUGIN_MESH_MAX_MASK,
@@ -1081,7 +1081,11 @@ export const hardenedSandboxEvaluate = (
   const allowedHostsList = opts.allowedHosts ?? PAYLOAD_SANDBOX_ALLOWED_HOSTS
   const allowedHostSet = new Set(allowedHostsList.map((h) => h.toLowerCase()))
   const allowedExportPrefixes = opts.allowedExportPrefixes ?? DEFAULT_SANDBOX_EXPORT_PREFIXES
-  const maxPayloadBytes = Math.max(256, Math.floor(opts.maxPayloadBytes ?? 65536))
+  // No size of its own. A payload is bounded only where a caller names a bound, and otherwise by the runtime that
+  // cannot run it, which says so itself (Cloudflare answers HTTP 503 "Worker exceeded resource limits", error 1102,
+  // measured at 19.8 MB). The content scans below read the whole payload whatever its size, and a payload that does
+  // not serialize is still refused.
+  const maxPayloadBytes = opts.maxPayloadBytes === undefined ? Infinity : Math.max(256, Math.floor(opts.maxPayloadBytes))
   const strictCnsa = opts.strictCnsa !== false
   const ledger = opts.ledger ?? createSandboxAuditLedger()
   const claimEval = opts.evaluateClaimFn ?? fallbackEvaluateClaim
@@ -1119,17 +1123,26 @@ export const hardenedSandboxEvaluate = (
 
   const cleanPayload = stripSandboxClientAuth(req.payload)
   const cleanArgs = stripSandboxClientAuth(req.args)
+  // textbook_team_factors_test_integer rules who may FACTOR the test integer, so the door decides it, not the digits:
+  // for a tool call (agentId mcp:<tool>) the question is the one the gate asks by name, isProtectedTestIntegerMcpOp,
+  // which holds for every door that computes on the integer (algorithm's factor actions, lean, prover, match, the
+  // textbook's factor scripts, a releasable repository) and for no door that only carries it. A text scan of the whole
+  // payload held here instead, so a door that merely quotes the number — seal, which answers its SHA-256 and its
+  // address and computes nothing — was refused the hash. Outside a tool call the scan still decides.
+  const mcpTool = /^mcp:(.+)$/.exec(agentId)?.[1]
   if (
-    touchesProtectedTestInteger({
-      payload: cleanPayload,
-      command: req.command,
-      claimText: req.claimText,
-      text: req.text,
-      slug: req.slug,
-      target: req.target,
-      path: req.path,
-      args: cleanArgs,
-    })
+    mcpTool !== undefined
+      ? isProtectedTestIntegerMcpOp({ toolName: mcpTool, args: cleanPayload })
+      : touchesProtectedTestInteger({
+        payload: cleanPayload,
+        command: req.command,
+        claimText: req.claimText,
+        text: req.text,
+        slug: req.slug,
+        target: req.target,
+        path: req.path,
+        args: cleanArgs,
+      })
   ) {
     const teamAuth = authorizeTeamTestIntegerFactoring({
       user: req.user,

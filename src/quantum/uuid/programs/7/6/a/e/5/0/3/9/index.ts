@@ -360,7 +360,6 @@ const mcpHandlerFor = (pathname: string, grantedEnv: Env, trustedAuth?: TeamFact
 
 const MCP_WRITE_TOOLS = new Set(['send', 'land', 'commit', 'push', 'deploy', 'step', 'run'])
 const MCP_STATIC_ANALYSIS_TOOLS = new Set(['audit'])
-const MCP_STATIC_ANALYSIS_MAX_BYTES = 16 * 1024 * 1024
 
 const isMcpWriteOrScriptTool = (toolName: string, args: Record<string, unknown>): boolean => {
   if (MCP_WRITE_TOOLS.has(toolName)) return true
@@ -408,9 +407,9 @@ export const sanitizeAndSandboxMcpTool = (opts: {
       context: opts.context ?? opts.trustedAuth?.context ?? null,
       trustedNowMs: clockCheck.nowMs,
     },
-    isReadOnlyStaticAnalysis
-      ? { maxPayloadBytes: MCP_STATIC_ANALYSIS_MAX_BYTES, readOnlyStaticAnalysis: true }
-      : {},
+    // no size is named here: the sandbox bounds no payload of its own, and audit's corpus is read for what it is, not
+    // for how big it is (readOnlyStaticAnalysis scans the command, not the corpus)
+    isReadOnlyStaticAnalysis ? { readOnlyStaticAnalysis: true } : {},
   )
   return { cleanArgs, clockCheck, writeTool, op, overrideAttempt, sandbox }
 }

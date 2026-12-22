@@ -743,14 +743,49 @@ test('serveMcp and gateMcpRpcRequest enforce fail-closed RBAC, sandbox path/over
   assert.equal(nonAuditScriptGate.allowed, false)
   assert.equal(nonAuditScriptGate.status, 403)
 
-  const nonAuditLargeGate = await gateMcpRpcRequest({
+  // the gate bounds no payload by its size: a large call is answered, and what is IN it still decides. 19.8 MB is where
+  // the runtime itself refused one (HTTP 503, Cloudflare error 1102), so the runtime names that bound, not a constant here
+  const largeGate = await gateMcpRpcRequest({
     rpc: { jsonrpc: '2.0', id: 12, method: 'tools/call', params: { name: 'clay', arguments: { note: 'x'.repeat(70_000) } } },
     request: new Request(url, { method: 'POST' }),
     grantedEnv: {},
     host: 'qpu.uuidna.com',
   })
-  assert.equal(nonAuditLargeGate.allowed, false)
-  assert.equal(nonAuditLargeGate.status, 403)
+  assert.equal(largeGate.allowed, true, 'a large read call is not refused for its size')
+  const largeSealGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 30, method: 'tools/call', params: { name: 'seal', arguments: { texts: ['lean;' + 'x'.repeat(70_000)], brief: true } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(largeSealGate.allowed, true)
+  assert.equal(largeSealGate.status, 200)
+  // the test integer is ruled by the door that computes on it (textbook_team_factors_test_integer): seal answers its
+  // SHA-256 and its address and computes nothing, so it digests a text that states the integer; every door that
+  // computes on it is refused without a team, and a write flag or a <script is refused on any door
+  const sealsTheInteger = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 33, method: 'tools/call', params: { name: 'seal', arguments: { texts: [`theorem asked : 2^999 <= ${TEST_INTEGER_DECIMAL} := by decide`], brief: true } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(sealsTheInteger.allowed, true, 'a digest of a text stating the test integer is not a factoring of it')
+  assert.equal(sealsTheInteger.status, 200)
+  for (const [id, name, args, why] of [
+    [31, 'seal', { texts: ['<script>alert(1)</script>' + 'x'.repeat(70_000)], brief: true }, 'a <script stays refused'],
+    [32, 'seal', { texts: ['x'.repeat(70_000)], apply: true }, 'a write flag stays refused'],
+    [34, 'algorithm', { name: 'factor', integer: TEST_INTEGER_DECIMAL }, 'factoring the test integer stays team-gated'],
+    [35, 'lean', { source: `theorem t : 2^999 <= ${TEST_INTEGER_DECIMAL} := by decide` }, 'proving over the test integer stays team-gated'],
+    [36, 'match', { statement: `${TEST_INTEGER_DECIMAL} is composite` }, 'matching the test integer stays team-gated'],
+  ] as const) {
+    const refused = await gateMcpRpcRequest({
+      rpc: { jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } },
+      request: new Request(url, { method: 'POST' }),
+      grantedEnv: {},
+      host: 'qpu.uuidna.com',
+    })
+    assert.equal(refused.allowed, false, `${name} ${String(id)}: ${why}`)
+  }
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: isSdkRequest routes /api/admin and /api/admin/workspace, and Admin UI HTTP endpoints enforce fail-closed RBAC, posture checks, and rollback actor/override anti-spoofing. */
