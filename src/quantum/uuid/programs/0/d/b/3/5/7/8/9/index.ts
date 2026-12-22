@@ -753,11 +753,11 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
       ramSpace: initialRamSpace.summary,
       sealed: observation.observability.sealed,
     }
-    const runs = join(common, '.qpu', 'runs')
-    receipt.run = receipt.sealed ? uuid(JSON.stringify(receipt)) : undefined
-    receipt.goal = receipt.run ? observation.goal : undefined
+    const runs = join(common, '.qpu', 'runs'), observed = JSON.stringify(receipt)
+    receipt.run = uuid(observed)
+    receipt.goal = observation.goal
     mkdirSync(runs, { recursive: true })
-    writeFileSync(join(runs, `${receipt.run ?? 'incomplete-observe'}.json`), JSON.stringify(receipt))
+    writeFileSync(join(runs, `${receipt.run}.json`), observed)
     console.log(`RECEIPT ${JSON.stringify(receipt)}`)
     return receipt
   }
@@ -1004,9 +1004,9 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   // the run's receipt is kept beside the step receipts, in the store the tree and its copies share, under the address of its text, so a
   // gate's verdict outlives the console it was printed to: verify { uuid, content } reads it again
   const text = JSON.stringify(receipt), runs = join(common, '.qpu', 'runs')
-  receipt.run = receipt.observability.sealed ? uuid(text) : undefined
-  receipt.goal = receipt.run ? goalDiscoveryFor({ step: 'next', address: receipt.run }) : undefined
-  mkdirSync(runs, { recursive: true }); writeFileSync(join(runs, `${receipt.run ?? 'incomplete-suboptimal-speedup'}.json`), text)
+  receipt.run = uuid(text)
+  receipt.goal = goalDiscoveryFor({ step: 'next', address: receipt.run })
+  mkdirSync(runs, { recursive: true }); writeFileSync(join(runs, `${receipt.run}.json`), text)
   console.log(`RECEIPT ${JSON.stringify(receipt)}`)
   return receipt
 }
