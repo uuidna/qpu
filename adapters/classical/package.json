@@ -13,7 +13,7 @@
     "test": "node --test index.test.ts"
   },
   "dependencies": {
-    "@noble/curves": "2.5.0",
+    "@noble/curves": "2.5.1",
     "@noble/post-quantum": "0.8.0"
   }
 }
