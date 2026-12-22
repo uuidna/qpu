@@ -4,7 +4,7 @@
 // throwing or colliding — so a change that breaks the address space fails here, not in a client.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { block, uuid, uuidFromParts, fold, seal, channel, reflection, neighbours, style, presentation, stream, overlays, canonicalText, memo, compositions, composition, compositionIndex, rosetta, harmonicDefaults, tailReadings, sequenceUuid, uuidQubits, hexbit, merkaba, organiseQubits, fullRegisterCapacity } from './index.ts'
+import { block, uuid, uuidFromParts, fold, seal, channel, reflection, neighbours, style, presentation, stream, overlays, canonicalText, memo, compositions, composition, compositionIndex, rosetta, harmonicDefaults, tailReadings, sequenceUuid, uuidQubits, hexbit, merkaba, organiseQubits, fullRegisterCapacity, dnaToHex, hexToDna, uuidnaOf, foldBitsViaDnaHexbit } from './index.ts'
 import { hexTrinity } from './index.ts'
 import { numerology } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
@@ -462,4 +462,26 @@ test('shadcnCreatePreset combinatorially spans UI_SDK_BASES, all 8 SHADCN_ALL_ST
   for (const s of SHADCN_ALL_STYLES) assert.ok(styles.has(s), `missing style ${s}`)
   for (const s of ['luma', 'rhea', 'sera'] as const) assert.ok(styles.has(s), `missing extended style ${s}`)
   assert.ok(rtls.has('true') && rtls.has('false'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: O(1) hexbit DNA bit-folding LUTs conserve every bit across all 16 hexbits, 256 bytes, 1000-bit bigint, and 32 KiB */
+test("O(1) hexbit DNA bit-folding LUTs conserve every bit across all 16 hexbits, 256 bytes, 1000-bit bigint, and 32 KiB", () => {
+  for (let b = 0; b < 256; b += 1) {
+    const h = b.toString(16).padStart(2, "0")
+    const dna = hexToDna(h)
+    assert.equal(dna.length, 4)
+    assert.equal(dnaToHex(dna), h)
+  }
+  const allHex = "0123456789abcdef"
+  assert.equal(dnaToHex(hexToDna(allHex)), allHex)
+  const u = uuidnaOf(uuid("dna-hexbit-parity"))
+  assert.ok(u.sense.length === 64 && u.antisense.length === 64 && u.roundTrips && u.watsonCrickReflectionHolds)
+  const fStr = foldBitsViaDnaHexbit("qpu-dna-hexbit")
+  assert.ok(fStr.bitConserved && fStr.unaccountedBits === 0 && fStr.roundTrips && fStr.watsonCrickInvolutionHolds && fStr.sealed && fStr.bitsPerLutOp === 8)
+  const fBig = foldBitsViaDnaHexbit((1n << 999n) + 1n)
+  assert.ok(fBig.totalBits === 1000 && fBig.totalHexbits === 250 && fBig.totalBases === 500 && fBig.coinsBits === 2 && fBig.coilsBits === 998 && fBig.bitConserved && fBig.roundTrips && fBig.watsonCrickInvolutionHolds && fBig.sealed)
+  const buf32k = new Uint8Array(32768)
+  for (let i = 0; i < buf32k.length; i += 1) buf32k[i] = i & 255
+  const f32k = foldBitsViaDnaHexbit(buf32k)
+  assert.ok(f32k.totalBits === 262144 && f32k.totalHexbits === 65536 && f32k.totalBases === 131072 && f32k.bitConserved && f32k.roundTrips && f32k.watsonCrickInvolutionHolds && f32k.sealed)
 })

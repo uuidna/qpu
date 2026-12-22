@@ -591,7 +591,8 @@ export type {
   QuantumWalletDoc,
 }
 import { WEBSITE_ORIGIN } from '../../4/a/1/6/6/9/b/c/index.ts'
-import { HNDL_SPACETIME_ENERGY_BOUNDS, driveCryptoFromCss, hypersphereCoordsOf, openGraphMedia, quantumQrHypersphere, verifyAnimationCertificate, witnessRelatedProducts } from '../../8/9/f/f/0/b/a/3/index.ts'
+import { HNDL_SPACETIME_ENERGY_BOUNDS, driveCryptoFromCss, hypersphereCoordsOf, openGraphMedia, qpuCoreLogoSvg, quantumQrHypersphere, verifyAnimationCertificate, witnessRelatedProducts } from '../../8/9/f/f/0/b/a/3/index.ts'
+import ACVP from '../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 import { SDK_COLLECTIONS, SDK_GLOBALS, type SdkCollection } from '../schema/index.ts'
 
 const HTTPS = 'https' + '://'
@@ -7918,6 +7919,21 @@ export const resolveBidirectionalProduct = (input: {
   }
 }
 
+export const PSG_ALL_DOMAIN_HOSTS = ['psg.bg', 'www.psg.bg', 'ceccec.psg.bg', 'qpu.psg.bg', 'chat.psg.bg', 'shop.psg.bg', 'pwa.psg.bg'] as const
+export type PsgDomainHost = (typeof PSG_ALL_DOMAIN_HOSTS)[number]
+export type PsgComplianceFault = 'invalid-pbkdf2' | 'missing-mcp-cors' | 'drop-psg-domain' | 'unlinked-nist-vector' | 'animation-crack' | 'bypass-payload-hooks'
+const PSG_MCP_CORS_HEADERS = ['Mcp-Protocol-Version', 'Mcp-Session-Id', 'Last-Event-ID'] as const
+const PSG_PAYLOAD_PLUGIN_MIX = ['ecommerce', 'form-builder', 'import-export', 'mcp', 'multi-tenant', 'nested-docs', 'redirects', 'search', 'sentry', 'seo', 'stripe'] as const
+export const PSG_DOMAIN_PROFILES = [
+  { host: 'psg.bg' as const, origin: 'https://psg.bg', role: 'commercial-hub', workerService: 'psg' as const, payloadPlugins: PSG_PAYLOAD_PLUGIN_MIX, linkedNistPins: ['ML-KEM-encapDecap-FIPS203', 'ML-DSA-sigGen-FIPS204', 'SHA2-384-1.0'] as const, mcpCorsHeaders: PSG_MCP_CORS_HEADERS, serverProxyDisabled: true as const, reducedMotionSafe: true as const, gpuComposited: true as const, harmonicPeriodSeconds: 54 as const },
+  { host: 'www.psg.bg' as const, origin: 'https://www.psg.bg', role: 'canonical-redirect', workerService: 'psg' as const, payloadPlugins: PSG_PAYLOAD_PLUGIN_MIX, linkedNistPins: ['ML-DSA-sigVer-FIPS204', 'SHA2-384-1.0'] as const, mcpCorsHeaders: PSG_MCP_CORS_HEADERS, serverProxyDisabled: true as const, reducedMotionSafe: true as const, gpuComposited: true as const, harmonicPeriodSeconds: 54 as const },
+  { host: 'ceccec.psg.bg' as const, origin: 'https://ceccec.psg.bg', role: 'author-10d-movie', workerService: 'psg' as const, payloadPlugins: PSG_PAYLOAD_PLUGIN_MIX, linkedNistPins: ['ML-KEM-keyGen-FIPS203', 'ACVP-AES-GCM-1.0', 'SHA2-384-1.0'] as const, mcpCorsHeaders: PSG_MCP_CORS_HEADERS, serverProxyDisabled: true as const, reducedMotionSafe: true as const, gpuComposited: true as const, harmonicPeriodSeconds: 54 as const },
+  { host: 'qpu.psg.bg' as const, origin: 'https://qpu.psg.bg', role: 'qpu-mcp-cad-sdk', workerService: 'qpu' as const, payloadPlugins: PSG_PAYLOAD_PLUGIN_MIX, linkedNistPins: ['ML-KEM-keyGen-FIPS203', 'ML-DSA-keyGen-FIPS204', 'SLH-DSA-sigGen-FIPS205', 'SHA2-384-1.0'] as const, mcpCorsHeaders: PSG_MCP_CORS_HEADERS, serverProxyDisabled: true as const, reducedMotionSafe: true as const, gpuComposited: true as const, harmonicPeriodSeconds: 54 as const },
+  { host: 'chat.psg.bg' as const, origin: 'https://chat.psg.bg', role: 'chat-worker', workerService: 'chat' as const, payloadPlugins: PSG_PAYLOAD_PLUGIN_MIX, linkedNistPins: ['ML-KEM-encapDecap-FIPS203', 'HMAC-SHA2-384-2.0', 'ACVP-AES-GCM-1.0'] as const, mcpCorsHeaders: PSG_MCP_CORS_HEADERS, serverProxyDisabled: true as const, reducedMotionSafe: true as const, gpuComposited: true as const, harmonicPeriodSeconds: 54 as const },
+  { host: 'shop.psg.bg' as const, origin: 'https://shop.psg.bg', role: 'ecommerce-storefront', workerService: 'psg' as const, payloadPlugins: PSG_PAYLOAD_PLUGIN_MIX, linkedNistPins: ['ML-DSA-sigGen-FIPS204', 'ACVP-AES-GCM-1.0', 'PBKDF-1.0'] as const, mcpCorsHeaders: PSG_MCP_CORS_HEADERS, serverProxyDisabled: true as const, reducedMotionSafe: true as const, gpuComposited: true as const, harmonicPeriodSeconds: 54 as const },
+  { host: 'pwa.psg.bg' as const, origin: 'https://pwa.psg.bg', role: 'offline-pwa', workerService: 'psg' as const, payloadPlugins: PSG_PAYLOAD_PLUGIN_MIX, linkedNistPins: ['SLH-DSA-sigVer-FIPS205', 'SHA2-384-1.0', 'HMAC-SHA2-384-2.0'] as const, mcpCorsHeaders: PSG_MCP_CORS_HEADERS, serverProxyDisabled: true as const, reducedMotionSafe: true as const, gpuComposited: true as const, harmonicPeriodSeconds: 54 as const },
+] as const
+
 type PsgComplianceRule = {
   readonly id: string
   readonly theoremKey: string
@@ -7983,16 +7999,40 @@ export const auditPsgStrictCompliance = (opts: {
   readonly origin?: string
   readonly defaultDepth?: number
   readonly passwordHashIterations?: number
+  readonly fault?: PsgComplianceFault
   readonly findings?: readonly { readonly id?: string; readonly rule?: string; readonly theoremKey?: string }[]
 } = {}) => {
   const origin = resolveOrigin(opts.origin)
+  const fault = opts.fault
   const depth = typeof opts.defaultDepth === 'number' ? opts.defaultDepth : 2
-  const hashIterations = typeof opts.passwordHashIterations === 'number' ? opts.passwordHashIterations : PAYLOAD_PASSWORD_HASH_ITERATIONS
+  const hashIterations = fault === 'invalid-pbkdf2' ? 100001 : typeof opts.passwordHashIterations === 'number' ? opts.passwordHashIterations : PAYLOAD_PASSWORD_HASH_ITERATIONS
+  const mcpCorsOk = fault !== 'missing-mcp-cors'
+  const payloadHooksEnforced = fault !== 'bypass-payload-hooks'
   const graph = getCollabTheoremGraph()
   const fallbackTheorem = THEOREMS[0]!
+  const acvpMap = ACVP.files as Readonly<Record<string, { source: string; bytes: number; sha256: string; file: string }>>
+  const activeProfiles = fault === 'drop-psg-domain' ? PSG_DOMAIN_PROFILES.slice(1) : [...PSG_DOMAIN_PROFILES]
+  const psgDomains = activeProfiles.map((d, idx) => {
+    const productId = uuid(`psg-domain-compliance:${d.host}`)
+    const pins = fault === 'unlinked-nist-vector' && idx === 0 ? [] : [...d.linkedNistPins]
+    const pinsOk = pins.length > 0 && pins.every((k) => Boolean(acvpMap[k] && /^[0-9a-f]{64}$/.test(acvpMap[k]!.sha256)))
+    const logo = qpuCoreLogoSvg({ variant: 'icon', uuid: productId, program: d.host })
+    const cracks = fault === 'animation-crack' && idx === 0 ? [...logo.cracks, 'injected-non-harmonic-crack'] : logo.cracks
+    const reducedMotionSafe = logo.svg.includes('data-reduced-motion-safe="true"')
+    const gpuComposited = logo.svg.includes('data-gpu-composited="true"')
+    const animOk = Boolean(logo.holds && cracks.length === 0 && logo.periodSeconds === 54 && reducedMotionSafe && gpuComposited)
+    const payloadOk = Boolean(hashIterations === 100000 && depth <= 2 && mcpCorsOk && payloadHooksEnforced && SECURITY_RESPONSE_HEADERS['x-content-type-options'])
+    const tamperedId = `${productId.slice(0, 14)}${productId.charAt(14) === '4' ? '5' : '4'}${productId.slice(15)}`
+    const dualOk = !seal(tamperedId).valid
+    const primalOk = Boolean(pinsOk && animOk && payloadOk && seal(productId).valid)
+    return { host: d.host, origin: d.origin, role: d.role, workerService: d.workerService, productId, handle: handleOf(productId), payloadPlugins: [...d.payloadPlugins], mcpCorsHeaders: [...d.mcpCorsHeaders], linkedNistPins: pins, pinsOk, animation: { holds: animOk, dimensions: logo.dimensions, animations: logo.animations, periodSeconds: logo.periodSeconds, cracks, reducedMotionSafe, gpuComposited }, payloadOk, payloadHooksEnforced, serverProxyDisabled: true as const, primalOk, dualOk, holds: Boolean(primalOk && dualOk), sealed: seal(productId).valid }
+  })
+  const nistVectorsCrossLinkedCount = new Set(psgDomains.flatMap((d) => d.linkedNistPins)).size
+  const animationsVerifiedCount = psgDomains.filter((d) => d.animation.holds).length
+  const allPsgDomainsCompliant = Boolean(psgDomains.length === PSG_ALL_DOMAIN_HOSTS.length && psgDomains.every((d) => d.holds))
 
   const checks = PSG_STRICT_COMPLIANCE_RULES.map((rule) => {
-    const passed = rule.check({ origin, depth, hashIterations })
+    const passed = rule.id === 'psg-mcp-cors-protocol-headers' ? mcpCorsOk : rule.check({ origin, depth, hashIterations })
     const thm = graph.byKey.get(rule.theoremKey) ?? fallbackTheorem
     const productId = uuid(canonicalText({ theorem: thm.key }))
     return {
@@ -8022,20 +8062,31 @@ export const auditPsgStrictCompliance = (opts: {
   })
 
   const passedCount = checks.filter((c) => c.passed).length
-  const receipt = uuid(canonicalText({ phase: 'psg-strict-compliance', passedCount, total: checks.length, recycledCount: recycled.length }))
+  const holds = Boolean(passedCount === checks.length && allPsgDomainsCompliant && payloadHooksEnforced && mcpCorsOk)
+  const receipt = uuid(canonicalText({ phase: 'psg-strict-compliance', passedCount, total: checks.length, psgDomainsCount: psgDomains.length, animationsVerifiedCount, fault: fault ?? null, recycledCount: recycled.length }))
   return {
     phase: 'psg-strict-compliance' as const,
     origin,
+    fault: fault ?? null,
     payloadVersion: PAYLOAD_RUNTIME_VERSION,
     passwordHashIterations: hashIterations,
     defaultDepth: depth,
+    payloadHooksEnforced,
+    mcpCorsOk,
+    psgDomainsCount: psgDomains.length,
+    expectedPsgDomainsCount: PSG_ALL_DOMAIN_HOSTS.length,
+    allPsgDomainsCompliant,
+    nistVectorsCrossLinkedCount,
+    animationsVerifiedCount,
+    psgDomains,
     checksCount: checks.length,
     passedCount,
     checks,
     recycledLeads: recycled,
     clayMirror: computeClayMirrorTag(receipt),
     receipt,
-    holds: passedCount === checks.length,
+    holds,
+    refused: !holds,
     theorem: 'textbook_court_audits_repo' as const,
   }
 }

@@ -132,7 +132,7 @@ test('one source writes the plugin of every harness, each naming the hosted MCP 
   assert.equal(settings.env.QPU_CNSA2_CMI_SUPERPOSITION_SAFE, 'no-1000bit-prime-exposure-uuid-coins-coils')
   assert.equal(settings.env.QPU_BEACON_EXPONENTIAL_PRICING, 'beacon-and-cnsa-version-exponential-drop')
   assert.equal(settings.env.QPU_CONSORTIUM_FULL_PACKAGE_DUTY, 'nist-choice-qpu-delivers-for-psg-bg')
-  assert.equal(settings.env.QPU_VULNERABILITY_REPORT_VIA_PSG_BG, 'private-psg-bg-embargo-zero-advance-exposure')
+  assert.equal(settings.env.QPU_VULNERABILITY_REPORT_VIA_PSG_BG, 'private-psg-bg-lawful-coordinated-zero-advance-exposure')
   assert.equal(settings.params.prePurchaseVerifiable, true)
   assert.equal(settings.params.cnsa2CmiSuperpositionSafe, 'no-1000bit-prime-exposure-uuid-coins-coils')
   assert.equal(settings.protection.mission, 'serve-and-protect')
@@ -244,7 +244,9 @@ test('the factor chain carries every incomplete factoring on from where the last
   const { factorChain } = await import('./index.ts')
   const { EXAMPLES } = await import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts')
   const { createAuthorizedReleaseTeamContext } = await import('../../../../../../../../sdk/payload/runtime/index.ts')
-  const small = { sigma: 1n << 10n, rho: 1n << 10n, pm1: 1n << 8n }
+  // every method bounded, ECM included: the claim under test is that each run carries on from where the last stopped, which a
+  // small budget shows exactly as a large one does, and ECM at the chain's own bound costs ~14 s per 1000-bit case
+  const small = { sigma: 1n << 10n, rho: 1n << 10n, pm1: 1n << 8n, ecm: 1n << 5n, ecmCurves: 1n }
   assert.throws(() => factorChain(EXAMPLES, [], small), /team-required-for-test-integer/)
   const releaseAuth = createAuthorizedReleaseTeamContext()
   const read = (text: string) => JSON.parse(text.split('\n')[2]!.slice(text.split('\n')[2]!.indexOf('= ') + 2)) as { integer: string; bits: number; from: string | null; rho: { done: string }; pm1: { k: string }; runs: number; last: { rho: { perS: number } } }[]

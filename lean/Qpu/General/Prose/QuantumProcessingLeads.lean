@@ -30,5 +30,8 @@ def quantumProcessingLeads_closes23 : String := "when its probe answers without 
 def quantumProcessingLeads_says24 : String := "⟦0⟧ directive(s) from ⟦1⟧ session(s): ⟦2⟧ folded, ⟦3⟧ proposed in ⟦4⟧ item(s), ⟦5⟧ acted on where said, ⟦6⟧ assent(s); next: ⟦7⟧ item(s) in ⟦8⟧ parallel wave(s), quality first (⟦9⟧ wave(s)); ⟦10⟧ lead(s) unpaid until a quality wave frees their bytes"
 
 def quantumProcessingLeads_s23 : String := "no caps on reads or walks (textbook_caps_removed)"
+def quantumProcessingLeads_reasonSpecHazard : String := "a CNSA 2.0 specification hazard the kernel holds in cnsa2SpecHazards (Nist.cnsa2_spec_hazards_subset) and closes with the CNSA 3.0 coin patch ⟦1⟧ (Nist.cnsa3_patches_all_cnsa2_spec_hazards); ⟦0⟧ stays open until a door serves the hazard itself"
+def quantumProcessingLeads_reasonNistPredicate : String := "⟦0⟧ is decided by the kernel in Nist.lean (⟦1⟧); the lead is routed or stays a lead, no third case (textbook_route_or_lead), open until a door serves the refinement it asks for"
+def quantumProcessingLeads_reasonKernelRefuted : String := "refuted as stated by the kernel under receipt ⟦0⟧, a denial reflected to the leads (textbook_impossible_sent_to_leads); open until the statement is restated over its genuine data"
 
 end Prose

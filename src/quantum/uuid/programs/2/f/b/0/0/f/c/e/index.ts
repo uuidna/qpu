@@ -28,7 +28,7 @@ import { utilisationOf } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { TOOLBOXES } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { AUTHOR_CLAIMS, GENERATED_LEMMAS, KERNEL_THEOREMS, NOVELTIES, THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { receiptOf } from '../../../../../../../../index.ts'
-import { isProtectedTestInteger, listFactors, pollardPm1, pollardRho, testPrimality } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { isProtectedTestInteger, listFactors, pollardPm1, pollardRho, testPrimality, ecm } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { authorizeTeamTestIntegerFactoring, type TeamFactorAuthInput } from '../../../../../../../../sdk/payload/runtime/index.ts'
 import { FACTOR_CHAIN, type ChainCase } from '../../../../../../../../8/9/c/8/3/2/5/c/index.ts'
 import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
@@ -285,11 +285,11 @@ type LeadRow = Record<string, unknown>
 /** The factor chain: every incomplete factoring carried on each run from where it stopped, the σ-reflection from its centre, Pollard's rho and
  *  p − 1 from their states, by a fixed budget each, with what the run did per method (steps, milliseconds, rate) kept beside the state. Nothing
  *  restarts and nothing is searched twice; a factor found is kept only when it divides. Seeded from the worked examples left incomplete. */
-export const CHAIN_BUDGET = { sigma: 1n << 21n, rho: 1n << 22n, pm1: 1n << 16n } as const
-export const factorChain = (examples: readonly { id: string; arguments?: unknown }[], held: readonly ChainCase[] = FACTOR_CHAIN, budget = CHAIN_BUDGET, auth?: TeamFactorAuthInput) => {
+export const CHAIN_BUDGET = { sigma: 1n << 21n, rho: 1n << 22n, pm1: 1n << 16n, ecm: 1n << 11n, ecmCurves: 4n } as const
+export const factorChain = (examples: readonly { id: string; arguments?: unknown }[], held: readonly ChainCase[] = FACTOR_CHAIN, budget: { sigma: bigint; rho: bigint; pm1: bigint; ecm?: bigint; ecmCurves?: bigint } = CHAIN_BUDGET, auth?: TeamFactorAuthInput) => {
   const seeds = examples.flatMap((e) => { const a = e.arguments as { name?: unknown; integer?: unknown } | undefined; return a?.name === 'factor' && typeof a.integer === 'string' && /^[0-9]{60,}$/.test(a.integer) && !testPrimality(BigInt(a.integer)).prime ? [a.integer] : [] })
   const known = new Map(held.map((c) => [c.integer, c]))
-  for (const n of seeds) if (!known.has(n)) known.set(n, { integer: n, bits: BigInt(n).toString(2).length, from: null, rho: { x: '2', y: '2', c: '1', q: '1', done: '0' }, pm1: { k: '1', a: '2' }, factors: [], runs: 0, total: { sigma: '0', rho: '0', pm1: '0' }, last: null })
+  for (const n of seeds) if (!known.has(n)) known.set(n, { integer: n, bits: BigInt(n).toString(2).length, from: null, rho: { x: '2', y: '2', c: '1', q: '1', done: '0' }, pm1: { k: '1', a: '2' }, ecm: { a: '1', k: '1', x: '2', y: '3', tried: '0' }, factors: [], runs: 0, total: { sigma: '0', rho: '0', pm1: '0', ecm: '0' }, last: null })
   const protectedCases = [...known.values()].filter((c) => isProtectedTestInteger(c.integer))
   if (protectedCases.length > 0 && !authorizeTeamTestIntegerFactoring({ ...(auth ?? {}), tool: 'textbook', args: { scripts: { factorChain: true }, integer: protectedCases[0]!.integer } }).allowed) {
     throw new Error('team-required-for-test-integer')
@@ -302,13 +302,15 @@ export const factorChain = (examples: readonly { id: string; arguments?: unknown
     const sigma = timed(() => listFactors(n, budget.sigma, c.from === null ? undefined : BigInt(c.from)))
     const rho = timed(() => pollardRho(n, budget.rho, { x: BigInt(c.rho.x!), y: BigInt(c.rho.y!), c: BigInt(c.rho.c!), q: BigInt(c.rho.q!), done: BigInt(c.rho.done!) }))
     const k0 = BigInt(c.pm1.k!), pm1 = timed(() => pollardPm1(n, k0 + budget.pm1, { k: k0, a: BigInt(c.pm1.a!) }))
-    const found = [...sigma.r.factors.filter((f) => f > 1n && f < n), ...(rho.r.factor ? [rho.r.factor] : []), ...(pm1.r.factor ? [pm1.r.factor] : [])].find((f) => n % f === 0n)
+    const ecm0 = c.ecm ?? { a: '1', k: '1', x: '2', y: '3', tried: '0' }, ecmBound = budget.ecm ?? CHAIN_BUDGET.ecm, ecmCurves = BigInt(ecm0.tried ?? '0') + (budget.ecmCurves ?? CHAIN_BUDGET.ecmCurves)
+    const ecmRun = timed(() => ecm(n, ecmBound, ecmCurves, { a: BigInt(ecm0.a!), k: BigInt(ecm0.k!), x: BigInt(ecm0.x!), y: BigInt(ecm0.y!), tried: BigInt(ecm0.tried!) }))
+    const found = [...sigma.r.factors.filter((f) => f > 1n && f < n), ...(rho.r.factor ? [rho.r.factor] : []), ...(pm1.r.factor ? [pm1.r.factor] : []), ...(ecmRun.r.factor ? [ecmRun.r.factor] : [])].find((f) => n % f === 0n)
     const str = (o: Record<string, bigint>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.toString()]))
-    return { integer: c.integer, bits: c.bits, from: sigma.r.reached === null ? c.from : sigma.r.reached.toString(), rho: str(rho.r.state), pm1: str(pm1.r.state), factors: found ? [found, n / found].map(String) : [], runs: c.runs + 1,
-      total: { sigma: (BigInt(c.total.sigma) + sigma.r.searched).toString(), rho: rho.r.state.done.toString(), pm1: pm1.r.state.k.toString() },
-      last: { sigma: { steps: sigma.r.searched.toString(), ms: sigma.ms, perS: rate(sigma.r.searched, sigma.ms) }, rho: { steps: (rho.r.state.done - BigInt(c.rho.done!)).toString(), ms: rho.ms, perS: rate(rho.r.state.done - BigInt(c.rho.done!), rho.ms) }, pm1: { steps: (pm1.r.state.k - k0).toString(), ms: pm1.ms, perS: rate(pm1.r.state.k - k0, pm1.ms) } } }
+    return { integer: c.integer, bits: c.bits, from: sigma.r.reached === null ? c.from : sigma.r.reached.toString(), rho: str(rho.r.state), pm1: str(pm1.r.state), ecm: str(ecmRun.r.state), factors: found ? [found, n / found].map(String) : [], runs: c.runs + 1,
+      total: { sigma: (BigInt(c.total.sigma) + sigma.r.searched).toString(), rho: rho.r.state.done.toString(), pm1: pm1.r.state.k.toString(), ecm: ecmRun.r.state.tried.toString() },
+      last: { sigma: { steps: sigma.r.searched.toString(), ms: sigma.ms, perS: rate(sigma.r.searched, sigma.ms) }, rho: { steps: (rho.r.state.done - BigInt(c.rho.done!)).toString(), ms: rho.ms, perS: rate(rho.r.state.done - BigInt(c.rho.done!), rho.ms) }, pm1: { steps: (pm1.r.state.k - k0).toString(), ms: pm1.ms, perS: rate(pm1.r.state.k - k0, pm1.ms) }, ecm: { steps: (ecmRun.r.state.tried - BigInt(ecm0.tried!)).toString(), ms: ecmRun.ms, perS: rate(ecmRun.r.state.tried - BigInt(ecm0.tried!), ecmRun.ms) } } }
   })
-  const text = `// GENERATED by textbook { scripts: { factorChain } }, each run carrying every incomplete factoring on from where it stopped. Do not edit: the search decides.\nexport type ChainCase = { integer: string; bits: number; from: string | null; rho: Record<string, string>; pm1: Record<string, string>; factors: string[]; runs: number; total: { sigma: string; rho: string; pm1: string }; last: { sigma: { steps: string; ms: number; perS: number }; rho: { steps: string; ms: number; perS: number }; pm1: { steps: string; ms: number; perS: number } } | null }\nexport const FACTOR_CHAIN: readonly ChainCase[] = ${JSON.stringify(cases)}\n`
+  const text = `// GENERATED by textbook { scripts: { factorChain } }, each run carrying every incomplete factoring on from where it stopped. Do not edit: the search decides.\nexport type ChainCase = { integer: string; bits: number; from: string | null; rho: Record<string, string>; pm1: Record<string, string>; ecm?: Record<string, string>; factors: string[]; runs: number; total: { sigma: string; rho: string; pm1: string; ecm?: string }; last: { sigma: { steps: string; ms: number; perS: number }; rho: { steps: string; ms: number; perS: number }; pm1: { steps: string; ms: number; perS: number }; ecm?: { steps: string; ms: number; perS: number } } | null }\nexport const FACTOR_CHAIN: readonly ChainCase[] = ${JSON.stringify(cases)}\n`
   return { phase: 'scripts-factor-chain' as const, path: 'src/quantum/uuid/programs/8/9/c/8/3/2/5/c/index.ts', text, cases: cases.length, complete: cases.filter((c) => c.factors.length).length }
 }
 /** The kernel bindings, computed here at build time: for every kernel theorem, the first values meeting its premises (kernelBindingFor),
@@ -956,7 +958,7 @@ const claudeSettings = (name: string, owner: string) => {
       QPU_CNSA2_CMI_SUPERPOSITION_SAFE: 'no-1000bit-prime-exposure-uuid-coins-coils',
       QPU_BEACON_EXPONENTIAL_PRICING: 'beacon-and-cnsa-version-exponential-drop',
       QPU_CONSORTIUM_FULL_PACKAGE_DUTY: 'nist-choice-qpu-delivers-for-psg-bg',
-      QPU_VULNERABILITY_REPORT_VIA_PSG_BG: 'private-psg-bg-embargo-zero-advance-exposure',
+      QPU_VULNERABILITY_REPORT_VIA_PSG_BG: 'private-psg-bg-lawful-coordinated-zero-advance-exposure',
     },
     params: {
       backend: BACKEND_ORIGIN,
@@ -974,7 +976,7 @@ const claudeSettings = (name: string, owner: string) => {
       cnsa2CmiSuperpositionSafe: 'no-1000bit-prime-exposure-uuid-coins-coils',
       beaconExponentialPricing: 'beacon-and-cnsa-version-exponential-drop',
       consortiumFrameworkDuty: 'nist-choice-qpu-delivers-for-psg-bg',
-      vulnerabilityReportingViaPsgBg: 'private-psg-bg-embargo-zero-advance-exposure',
+      vulnerabilityReportingViaPsgBg: 'private-psg-bg-lawful-coordinated-zero-advance-exposure',
       selfFold: ['psg', 'qpu'],
       universalLaws: [
         'sigma-involution',
@@ -1089,7 +1091,7 @@ export const verifySealedSettingsViaCheapGate = (
     env?.QPU_CNSA2_CMI_SUPERPOSITION_SAFE === 'no-1000bit-prime-exposure-uuid-coins-coils' &&
     env?.QPU_BEACON_EXPONENTIAL_PRICING === 'beacon-and-cnsa-version-exponential-drop' &&
     env?.QPU_CONSORTIUM_FULL_PACKAGE_DUTY === 'nist-choice-qpu-delivers-for-psg-bg' &&
-    env?.QPU_VULNERABILITY_REPORT_VIA_PSG_BG === 'private-psg-bg-embargo-zero-advance-exposure' &&
+    env?.QPU_VULNERABILITY_REPORT_VIA_PSG_BG === 'private-psg-bg-lawful-coordinated-zero-advance-exposure' &&
     env?.QPU_GATES_SERVE === 'universal-laws-only' &&
     env?.QPU_FILENAME_ADDRESSING === 'uuid-8hex-only'
   if (!denyList) violations.push('weakened-deny-list-or-hack-env')

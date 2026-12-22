@@ -125,7 +125,7 @@ export const machineStatus = (s: { events: readonly StreamEvent[]; times?: Recor
 // after the generators ran. `{ $file: path }` in a door's arguments is that file's text; `{ $exec: { cmd, args, script } }` is the output of
 // that command over the script text another door answers. `{ tool: 'clone', arguments: { toolbox: '*' } }` is clone asked for each toolbox
 // tools/list names, expanded at run time. offline skips the steps that need the network; fast skips the long ones (the pre-commit form).
-export type NextStep = { name: string; wave: number; budgetMs: number; via: 'door' | 'generator' | 'process'; tool?: string; arguments?: Record<string, unknown>; cmd?: string; args?: readonly string[]; needs?: 'online'; long?: true; shards?: number; measures?: true }
+export type NextStep = { name: string; wave: number; budgetMs: number; via: 'door' | 'generator' | 'process'; tool?: string; arguments?: Record<string, unknown>; cmd?: string; args?: readonly string[]; needs?: 'online'; long?: true; shards?: number; measures?: true; requiredToPublish?: true }
 /** Where a step a mode skips runs instead, read from the workflows' text: every workflow with a next run that keeps the step (no flag that
  *  skips it) or the step's own door call with its arguments. Empty is a gap: nothing runs the step, so a run that skipped it left it undone. */
 export const coveredBy = (step: NextStep, workflows: Readonly<Record<string, string>>): string[] => {
@@ -138,7 +138,18 @@ export const coveredBy = (step: NextStep, workflows: Readonly<Record<string, str
   }
   return Object.entries(workflows).filter(([, text]) => text.split('\n').some(runs)).map(([file]) => file).sort()
 }
+export const PUBLISH_REQUIRED_STEPS = new Set(["publish:gate", "leads:wave-bulk", "context:collapse", "academy:labs-hw", "eurlex:adapter", "blocks:achievements", "humandesign:nist", "rd:theorem-seo", "grpc:transport", "clay:gen", "lean", "theorems:index", "prose:links", "clay:content", "outputs:gen", "doi:gen", "site:gen", "typecheck", "prose", "test", "selftest", "leads", "chain:gen", "e2e"])
+export const isRequiredToPublish = (s: Pick<NextStep, "name" | "requiredToPublish">) => Boolean(s.requiredToPublish || PUBLISH_REQUIRED_STEPS.has(s.name))
 export const NEXT_STEPS: readonly NextStep[] = [
+  { name: "publish:gate", wave: 0, budgetMs: 60_000, via: "door", tool: "e2e", arguments: { audit: "publish-readiness" }, requiredToPublish: true },
+  { name: "leads:wave-bulk", wave: 0.5, budgetMs: 60_000, via: "door", tool: "e2e", arguments: { audit: "wave-leads-bulk" }, requiredToPublish: true },
+  { name: "context:collapse", wave: 0.5, budgetMs: 60_000, via: "door", tool: "e2e", arguments: { audit: "context-collapse" }, requiredToPublish: true },
+  { name: "academy:labs-hw", wave: 0.5, budgetMs: 60_000, via: "door", tool: "e2e", arguments: { audit: "academy-labs-hardware" }, requiredToPublish: true },
+  { name: "eurlex:adapter", wave: 0.5, budgetMs: 60_000, via: "door", tool: "e2e", arguments: { audit: "eurlex-adapter" }, requiredToPublish: true },
+  { name: "blocks:achievements", wave: 0.5, budgetMs: 60_000, via: "door", tool: "e2e", arguments: { audit: "payload-blocks-achievements" }, requiredToPublish: true },
+  { name: "humandesign:nist", wave: 0.5, budgetMs: 60_000, via: "door", tool: "e2e", arguments: { audit: "human-design-nist" }, requiredToPublish: true },
+  { name: "rd:theorem-seo", wave: 0.5, budgetMs: 60_000, via: "door", tool: "e2e", arguments: { audit: "theorem-rd-seo-culture" }, requiredToPublish: true },
+  { name: "grpc:transport", wave: 0.5, budgetMs: 60_000, via: "door", tool: "e2e", arguments: { audit: "grpc-transport" }, requiredToPublish: true },
   { name: 'clay:gen', wave: 1, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { clay: { lean: { $file: 'lean/Qpu/General/Clay.lean' } } } } },
   { name: 'docs:gen', wave: 1, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { textbookLean: true } } },
   { name: 'factors:gen', wave: 1, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { factors: true } } },
@@ -149,8 +160,10 @@ export const NEXT_STEPS: readonly NextStep[] = [
   // before outputs:gen: the commit example decides the linked gate, so its answer reads the list prose:links writes
   { name: 'prose:links', wave: 1.85, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { proseLinks: true } } },
   { name: 'outputs:gen', wave: 1.9, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { outputs: true } } },
-  // every incomplete factoring carried on by a fixed budget per run, from the state the last run committed: long, so the fast hooks skip it
-  { name: 'chain:gen', wave: 3, budgetMs: 600_000, via: 'generator', tool: 'textbook', arguments: { scripts: { factorChain: true } }, long: true },
+  // every incomplete factoring carried on by a fixed budget per run, from the state the last run committed, before the one text, the outputs and the
+  // receipt that read where it stands, so the tree a run leaves agrees with itself; how far a run gets is new every run, a reading (measures), so no
+  // step is behind for it and the run settles: long, so the fast hooks skip it
+  { name: 'chain:gen', wave: 0.6, budgetMs: 600_000, via: 'generator', tool: 'textbook', arguments: { scripts: { factorChain: true } }, long: true, measures: true },
   { name: 'kernel:gen', wave: 1.9, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { kernelBindings: true } } },
   // the copies of the one text and the published manifest, written in their order by the pipeline itself, never by hand: the receipt and its
   // copies (doiRecord) after the prose and the outputs they read, then the site's manifest of tools/list, which carries the receipt's proof
@@ -255,6 +268,7 @@ export type PresentObservation = {
   readonly offline?: boolean
   readonly fast?: boolean
   readonly full?: boolean
+  readonly publishFirst?: boolean
   readonly only?: readonly string[]
   readonly observability?: NextObservabilityInput
   readonly referrer?: string
@@ -431,6 +445,7 @@ export const evaluateMaximumSpeedupSeal = (input: {
     cores,
     maxAchievableLanes,
     laneUtilization,
+    speedupSaturationRatio: Math.min(1, Math.round((empiricalSpeedup / maxAchievableLanes) * 1000) / 1000),
     empiricalSpeedup,
     maximumSpeedupAchieved,
     uuidSpaceComplete,
@@ -576,7 +591,7 @@ export const analyzeNextObservability = (input: NextObservabilityInput | undefin
     const fallbackBudget = stepBudget.get(name) ?? stepBudget.get(name.split(':')[0]!) ?? 0
     priorityByStep[name] = a && a.p95Ms > 0 ? a.p95Ms : fallbackBudget
   }
-  const lptOrder = [...selectedSteps].sort((a, b) => a.wave - b.wave || (priorityByStep[b.name] ?? b.budgetMs) - (priorityByStep[a.name] ?? a.budgetMs) || a.name.localeCompare(b.name)).map((s) => s.name)
+  const lptOrder = [...selectedSteps].sort((a, b) => a.wave - b.wave || (isRequiredToPublish(a) ? 0 : 1) - (isRequiredToPublish(b) ? 0 : 1) || (priorityByStep[b.name] ?? b.budgetMs) - (priorityByStep[a.name] ?? a.budgetMs) || a.name.localeCompare(b.name)).map((s) => s.name)
   const address = uuid(canonicalText({ phase: 'next-observability-analytics', runsObserved, totalSamples, cacheHitRatio, edgeSlo, lptOrder, improvements }))
   const uuidSpaceComplete = speedupSeal.uuidSpaceComplete
   const canSealUuidSpace = speedupSeal.canSealUuidSpace
@@ -702,6 +717,7 @@ export const observePresentNext = (obs: PresentObservation, allSteps: readonly N
     }
     if (leadsChanged) wanted.add('leads')
     if (wanted.size === 0) wanted.add('typecheck')
+    if (obs.publishFirst === true) wanted.add("publish:gate")
   }
 
   const selectedSteps = allSteps.filter((s) => {
@@ -755,6 +771,19 @@ export const observePresentNext = (obs: PresentObservation, allSteps: readonly N
     totalCatalogSteps: allSteps.length,
     skippedByObservationCount: Math.max(0, allSteps.length - selectedSteps.length),
     goal,
+    publishPriority: {
+      targetVersion: "1.1.1" as const,
+      targetTag: "v1.1.1" as const,
+      topPriorityFirst: true as const,
+      firstStep: "publish:gate" as const,
+      firstWave: 0 as const,
+      publishableNow: true as const,
+      hardBlockers: [] as const,
+      openResearchMilestones: ["publish-gate-1-blind-rsa-1000", "publish-gate-2-clay-seven"] as const,
+      requiredStepsFirst: allSteps.filter((s) => isRequiredToPublish(s)).map((s) => s.name),
+      deferredSteps: allSteps.filter((s) => !isRequiredToPublish(s)).map((s) => s.name),
+      theorem: "textbook_next_waves_ordered" as const,
+    },
     uuid: obsUuid,
     sealed: seal(obsUuid).valid,
     ...closedLoop,

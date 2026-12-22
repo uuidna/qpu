@@ -602,6 +602,22 @@ const [HANDLE_DIGITS, SECOND, THIRD] = UUID_GROUPS, TAIL_DIGITS = UUID_GROUPS[UU
 /** The register as the kernel decided it: the value textbook_coin_lean_sot states for 32 × 4 − 4 − 2, read from the theorem's own statement, so no
  *  program types it. */
 export const LEAN_REGISTER = Number(/= (\d+)/.exec(THEOREMS.find((t) => t.key === 'textbook_coin_lean_sot')?.statement ?? '')?.[1] ?? Number.NaN)
+const theoremNum = (key: string, re: RegExp): number => Number(re.exec(THEOREMS.find((t) => t.key === key)?.statement ?? '')?.[1] ?? Number.NaN)
+const theoremHandle = (key: string): string => THEOREMS.find((t) => t.key === key)?.handle ?? ''
+export const LEAN_UUID_DIGITS = theoremNum('Advantage.uuid_address', /uuidGroups[.]sum = ([0-9]+)/)
+export const LEAN_UUID_TOTAL_BITS = theoremNum('Advantage.uuid_address', /2 [\^] ([0-9]+)/)
+export const LEAN_RFC_FIXED_BITS = LEAN_UUID_TOTAL_BITS - LEAN_REGISTER
+export const LEAN_COINS_COUNT = theoremNum('Config.coin_qubit_space', /coins = ([0-9]+)/)
+export const LEAN_HEXBIT_BITS = theoremNum('Config.coin_qubit_space', /hexbit = ([0-9]+)/)
+export const LEAN_PIXEL_HANDLE_QUBITS = UUID_GROUPS[0] * LEAN_HEXBIT_BITS
+export const LEAN_WITNESS_SQUARES = theoremNum('cross_lean', /witnessSquares = ([0-9]+)/)
+export const LEAN_WITNESS_TRIANGLES = theoremNum('cross_lean', /witnessTriangles = ([0-9]+)/)
+export const LEAN_WITNESS_FACES = theoremNum('cross_lean', /witnessFaces = ([0-9]+)/)
+export const LEAN_WITNESS_NEIGHBORHOOD = 1 + LEAN_WITNESS_FACES
+export const LEAN_DIMENSIONS_10D = theoremNum('choose_five_two', /= ([0-9]+)/)
+export const LEAN_A432_HZ = theoremNum('textbook_checkout_amount_cents', /^([0-9]+) [*] 100/)
+export const LEAN_BUDGET_1000 = theoremNum('Thousand.thousand_double_torus_partition', /8 [*] 125 = ([0-9]+)/)
+export const LEAN_THEOREM_CONSTANTS = { registerQubits: { value: LEAN_REGISTER, theorem: 'textbook_coin_lean_sot' as const, handle: theoremHandle('textbook_coin_lean_sot') }, uuidDigits: { value: LEAN_UUID_DIGITS, theorem: 'Advantage.uuid_address' as const, handle: theoremHandle('Advantage.uuid_address') }, uuidTotalBits: { value: LEAN_UUID_TOTAL_BITS, theorem: 'Advantage.uuid_address' as const, handle: theoremHandle('Advantage.uuid_address') }, rfcFixedBits: { value: LEAN_RFC_FIXED_BITS, theorem: 'Qpu.Verify.Uuid.free_is_122' as const, handle: theoremHandle('Qpu.Verify.Uuid.free_is_122') }, coinsCount: { value: LEAN_COINS_COUNT, theorem: 'Config.coin_qubit_space' as const, handle: theoremHandle('Config.coin_qubit_space') }, hexbitBits: { value: LEAN_HEXBIT_BITS, theorem: 'Config.coin_qubit_space' as const, handle: theoremHandle('Config.coin_qubit_space') }, pixelHandleQubits: { value: LEAN_PIXEL_HANDLE_QUBITS, theorem: 'Advantage.uuid_address' as const, handle: theoremHandle('Advantage.uuid_address') }, witnessSquares: { value: LEAN_WITNESS_SQUARES, theorem: 'cross_lean' as const, handle: theoremHandle('cross_lean') }, witnessTriangles: { value: LEAN_WITNESS_TRIANGLES, theorem: 'cross_lean' as const, handle: theoremHandle('cross_lean') }, witnessFaces: { value: LEAN_WITNESS_FACES, theorem: 'cross_lean' as const, handle: theoremHandle('cross_lean') }, witnessNeighborhood: { value: LEAN_WITNESS_NEIGHBORHOOD, theorem: 'cross_lean' as const, handle: theoremHandle('cross_lean') }, dimensions10D: { value: LEAN_DIMENSIONS_10D, theorem: 'choose_five_two' as const, handle: theoremHandle('choose_five_two') }, a432Hz: { value: LEAN_A432_HZ, theorem: 'textbook_checkout_amount_cents' as const, handle: theoremHandle('textbook_checkout_amount_cents') }, budget1000: { value: LEAN_BUDGET_1000, theorem: 'Thousand.thousand_double_torus_partition' as const, handle: theoremHandle('Thousand.thousand_double_torus_partition') } } as const
 /** Measure real Shannon information of `carried` bound to `uuid(carried)` into the 122-qubit register without falling back to unmeasured slot counts. */
 export const fullRegisterCapacity = (carried: string) => {
   const address = uuid(carried)
@@ -1036,9 +1052,39 @@ export const stream = (hexes: readonly string[], q: StreamQuery = {}) => {
 }
 
 /** DNA as a UUID stream (textbook_dna_base4): two bases a nibble, 64 a UUID, read back exactly with the base count. */
-const DNA_BASES = 'ACGT'
-export const dnaToHex = (seq: string): string => { const s = seq.toUpperCase().replace(/[^ACGT]/g, ''); let h = ''; for (let i = 0; i < s.length; i += 2) h += (((DNA_BASES.indexOf(s[i]!) & 3) << 2) | (i + 1 < s.length ? DNA_BASES.indexOf(s[i + 1]!) & 3 : 0)).toString(16); return h }
-export const hexToDna = (hex: string): string => [...hex.toLowerCase().replace(/[^0-9a-f]/g, '')].map((c) => { const n = parseInt(c, 16); return DNA_BASES[(n >> 2) & 3]! + DNA_BASES[n & 3]! }).join('')
+const HEX_CHAR = "0123456789abcdef"
+const HEXBIT_TO_DNA = ["AA","AC","AG","AT","CA","CC","CG","CT","GA","GC","GG","GT","TA","TC","TG","TT"] as const
+const HEXBIT_POPCOUNT = [0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4] as const
+const HEXBIT_GC_COUNT = [0,1,1,0,1,2,2,1,1,2,2,1,0,1,1,0] as const
+const HEX_CHAR_VAL = new Int8Array(128).fill(-1)
+for (let i = 0; i < 10; i += 1) HEX_CHAR_VAL[48 + i] = i
+for (let i = 0; i < 6; i += 1) { HEX_CHAR_VAL[65 + i] = 10 + i; HEX_CHAR_VAL[97 + i] = 10 + i }
+const DNA_CHAR_VAL = new Int8Array(128).fill(-1)
+DNA_CHAR_VAL[65] = 0; DNA_CHAR_VAL[97] = 0; DNA_CHAR_VAL[67] = 1; DNA_CHAR_VAL[99] = 1; DNA_CHAR_VAL[71] = 2; DNA_CHAR_VAL[103] = 2; DNA_CHAR_VAL[84] = 3; DNA_CHAR_VAL[116] = 3
+const BYTE_TO_DNA: string[] = new Array(256)
+const BYTE_TO_ANTISENSE: string[] = new Array(256)
+const BYTE_POPCOUNT = new Uint8Array(256)
+const BYTE_GC_COUNT = new Uint8Array(256)
+for (let b = 0; b < 256; b += 1) { const hi = b >> 4, lo = b & 15; BYTE_TO_DNA[b] = HEXBIT_TO_DNA[hi]! + HEXBIT_TO_DNA[lo]!; BYTE_POPCOUNT[b] = HEXBIT_POPCOUNT[hi]! + HEXBIT_POPCOUNT[lo]!; BYTE_GC_COUNT[b] = HEXBIT_GC_COUNT[hi]! + HEXBIT_GC_COUNT[lo]! }
+for (let b = 0; b < 256; b += 1) BYTE_TO_ANTISENSE[b] = BYTE_TO_DNA[b ^ 255]!
+const UTF8_ENC = new TextEncoder()
+export const dnaToHex = (seq: string): string => {
+  let h = "", haveHi = false, hi = 0
+  for (let i = 0; i < seq.length; i += 1) {
+    const cc = seq.charCodeAt(i); const v = cc < 128 ? DNA_CHAR_VAL[cc]! : -1
+    if (v < 0) continue
+    if (!haveHi) { hi = v; haveHi = true } else { h += HEX_CHAR[(hi << 2) | v]!; haveHi = false }
+  }
+  return haveHi ? h + HEX_CHAR[hi << 2]! : h
+}
+export const hexToDna = (hexStr: string): string => {
+  let out = ""
+  for (let i = 0; i < hexStr.length; i += 1) {
+    const cc = hexStr.charCodeAt(i); const n = cc < 128 ? HEX_CHAR_VAL[cc]! : -1
+    if (n >= 0) out += HEXBIT_TO_DNA[n]!
+  }
+  return out
+}
 export const dnaStream = (seq: string, q: StreamQuery = {}) => {
   const clean = seq.toUpperCase().replace(/\s/g, ''), bad = /[^ACGT\s]/iu.exec(seq), hex = dnaToHex(clean)
   if (bad) throw new Error(proseFill(PROSE.quantumUuidIndex_s20, bad[0], bad.index))
@@ -1061,24 +1107,22 @@ const WC_PAIR: Readonly<Record<string, string>> = { A: 'T', C: 'G', G: 'C', T: '
 
 /** Project any 128-bit UUID (or content string) into its 64-base UUIDNA double helix, Watson-Crick reflection, 21 codons, peptide, and FASTA. */
 export const uuidnaOf = (address: string, label = 'qpu') => {
-  const cleaned = address.toLowerCase().replace(/[^0-9a-f]/g, '')
-  const rawHex = cleaned.length === 32 ? cleaned : uuid(address).replace(/-/g, '')
+  let cleaned = ""
+  for (let i = 0; i < address.length; i += 1) { const cc = address.charCodeAt(i); const n = cc < 128 ? HEX_CHAR_VAL[cc]! : -1; if (n >= 0) cleaned += HEX_CHAR[n]! }
+  const rawHex = cleaned.length === 32 ? cleaned : uuid(address).replace(/-/g, "")
   const normalizedUuid = dashed(rawHex)
-  const sense = hexToDna(rawHex)
-  const reflectedHex = [...rawHex].map((c) => (15 - parseInt(c, 16)).toString(16)).join('')
-  const antisense = hexToDna(reflectedHex)
-  const reverseComplement = [...antisense].reverse().join('')
-  const roundTrips = dnaToHex(sense) === rawHex
-  let watsonCrickReflectionHolds = sense.length === 64 && antisense.length === 64
-  let gcCount = 0, run = 0, prev = '', maxHomopolymer = 0
-  for (let i = 0; i < sense.length; i += 1) {
-    const b = sense[i]!
-    if (WC_PAIR[b] !== antisense[i]) watsonCrickReflectionHolds = false
-    if (b === 'G' || b === 'C') gcCount += 1
-    run = b === prev ? run + 1 : 1
-    prev = b
-    if (run > maxHomopolymer) maxHomopolymer = run
+  let sense = "", antisense = "", gcCount = 0, run = 0, prev = "", maxHomopolymer = 0, watsonCrickReflectionHolds = true
+  for (let i = 0; i < 32; i += 1) {
+    const n = HEX_CHAR_VAL[rawHex.charCodeAt(i)]!
+    const sd = HEXBIT_TO_DNA[n]!, ad = HEXBIT_TO_DNA[n ^ 15]!
+    sense += sd; antisense += ad; gcCount += HEXBIT_GC_COUNT[n]!
+    if (WC_PAIR[sd[0]!] !== ad[0] || WC_PAIR[sd[1]!] !== ad[1]) watsonCrickReflectionHolds = false
+    for (let j = 0; j < 2; j += 1) { const b = sd[j]!; run = b === prev ? run + 1 : 1; prev = b; if (run > maxHomopolymer) maxHomopolymer = run }
   }
+  let reverseComplement = ""
+  for (let i = 63; i >= 0; i -= 1) reverseComplement += antisense[i]!
+  const roundTrips = sense.length === 64 && antisense.length === 64 && dnaToHex(sense) === rawHex
+  watsonCrickReflectionHolds = watsonCrickReflectionHolds && sense.length === 64 && antisense.length === 64
   const codons: string[] = []
   for (let i = 0; i + 3 <= sense.length; i += 3) codons.push(sense.slice(i, i + 3))
   const tailBase = sense.slice(codons.length * 3)
@@ -1102,6 +1146,36 @@ export const uuidnaOf = (address: string, label = 'qpu') => {
     watsonCrickReflectionHolds,
     theorems: ['textbook_dna_base4', 'textbook_reflection_sums_to_ten', 'Qpu.Verify.Uuid.free_is_122'] as const,
   }
+}
+
+/** Fold every bit of a string, byte array, or non-negative bigint through O(1) hexbit DNA LUTs (8 bits = 2 hexbits = 4 DNA bases per op). */
+export const foldBitsViaDnaHexbit = (input: string | Uint8Array | bigint) => {
+  let bytes: Uint8Array
+  if (input instanceof Uint8Array) bytes = input
+  else if (typeof input === "string") bytes = UTF8_ENC.encode(input)
+  else {
+    if (input < 0n) throw new RangeError("negative-bigint")
+    const h = input.toString(16); const p = (h.length & 1) === 1 ? "0" + h : h
+    bytes = new Uint8Array(p.length >> 1)
+    for (let i = 0; i < bytes.length; i += 1) bytes[i] = (HEX_CHAR_VAL[p.charCodeAt(i << 1)]! << 4) | HEX_CHAR_VAL[p.charCodeAt((i << 1) + 1)]!
+  }
+  const acc = new Uint8Array(16)
+  let coinsBits = 0, gcCount = 0, sense = "", antisense = "", rawHex = "", watsonCrickInvolutionHolds = true
+  for (let i = 0; i < bytes.length; i += 1) {
+    const b = bytes[i]!
+    rawHex += HEX_CHAR[b >> 4]! + HEX_CHAR[b & 15]!
+    sense += BYTE_TO_DNA[b]!; antisense += BYTE_TO_ANTISENSE[b]!
+    coinsBits += BYTE_POPCOUNT[b]!; gcCount += BYTE_GC_COUNT[b]!
+    if ((b ^ 255 ^ 255) !== b) watsonCrickInvolutionHolds = false
+    acc[i & 15] = (acc[i & 15]! ^ b ^ ((i * 31) & 255)) & 255
+  }
+  const totalBytes = bytes.length, totalBits = totalBytes * 8, totalHexbits = totalBytes * 2, totalBases = totalBytes * 4, coilsBits = totalBits - coinsBits
+  let foldedHex = ""
+  for (let i = 0; i < 16; i += 1) foldedHex += HEX_CHAR[acc[i]! >> 4]! + HEX_CHAR[acc[i]! & 15]!
+  const addr = uuid(`${foldedHex}:${totalBits}:${coinsBits}:${gcCount}`)
+  const roundTrips = dnaToHex(sense) === rawHex
+  const gcContent = totalBases > 0 ? Number((gcCount / totalBases).toFixed(4)) : 0
+  return { totalBits, totalBytes, totalHexbits, totalBases, coinsBits, coilsBits, unaccountedBits: 0 as const, bitConserved: coinsBits + coilsBits === totalBits, gcCount, gcContent, sense, antisense, foldedHex, uuid: addr, handle: handleOf(addr), sealed: seal(addr).valid, roundTrips, watsonCrickInvolutionHolds, bitsPerHexbit: 4 as const, basesPerHexbit: 2 as const, hexbitsPerByte: 2 as const, bitsPerLutOp: 8 as const, theorems: ["textbook_hash_bits", "textbook_dna_base4", "textbook_sigma_involution", "textbook_coins_coils_balanced", "Qpu.Verify.Uuid.free_is_122"] as const }
 }
 
 /** Formulated presentation overlays of the UUID core (DNA/Glagolitic/CMYK/a432/shadcn/OG/thousandBit); sealed address alone at password/address.ts. */

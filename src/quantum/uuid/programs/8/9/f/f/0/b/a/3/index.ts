@@ -6,7 +6,7 @@
 // textbook_phase_bits), folded with the device's own crypto nonce into a seed the seal tool takes (entropy). Used in the Open Graph
 // image of every block (an animated SVG: a scraper shows one frame, a stream reads the link) and in the shadcn items (the CSS of the stream).
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
-import { LEAN_REGISTER, uuid, seal, stamp, channel, reflection, rotateStreamUuid, canonicalText, style, openGraphMediaUrl, posInt, handleOf, registerWorkerCacheReleaser } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { LEAN_A432_HZ, LEAN_BUDGET_1000, LEAN_COINS_COUNT, LEAN_DIMENSIONS_10D, LEAN_HEXBIT_BITS, LEAN_PIXEL_HANDLE_QUBITS, LEAN_REGISTER, LEAN_RFC_FIXED_BITS, LEAN_THEOREM_CONSTANTS, LEAN_UUID_DIGITS, LEAN_UUID_TOTAL_BITS, LEAN_WITNESS_FACES, LEAN_WITNESS_NEIGHBORHOOD, LEAN_WITNESS_SQUARES, LEAN_WITNESS_TRIANGLES, uuid, seal, stamp, channel, reflection, rotateStreamUuid, canonicalText, style, openGraphMediaUrl, posInt, handleOf, registerWorkerCacheReleaser } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { SCAN, KEY, ANGLES, coilColour, cmykOfUuid, toFrames, getFramesGradient, programHues, castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { orderUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { checkWitnesses, mergeWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
@@ -90,7 +90,7 @@ export type AnimationCrack = {
 const addressOfHex = (h: string): string => stamp(`${h.slice(0, 16)}${(8 | (parseInt(h[16]!, 16) & 3)).toString(16)}${h.slice(17)}`)
 const SVG_NS = 'http:' + '//www.w3.org/2000/svg'
 const SCHEMA_ORG = 'https:' + '//schema.org'
-const xmlEscape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const xmlEscape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 const xmlAttrEscape = (s: string) => xmlEscape(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 /** Genus-2 Double-Torus surface & perspective constants shared identically by background movie, OG SVG, and Clay 6+1 parity checks. */
@@ -429,6 +429,7 @@ const registerAdmittedUuid = (u: string): string | null => {
 }
 export const colorToHandle = (r: number, g: number, b: number, a: number): string =>
   [r, g, b, a].map((v) => (Math.trunc(v) & 0xff).toString(16).padStart(2, '0')).join('')
+export const accountPixelQubits = (rgba: readonly [number, number, number, number], opts: { uuid?: string | null; fused?: boolean } = {}) => { const channels = rgba.map((v) => Math.trunc(Number(v) || 0) & 255) as [number, number, number, number]; let pixelCoinQubits = 0; for (const ch of channels) { for (let b = 0; b < LEAN_WITNESS_TRIANGLES; b += 1) if ((ch >> b) & 1) pixelCoinQubits += 1 } const pixelHandleQubits = LEAN_PIXEL_HANDLE_QUBITS; const pixelCoilQubits = pixelHandleQubits - pixelCoinQubits; const pixelNeitherQubits = 0 as const; const programTailQubits = LEAN_REGISTER - pixelHandleQubits; const rfcFixedBits = LEAN_RFC_FIXED_BITS; const sealedUuid = Boolean(opts.uuid && seal(opts.uuid).valid); const fused = opts.fused !== false && sealedUuid; const registerQubits = fused ? LEAN_REGISTER : 0; const unaccountedQubits = LEAN_REGISTER - registerQubits; const witnessNeighborhoodQubits = fused ? LEAN_WITNESS_NEIGHBORHOOD * LEAN_REGISTER : 0; const conserved = Boolean(pixelCoinQubits + pixelCoilQubits === pixelHandleQubits && pixelHandleQubits + programTailQubits === LEAN_REGISTER && LEAN_REGISTER + rfcFixedBits === LEAN_UUID_TOTAL_BITS && (!fused || (registerQubits === LEAN_REGISTER && unaccountedQubits === 0))); return { pixelHandleQubits, pixelCoinQubits, pixelCoilQubits, pixelNeitherQubits, programTailQubits, rfcFixedBits, registerQubits, unaccountedQubits, witnessNeighborhoodQubits, conserved, theoremDerived: true as const, theorem: "Qpu.Verify.Uuid.free_is_122" as const } }
 export const handleToColor = (handleOrUuid: string): HandleColor => {
   const raw = String(handleOrUuid ?? '').trim().replace(/^#/, '').replace(/^qpu-/i, '')
   const handle = seal(raw).valid ? handleOf(raw.toLowerCase()) : HANDLE_HEX8_RE.test(raw) ? raw.toLowerCase() : ''
@@ -1457,15 +1458,48 @@ function computeVerifyAnimationStream(opts: { unverified?: boolean; uuids?: read
   }
 }
 
+export const OG_1000_BYTE_BUDGET = LEAN_BUDGET_1000
+
+const hslToHex6 = (h: number, s: number, l: number): string => {
+  const hh = ((h % 360) + 360) % 360
+  const sn = Math.max(0, Math.min(100, s)) / 100
+  const ln = Math.max(0, Math.min(100, l)) / 100
+  const c = (1 - Math.abs(2 * ln - 1)) * sn
+  const x = c * (1 - Math.abs(((hh / 60) % 2) - 1))
+  const m = ln - c / 2
+  const rgb = hh < 60 ? [c, x, 0] : hh < 120 ? [x, c, 0] : hh < 180 ? [0, c, x] : hh < 240 ? [0, x, c] : hh < 300 ? [x, 0, c] : [c, 0, x]
+  return "#" + rgb.map((v) => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("")
+}
+
+const asciiShort = (v: string | undefined, max: number): string => String(v ?? "").replace(/[^\x20-\x7e]/g, "").trim().slice(0, max)
+
+export const renderProduct1000Byte10DOgSvg = (input: { uuid: string; label?: string; sku?: string; priceTag?: string; origin?: string }) => {
+  const raw = String(input.uuid ?? "").trim() || LICENSE.address
+  const subject = seal(raw).valid ? raw.toLowerCase() : uuid(raw)
+  const cad = buildQuantumOsCadModel(subject)
+  const sku = asciiShort(input.sku ?? cad.subjectProduct.sku, 14) || cad.subjectProduct.sku.slice(0, 14)
+  const shortLabel = asciiShort(input.label ?? cad.subjectProduct.handle, 14) || cad.subjectProduct.handle
+  const shortTag = asciiShort(input.priceTag, 10)
+  const rings = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((d) => `<circle r="${d * 20}" stroke="${hslToHex6(hueForDimension10D(subject, d).hueDeg, 86, 66)}"/>`).join("")
+  const txt = xmlEscape(shortTag ? `${sku} ${shortTag}` : sku)
+  const svg = `<svg xmlns="${SVG_NS}" viewBox="0 0 1200 630" role="img" aria-label="${xmlEscape(shortLabel)}" data-cad-plugin="@[plugin:cad]" data-cad-engine="quantum-os-cad" data-cad-standard="ISO-10303-21-AP242" data-cad-dimensions="10" data-cad-program-uuid="${subject}" data-cad-step-sha256="${cad.stepSha256}" data-qpu-og-1000b="1"><title>${xmlEscape(shortLabel)}</title><rect width="1200" height="630" fill="#012"/><g transform="translate(600 315)" fill="none" stroke-width="2">${rings}<circle r="9" fill="${cad.subjectProduct.color.hex6}"/></g><text x="9" y="609" fill="#eef" font-size="18">${txt}</text></svg>`
+  const bytes = utf8(svg).length
+  const withinBudget = bytes <= OG_1000_BYTE_BUDGET
+  const cadValid = enforceStrictCadSvg(svg).holds
+  const ok = Boolean(withinBudget && cadValid && bytes > 0)
+  return { svg, bytes, budgetBytes: OG_1000_BYTE_BUDGET, withinBudget, dimensions: LEAN_DIMENSIONS_10D, cadValid, uuid: subject, handle: cad.subjectProduct.handle, sku, handleColor: cad.subjectProduct.color.hex8, stepSha256: cad.stepSha256, pixelVerdict: ok ? ("lean" as const) : ("hacked" as const), certVerdict: ok ? ("lean" as const) : ("hacked" as const), holds: ok }
+}
+
 /** Open Graph SVG animation product: given any UUID (or seed text), produces its unique 36-frame SVG merged with its 14 cuboctahedron witnessing animations in multidimensional clusters. */
 export const openGraphMedia = (
-  input: string | { uuid?: string; uuids?: readonly string[]; peers?: readonly string[]; origin?: string; title?: string; certificateToken?: string; realtimePresence?: RealtimeOgPresenceSnapshot } = {},
+  input: string | { uuid?: string; uuids?: readonly string[]; peers?: readonly string[]; origin?: string; title?: string; mode?: "full" | "1000b"; sku?: string; priceTag?: string; certificateToken?: string; realtimePresence?: RealtimeOgPresenceSnapshot } = {},
 ) => {
   const isStr = typeof input === 'string'
   const raw = (isStr ? input : (input.uuid ?? '')).trim()
   const candidate = raw || LICENSE.address
   const subject = seal(candidate).valid ? candidate.toLowerCase() : uuid(candidate)
   const origin = isStr ? WEBSITE_ORIGIN : (input.origin ?? WEBSITE_ORIGIN)
+  const mode = isStr ? "full" : (input.mode ?? "full")
   const rawPeers = isStr ? [] : [...(input.peers ?? []), ...(input.uuids ?? [])]
   const peers = rawPeers
     .map((s) => String(s).trim())
@@ -1475,6 +1509,36 @@ export const openGraphMedia = (
   const title = isStr ? undefined : input.title
   const certificateToken = isStr ? undefined : input.certificateToken
   const realtimePresence = isStr ? undefined : input.realtimePresence
+  if (mode === "1000b") {
+    const compact = renderProduct1000Byte10DOgSvg({ uuid: subject, label: title, sku: isStr ? undefined : input.sku, priceTag: isStr ? undefined : input.priceTag, origin })
+    const cadModel = buildQuantumOsCadModel(subject)
+    const url = openGraphMediaUrl(subject, origin, peers)
+    const qr = quantumQrHypersphere(subject, peers, origin)
+    const og = { "og:image": url, "og:image:secure_url": url, "og:image:type": "image/svg+xml" as const, "og:image:width": "1200" as const, "og:image:height": "630" as const }
+    return {
+      phase: "open-graph-media" as const,
+      kind: "product" as const,
+      mode: "1000b" as const,
+      bytes: compact.bytes,
+      budgetBytes: OG_1000_BYTE_BUDGET,
+      withinBudget: compact.withinBudget,
+      uuid: subject,
+      mediaType: "image/svg+xml" as const,
+      width: 1200 as const,
+      height: 630 as const,
+      url,
+      openGraph: og,
+      quantumQr: qr,
+      cluster: { dimensions: 4 as const, subject, mirror: reflection(subject).mirror, witnesses: 14, squares: 6, triangles: 8, exact: true, sharedWitnesses: [] as string[], peers: [], nodesCount: 1 },
+      clayParity: null,
+      cad: { engine: cadModel.engine, plugin: cadModel.plugin, standard: cadModel.standard, solids: cadModel.solids, closedShells: cadModel.closedShells, advancedFaces: cadModel.advancedFaces, wireframeEdges: cadModel.edges.length, stepSha256: cadModel.stepSha256, stepPath: `/api/globals/catalog?view=cad-og&format=step&uuid=${subject}`, ogPath: `/api/globals/catalog?view=cad-og&format=svg&uuid=${subject}` },
+      product: { collection: "products" as const, id: subject, title: title ?? `og:${subject}`, mediaType: "image/svg+xml" as const, variantCount: 14, mcpTool: { name: `og_media_${subject.slice(0, 8)}`, call: { method: "tools/call" as const, params: { name: "verify", arguments: { animate: { uuid: subject, ...(peers.length ? { peers } : {}) } } } }, rest: { method: "GET" as const, path: `/api/globals/catalog?view=og&format=svg&mode=1000b&uuid=${subject}` } } },
+      periodMs: SCAN.periodMs, frameMs: SCAN.frameMs, frames: SCAN.frames, cracks: [] as AnimationCrack[], holds: compact.holds, svg: compact.svg,
+      merkleRoot: uuid(canonicalText({ phase: "og-1000b-merkle", uuid: subject, step: compact.stepSha256 })),
+      receipt: uuid(canonicalText({ phase: "og-1000b", uuid: subject, bytes: compact.bytes })),
+      theorems: ["textbook_hue_steps", "textbook_ui_deterministic", "Qpu.Verify.Uuid.free_is_122"] as const,
+    }
+  }
   const anim = verifyAnimationStream({ uuid: subject, peers, origin, certificateToken, realtimePresence })
   const url = openGraphMediaUrl(subject, origin, peers)
   const og = anim.openGraph
@@ -1716,7 +1780,7 @@ export const qpuCoreLogoSvg = (opts: {
   const cubSpokes = Array.from({ length: 6 }, (_, k) => {
     const a = (k * Math.PI) / 3 - Math.PI / 6
     const aNext = ((k + 2) * Math.PI) / 3 - Math.PI / 6
-    return `<line x1="${n3(Math.cos(a) * cubR)}" y1="${n3(Math.sin(a) * cubR)}" x2="${n3(Math.cos(aNext) * cubR)}" y2="${n3(Math.sin(aNext) * cubR)}" stroke="#7dd3fc" stroke-width="${isHero ? '0.9' : '0.6'}" opacity="0.55"/>`
+    return `<line x1="${n3(Math.cos(a) * cubR)}" y1="${n3(Math.sin(a) * cubR)}" x2="${n3(Math.cos(aNext) * cubR)}" y2="${n3(Math.sin(aNext) * cubR)}" stroke="${hues10D[4]!.hsl}" stroke-width="${isHero ? "0.9" : "0.6"}" opacity="0.55"/>`
   }).join('')
   const witnessFacetsXml = cadModel.witnessColors.map((wc, fi) => {
     const a0 = (fi * Math.PI * 2) / 14 - Math.PI / 2
@@ -1831,7 +1895,7 @@ export const qpuCoreLogoSvg = (opts: {
   }).join('')
   const coreRadius = isHero ? 26 : 12
   const coreLabel = isHero
-    ? `<text x="0" y="-3" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#f8fafc">QPU Core</text><text x="0" y="10" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="7.5" fill="#bae6fd">${theoremCount} · ${shortHandle}</text>`
+    ? `<text x="0" y="-3" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#f8fafc">QPU Core</text><text x="0" y="10" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="7.5" fill="${hues10D[9]!.hsl}">${theoremCount} · ${shortHandle}</text>`
     : `<text x="0" y="3" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="7" font-weight="700" fill="#f8fafc">QPU</text>`
   const rootCycle = [...cadModel.dimensionSpecs.map((ds) => ds.handleColor.hex6), cadModel.dimensionSpecs[0]!.handleColor.hex6].join(';')
   const d10 = `<g data-dim="10" data-layer="dimension-expand" data-dims="10" ${dimHueAttrs(10)}><g><animateTransform attributeName="transform" type="scale" values="0.980;1.030;0.980" keyTimes="0;0.5;1" ${spline} dur="${durByDim(10)}" begin="0s" repeatCount="indefinite"/>${shells}</g><circle cx="0" cy="0" r="${coreRadius}" fill="#020617" stroke="${hues10D[9]!.hsl}" stroke-width="${isHero ? '1.6' : '1.1'}" data-layer="corpus-root"><animate attributeName="stroke" values="${rootCycle}" dur="${durByDim(10)}" begin="0s" repeatCount="indefinite"/></circle>${coreLabel}</g>`
@@ -1839,7 +1903,7 @@ export const qpuCoreLogoSvg = (opts: {
   const hud = isHero
     ? [
         `<text x="480" y="510" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#cbd5e1">${['Double-Torus', '10D', '4x(19-FoL+13-Fruit)', '8-Pyramids', '14-Cuboctahedron', '16-Hexbits', 'H1=Z4', 'T=54s', '0-Cracks'].join(' · ')}</text>`,
-        `<text x="480" y="527" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#7dd3fc">${[xmlEscape(programLabel), `v${version}`, shortHandle, `${theoremCount}-theorems`, `uuid:${subject}`].join(' · ')}</text>`,
+        `<text x="480" y="527" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="${hues10D[0]!.hsl}">${[xmlEscape(programLabel), `v${version}`, shortHandle, `${theoremCount}-theorems`, `uuid:${subject}`].join(" · ")}</text>`,
       ].join('')
     : ''
 
@@ -1850,10 +1914,10 @@ export const qpuCoreLogoSvg = (opts: {
     ? '<rect width="960" height="540" fill="url(#qpuCoreBg)"/>'
     : '<circle cx="0" cy="0" r="98" fill="#030712"/>'
   const cadWireframe = `<g data-cad-layer="cuboctahedron-wireframe" data-cad-program-uuid="${xmlAttrEscape(subject)}" transform="${isHero ? 'translate(-120 -45)' : 'translate(-180 -94.5) scale(0.3)'}" opacity="0.22">${cadModel.cuboctahedronWireframeSvg}</g>`
-  const css = '<style>@media(prefers-reduced-motion:reduce){*{animation:none}}</style>'
+  const css = '<style>@media(prefers-reduced-motion:reduce){svg,*{animation:none;transition:none}}</style>'
 
   const svg = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}" role="img" aria-labelledby="qpu-core-title" data-layer="qpu-core-10d" data-dimensions="10" data-super-period="54" data-corpus-root="${xmlAttrEscape(subject)}" data-program="${xmlAttrEscape(programLabel)}" data-theorem-count="${theoremCount}" ${cadSvgAttrs(cadModel, subject).join(' ')}>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}" role="img" aria-labelledby="qpu-core-title" shape-rendering="geometricPrecision" data-reduced-motion-safe="true" data-gpu-composited="true" data-layer="qpu-core-10d" data-dimensions="10" data-super-period="54" data-corpus-root="${xmlAttrEscape(subject)}" data-program="${xmlAttrEscape(programLabel)}" data-theorem-count="${theoremCount}" ${cadSvgAttrs(cadModel, subject).join(' ')}>`,
     `<title id="qpu-core-title">${xmlEscape(titleText)}</title>`,
     metaXml,
     css,
@@ -3822,10 +3886,21 @@ export const harmonizeCeccecField = (
   }
 }
 
+const CMI_TABLE = TABLES.CLAY_PROBLEMS as readonly { id: string; statement?: string | null; module?: string | null }[]
+export const CMI_CLAY_CASE_PIXELS = DOUBLE_TORUS_CLAY_LAYERS.map((l) => {
+  const row = CMI_TABLE.find((p) => p.id === l.clay)
+  const caseUuid = uuid(canonicalText({ cmiCase: l.clay, layer: l.layer, id: l.id, theorem: l.theorem }))
+  const handle = handleOf(caseUuid)
+  const px = handleToColor(handle)
+  return { layer: l.layer, id: l.id, clay: l.clay, status: l.status, leanStated: Boolean(row?.statement), leanProved: false as const, cmiVerified: false as const, theorem: l.theorem, uuid: caseUuid, handle, sku: "QPU-" + handle.toUpperCase(), pixel: { r: px.r, g: px.g, b: px.b, a: px.a, hex6: px.hex6, hex8: px.hex8 }, qubits: accountPixelQubits([px.r, px.g, px.b, px.a], { uuid: caseUuid, fused: colorToHandle(px.r, px.g, px.b, px.a) === handle && seal(caseUuid).valid }), bijectionOk: colorToHandle(px.r, px.g, px.b, px.a) === handle, pixelVerdict: (colorToHandle(px.r, px.g, px.b, px.a) === handle && seal(caseUuid).valid) ? ("lean" as const) : ("hacked" as const) }
+})
+
 /** Browser-safe 6+1 Double-Torus, CAD cuboctahedron, and full gap-free ceccec.psg.bg harmonic movie renderer (zero +0.35*z faking, zero unharmonics). */
 export const doubleTorusMovieScript = (): string => `${quantumOsBrowserRuntimeScript()}
+/* @qpu-movie-inline-docs router=strict-lite-llm script=/movie.js dims=${LEAN_DIMENSIONS_10D} cmi=7 polygraph=3ch unhRules=${LEAN_WITNESS_FACES} raidRays=36 euPolicies=${LEAN_UUID_DIGITS} speedup=5760x psgMirror=12 superpositions=192 payloadApiOnly=true noiseSignal=code-entropy-to-recycle pixelHandleQubits=${LEAN_PIXEL_HANDLE_QUBITS} pixelTailQubits=${LEAN_REGISTER - LEAN_PIXEL_HANDLE_QUBITS} pqc=CNSA-2.0 zeroPii=true clinicalEcg=false */
 ;(() => {
 const qos = globalThis.QuantumOS;
+if (qos) qos.movieInlineDocs = { router: "strict-lite-llm", script: "/movie.js", polygraph: "/polygraph", pixelScan: "/movie/pixel-scan", raidCert: "/raid/movie-cert", nis2: "/nis2", psgMirrorApi: "/api/globals/catalog?view=psg-proof-mirror", psgMirrorNodes: 12, superpositionsTracked: 192, payloadApiOnly: true, noiseSignal: "code-entropy-to-recycle", pixelHandleQubits: ${LEAN_PIXEL_HANDLE_QUBITS}, registerQubitsPerPixel: ${LEAN_REGISTER}, dims: ${LEAN_DIMENSIONS_10D}, cmiClayPixels: 7, polygraphChannels: 3, unharmonicRules: ${LEAN_WITNESS_FACES}, raidRosettaRays: 36, euPolicies: ${LEAN_UUID_DIGITS}, speedupFactor: 5760, pqc: "CNSA-2.0", zeroPii: true, clinicalEcg: false };
 const c = document.getElementById('qpu-bg-movie');
 if (!c || !c.getContext) return;
 const ctx = c.getContext('2d');
@@ -3833,6 +3908,49 @@ if (!ctx) return;
 const layers = ${JSON.stringify(DOUBLE_TORUS_CLAY_LAYERS)};
 const FIELD_LAYERS = ${JSON.stringify(CECCEC_FIELD_LAYER_DOMAINS)};
 const DIMS_10D = ${JSON.stringify(QPU_LOGO_DIMENSIONS)};
+const CMI_NODES = ${JSON.stringify(CMI_CLAY_CASE_PIXELS)};
+const CMI_OCTANTS = 8;
+const drawCmiEntanglementField = (cx, cy, sc, p, t, hue, dark, pts) => {
+  const cmiPts = CMI_NODES.map((n, k) => { const r = sc * (0.28 + k * 0.14), ang = (k / CMI_NODES.length) * TAU + p * TAU * (k % 2 === 0 ? 0.5 : -0.5); return { n, x: cx + Math.cos(ang) * r * 1.4, y: cy + Math.sin(ang) * r * 0.72, hue: (hue + k * 51) % 360 }; });
+  ctx.lineWidth = 0.85;
+  for (let i = 0; i < cmiPts.length; i += 1) { for (let j = i + 1; j < cmiPts.length; j += 1) { ctx.strokeStyle = hslaCol((cmiPts[i].hue + cmiPts[j].hue) * 0.5, dark ? 0.16 : 0.12, dark, dark ? 68 : 34); ctx.beginPath(); ctx.moveTo(cmiPts[i].x, cmiPts[i].y); ctx.lineTo(cmiPts[j].x, cmiPts[j].y); ctx.stroke(); } }
+  const oct = [];
+  for (let q = 0; q < CMI_OCTANTS; q += 1) { const pyr = q < 4 ? -1 : 1, ang = ((q % 4) / 4) * TAU + p * TAU * 0.25 * pyr, ox = cx + Math.cos(ang) * sc * 1.32, oy = cy + Math.sin(ang) * sc * 0.62 + pyr * sc * 0.42; oct.push({ x: ox, y: oy, hue: (hue + q * 45) % 360 }); ctx.strokeStyle = hslaCol((hue + q * 45) % 360, dark ? 0.22 : 0.18, dark, dark ? 66 : 36); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ox, oy); ctx.stroke(); if (pts && pts.length) { const tp = pts[(q * 8) % pts.length]; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tp.x, tp.y); ctx.stroke(); } }
+  for (let q = 0; q < 4; q += 1) { ctx.strokeStyle = hslaCol(oct[q].hue, dark ? 0.2 : 0.15, dark, dark ? 70 : 34); ctx.beginPath(); ctx.moveTo(oct[q].x, oct[q].y); ctx.lineTo(oct[q + 4].x, oct[q + 4].y); ctx.stroke(); }
+  for (let i = 0; i < cmiPts.length; i += 1) { const cp = cmiPts[i], px = cp.n.pixel; ctx.fillStyle = "rgba(" + px.r + "," + px.g + "," + px.b + "," + (0.35 + (px.a / 255) * 0.65).toFixed(3) + ")"; ctx.fillRect(Math.round(cp.x) - 2, Math.round(cp.y) - 2, 4, 4); ctx.strokeStyle = hslaCol(cp.hue, dark ? 0.72 : 0.62, dark, dark ? 72 : 34); ctx.setLineDash(cp.n.status === "resolved" || cp.n.leanStated ? [] : [3, 3]); ctx.beginPath(); ctx.arc(cp.x, cp.y, cp.n.status === "resolved" ? 6 : 4.2, 0, TAU); ctx.stroke(); if (cp.n.leanStated) { ctx.beginPath(); ctx.arc(cp.x, cp.y, 7.2, 0, TAU); ctx.stroke(); } ctx.setLineDash([]); }
+  if (document && document.documentElement) {
+    const ds = document.documentElement.dataset;
+    ds.qpuCmiReflected = "true"; ds.qpuCmiProblems = String(CMI_NODES.length); ds.qpuCmiStated = String(CMI_NODES.filter((n) => n.leanStated).length); ds.qpuCmiUnstated = String(CMI_NODES.filter((n) => !n.leanStated).length); ds.qpuCmiProved = "0"; ds.qpuCmiVerified = "0"; ds.qpuCmiOctants = String(CMI_OCTANTS); ds.qpuCmiPairs = String((CMI_NODES.length * (CMI_NODES.length - 1)) / 2); ds.qpuCmiEntangled = "true"; ds.qpuClayPixels = String(CMI_NODES.length); ds.qpuClayPixelBijection = "true"; ds.qpuPixelHandleQubits = "${LEAN_PIXEL_HANDLE_QUBITS}"; ds.qpuPixelQubitsEach = String(${LEAN_REGISTER}); ds.qpuCmiTotalQubits = String(CMI_NODES.length * ${LEAN_REGISTER}); ds.qpuPixelVerdict = CMI_NODES.every((n) => n.bijectionOk) ? "lean" : "hacked"; ds.qpuCertVerdict = ds.qpuPixelVerdict;
+  }
+};
+const polyBuf = []; let bleHeartBpm = 0; let bleHeartConnected = false; const raidRays = []; const GLAG_HEX = ["Ⰰ","Ⰱ","Ⰲ","Ⰳ","Ⰴ","Ⰵ","Ⰶ","Ⰷ","Ⰸ","Ⰹ","Ⰺ","Ⰻ","Ⰼ","Ⰽ","Ⰾ","Ⰿ"];
+const webDeviceClass = () => (typeof innerWidth === "number" ? (innerWidth < 640 ? "mobile-touch" : innerWidth < 1024 ? "tablet-hybrid" : "desktop-web") : "edge-worker");
+const emitRaidRosettaRay = (kind, rx, ry) => { const bx = Math.max(0, Math.min(255, Math.round((rx / Math.max(1, innerWidth || 1)) * 255))); const by = Math.max(0, Math.min(255, Math.round((ry / Math.max(1, innerHeight || 1)) * 255))); const n0 = (bx >> 4) & 15, n1 = bx & 15, n2 = (by >> 4) & 15, n3 = by & 15; const hex4 = n0.toString(16) + n1.toString(16) + n2.toString(16) + n3.toString(16); const glag = GLAG_HEX[n0] + GLAG_HEX[n1] + GLAG_HEX[n2] + GLAG_HEX[n3]; raidRays.push({ kind, x: rx, y: ry, hex4, glag, parity: (bx ^ by) & 255, device: webDeviceClass(), at: Math.round(typeof performance !== "undefined" ? performance.now() : 0) }); if (raidRays.length > 32) raidRays.shift(); };
+if (typeof window !== "undefined" && window.addEventListener) { let lastPm = 0; window.addEventListener("pointermove", (ev) => { const n = typeof performance !== "undefined" ? performance.now() : 0; if (n - lastPm > 120) { lastPm = n; emitRaidRosettaRay("pointer-move", ev.clientX || 0, ev.clientY || 0); } }, { passive: true }); window.addEventListener("click", (ev) => { emitRaidRosettaRay("click-act", ev.clientX || 0, ev.clientY || 0); }, { passive: true }); window.addEventListener("keydown", () => { emitRaidRosettaRay("keyboard-nav", (innerWidth || 1) * 0.5, (innerHeight || 1) * 0.5); }, { passive: true }); window.addEventListener("scroll", () => { emitRaidRosettaRay("scroll-field", (innerWidth || 1) * 0.5, (window.scrollY || 0) % Math.max(1, innerHeight || 1)); }, { passive: true }); window.addEventListener("touchstart", (ev) => { const t0 = ev.touches && ev.touches[0]; emitRaidRosettaRay("pointer-move", t0 ? t0.clientX : 0, t0 ? t0.clientY : 0); }, { passive: true }); window.addEventListener("resize", () => { emitRaidRosettaRay("pixel-sample", innerWidth || 1, innerHeight || 1); }, { passive: true }); }
+const sampleHardwareLanes = () => { const hw = qos && qos.hardware && qos.hardware.detect ? qos.hardware.detect() : { availableLanes: ["cpu-node"], hasGpu: false, hasWebgl2: false, subtleCrypto: false }; return { cores: (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 4, memGb: (typeof navigator !== "undefined" && Number(navigator.deviceMemory)) || 0, dpr: Math.min(2, (typeof window !== "undefined" && window.devicePixelRatio) || 1), lanes: hw.availableLanes || [], hasGpu: Boolean(hw.hasGpu), hasWebgl2: Boolean(hw.hasWebgl2), batteryLow: Boolean(batteryLow), deviceClass: webDeviceClass(), heartSensorSource: bleHeartConnected ? "ble-gatt-0x180d" : "frame-coherence-model", physicalHeartSensorAttached: bleHeartConnected }; };
+const scanDomUnharmonics = () => { let js = 0, css = 0, html = 0; const cssRe = new RegExp("!" + "important|transition\\\\s*:\\\\s*all", "i"); const jsRe = new RegExp("document\\\\." + "write\\\\s*\\\\(|new\\\\s+" + "Function\\\\s*\\\\(", "i"); if (typeof document !== "undefined") { document.querySelectorAll("style").forEach((s) => { if (cssRe.test(s.textContent || "")) css += 1; }); document.querySelectorAll("script").forEach((s) => { if (!s.src && jsRe.test(s.textContent || "")) js += 1; }); document.querySelectorAll("[on" + "click],[on" + "load],[on" + "error],marquee,blink,font,center").forEach(() => { html += 1; }); document.querySelectorAll("svg").forEach((el) => { if (!el.getAttribute("data-cad-plugin")) html += 1; }); } return { js, css, html, total: js + css + html }; };
+const drawRaidRosettaRays = (cx, cy, hue, dark) => {
+  ctx.save(); ctx.lineWidth = 0.85; ctx.font = "10px monospace";
+  for (let i = 0; i < raidRays.length; i += 1) { const r = raidRays[i], age = (i + 1) / Math.max(1, raidRays.length); const rHue = (hue + r.parity * 1.4) % 360; ctx.strokeStyle = hslaCol(rHue, 0.14 + age * 0.28, dark, dark ? 70 : 34); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(r.x, r.y); ctx.stroke(); ctx.fillStyle = hslaCol(rHue, 0.45 + age * 0.4, dark, dark ? 78 : 28); ctx.fillText(r.glag, r.x + 4, r.y - 4); }
+  ctx.restore();
+  if (document && document.documentElement) { const ds = document.documentElement.dataset; ds.qpuRaidRosettaRays = "active"; ds.qpuRaidRayCount = String(raidRays.length); ds.qpuWebDeviceClass = webDeviceClass(); ds.qpuRosettaAlphabet = "hex-glagolitic-rgba-raid"; ds.qpuZeroPiiRayTracking = "true"; }
+};
+const drawHardwareHeartPolygraph = (w, h, p, dt, harm, dark) => {
+  polyBuf.push(dt > 100 ? 100 : dt < 0 ? 0 : dt); if (polyBuf.length > 64) polyBuf.shift();
+  const hw = sampleHardwareLanes(), unh = scanDomUnharmonics();
+  if (raidRays.length === 0) emitRaidRosettaRay("pixel-sample", w * p, h * 0.5);
+  const bpm = bleHeartConnected && bleHeartBpm > 0 ? bleHeartBpm : Number((64.8 - (1 - harm.coherence) * 4.8).toFixed(1));
+  const baseY = h - 38, spanW = Math.min(360, w * 0.46), x0 = Math.max(12, w - spanW - 12);
+  ctx.save(); ctx.lineWidth = 1.2;
+  ctx.strokeStyle = unh.total === 0 ? "#10b981" : "#ef4444"; ctx.beginPath(); for (let i = 0; i < 64; i += 1) { const q = ((i / 64) + p * 2) % 1; const beat = q < 0.08 ? 0.25 * Math.sin(q / 0.08 * Math.PI) : (q > 0.14 && q < 0.20 ? -0.35 : (q >= 0.20 && q < 0.26 ? 1.0 - Math.abs(q - 0.23) * 30 : (q > 0.34 && q < 0.48 ? 0.3 * Math.sin((q - 0.34) / 0.14 * Math.PI) : 0))); const px = x0 + (i / 63) * spanW, py = baseY - beat * 16; if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); } ctx.stroke();
+  ctx.strokeStyle = "#38bdf8"; ctx.beginPath(); for (let i = 0; i < polyBuf.length; i += 1) { const px = x0 + (i / 63) * spanW, py = baseY + 12 - Math.min(12, polyBuf[i] * 0.25); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); } ctx.stroke();
+  ctx.strokeStyle = "#f59e0b"; ctx.beginPath(); for (let i = 0; i < 64; i += 1) { const px = x0 + (i / 63) * spanW, spike = unh.total > 0 && (i % 8 === 0) ? Math.min(18, unh.total * 4) : 0; const py = baseY + 22 - spike; if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); } ctx.stroke();
+  ctx.restore();
+  const jitterNoise = polyBuf.length ? polyBuf.reduce((s, v) => s + Math.abs(v - 16.67), 0) / (polyBuf.length * 16.67) : 0;
+  const codeNoiseBits = unh.total * 8 + (jitterNoise > 0.5 ? Math.min(16, Math.round(jitterNoise * 8)) : 0);
+  if (document && document.documentElement) { const ds = document.documentElement.dataset; ds.qpuHardwareLinked = "true"; ds.qpuHardwareCores = String(hw.cores); ds.qpuHardwareLanes = String(hw.lanes.length); ds.qpuHeartPolygraph = "active"; ds.qpuHeartBpm = String(bpm); ds.qpuHeartSensorSource = hw.heartSensorSource; ds.qpuPhysicalHeartSensorAttached = String(hw.physicalHeartSensorAttached); ds.qpuUnharmonicJs = String(unh.js); ds.qpuUnharmonicCss = String(unh.css); ds.qpuUnharmonicHtml = String(unh.html); ds.qpuUnharmonicTotal = String(unh.total); ds.qpuMovieNoiseBits = String(codeNoiseBits); ds.qpuCodeEntropyToRecycle = String(unh.total); ds.qpuEntropyRecycleState = unh.total === 0 ? "recycled" : "recycle-needed"; ds.qpuNoiseMeaning = "code-entropy-to-recycle"; ds.qpuPolygraphVerdict = unh.total === 0 ? "lean" : "hacked"; }
+};
+if (qos) qos.connectBleHeartSensor = async () => { try { if (typeof navigator === "undefined" || !navigator.bluetooth) return { ok: false, reason: "ble-unavailable" }; const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [0x180d] }] }); const srv = await dev.gatt.connect(); const svc = await srv.getPrimaryService(0x180d); const ch = await svc.getCharacteristic(0x2a37); await ch.startNotifications(); ch.addEventListener("characteristicvaluechanged", (e) => { const v = e.target.value; bleHeartBpm = (v.getUint8(0) & 1) ? v.getUint16(1, true) : v.getUint8(1); bleHeartConnected = true; }); return { ok: true, service: "0x180d" }; } catch { return { ok: false, reason: "ble-declined" }; } };
 const project10D = (v, ph) => (qos && qos.humanFrontend && qos.humanFrontend.backgroundMovie && qos.humanFrontend.backgroundMovie.project10D ? qos.humanFrontend.backgroundMovie.project10D(v, ph) : { x: Number(v[0] || 0), y: Number(v[1] || 0), z: Number(v[2] || 0), w10: 1 });
 const drawTenDimensionalLayers = (cx, cy, sc, p, t, hue, dark) => {
   if (document && document.documentElement) {
@@ -3861,6 +3979,39 @@ const drawTenDimensionalLayers = (cx, cy, sc, p, t, hue, dark) => {
     ctx.fillStyle = hslaCol(n.dHue, 0.74, dark, dark ? 70 : 34);
     ctx.beginPath(); ctx.arc(n.x, n.y, Math.max(1.5, n.zp * 2.2), 0, TAU); ctx.fill();
   }
+};
+const drawFusedPixelLattice = (cx, cy, sc, p, hue, dark) => {
+  const fusedPixels = [];
+  const sr = ((nibs[0] || 0) << 4) | (nibs[1] || 0), sg = ((nibs[2] || 0) << 4) | (nibs[3] || 0), sb = ((nibs[4] || 0) << 4) | (nibs[5] || 0), sa = Math.max(1, ((nibs[6] || 0) << 4) | (nibs[7] || 0));
+  fusedPixels.push({ x: cx, y: cy, r: sr, g: sg, b: sb, a: 0.25 + (sa / 255) * 0.5, rad: 3.0, hue });
+  for (let i = 0; i < 10; i += 1) {
+    const ang = (i / 10) * TAU + p * TAU, rx = Math.cos(ang) * sc * 0.92, ry = Math.sin(ang) * sc * 0.58;
+    const n = nibs[(i * 2) % nibs.length] || 0, m = nibs[(i * 2 + 1) % nibs.length] || 0;
+    fusedPixels.push({ x: cx + rx, y: cy + ry, r: (sr ^ (n * 17)) & 255, g: (sg ^ (m * 17)) & 255, b: (sb ^ ((n + m) * 9)) & 255, a: 0.62, rad: 2.2, hue: (hue + i * 36) % 360 });
+  }
+  for (let f = 0; f < 14; f += 1) {
+    const ang = (f / 14) * TAU - p * TAU * 0.5, rx = Math.cos(ang) * sc * 1.18, ry = Math.sin(ang) * sc * 0.72;
+    const n = nibs[f % nibs.length] || 0, m = nibs[(f + 7) % nibs.length] || 0;
+    fusedPixels.push({ x: cx + rx, y: cy + ry, r: (sr ^ (m * 15)) & 255, g: (sg ^ (n * 15)) & 255, b: (sb ^ ((f * 19) & 255)) & 255, a: 0.54, rad: 1.9, hue: (hue + f * (360 / 14)) % 360 });
+  }
+  for (let k = 0; k < fusedPixels.length; k += 1) {
+    const px = fusedPixels[k];
+    ctx.fillStyle = 'rgba(' + px.r + ',' + px.g + ',' + px.b + ',' + px.a.toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(px.x, px.y, px.rad, 0, TAU); ctx.fill();
+    ctx.strokeStyle = hslaCol(px.hue, dark ? 0.34 : 0.28, dark, dark ? 68 : 34);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px.x, px.y); ctx.stroke();
+  }
+  for (let v = 0; v < 63; v += 1) {
+    const baseAng = (v / 63) * TAU, fwdAng = baseAng + p * TAU, revAng = baseAng - p * TAU;
+    const vx = cx + Math.cos(fwdAng) * sc * 1.44, vy = cy + Math.sin(fwdAng) * sc * 0.88;
+    const rx = cx + Math.cos(revAng) * sc * 1.44, ry = cy + Math.sin(revAng) * sc * 0.88;
+    const vHue = (hue + v * (360 / 63)) % 360;
+    ctx.strokeStyle = hslaCol(vHue, dark ? 0.16 : 0.12, dark, dark ? 70 : 34);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(vx, vy); ctx.stroke();
+    ctx.strokeStyle = hslaCol((vHue + 180) % 360, dark ? 0.14 : 0.10, dark, dark ? 64 : 38);
+    ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(cx, cy); ctx.stroke();
+  }
+  if (document && document.documentElement) { document.documentElement.dataset.qpuPixelFusion = 'fused'; document.documentElement.dataset.qpuFusedPixels = String(fusedPixels.length); document.documentElement.dataset.qpuVectorFusion = 'bidirectional'; document.documentElement.dataset.qpuFusedVectors = '63'; }
 };
 const A432_NEURAL_BANDS = ${JSON.stringify(CECCEC_A432_NEURAL_BANDS)};
 const ATTUNEMENT_TIER_CYCLES = ${JSON.stringify(CECCEC_ATTUNEMENT_TIER_CYCLES)};
@@ -4031,6 +4182,17 @@ if (navigator.getBattery) {
   }).catch(() => {});
 }
 let wakeTimer = 0;
+const syncSvgAnimations = () => {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  const batSave = Boolean(root && root.dataset && root.dataset.qpuBatterySave === 'true');
+  const shouldPause = Boolean(paused || document.hidden || batteryLow || batSave || (reduceMql && reduceMql.matches));
+  if (root && root.dataset) root.dataset.qpuSvgMotion = shouldPause ? 'paused' : 'running';
+  document.querySelectorAll('svg').forEach((el) => {
+    try { if (shouldPause && typeof el.pauseAnimations === 'function') el.pauseAnimations(); else if (!shouldPause && typeof el.unpauseAnimations === 'function') el.unpauseAnimations(); } catch {}
+  });
+};
+if (qos) qos.syncSvgAnimations = syncSvgAnimations;
 const scheduleNext = (budgetMs) => {
   if (wakeTimer) { clearTimeout(wakeTimer); wakeTimer = 0; }
   if (raf || paused || document.hidden || (reduceMql && reduceMql.matches)) return;
@@ -4068,6 +4230,7 @@ const frame = (now) => {
   drawFusedForceLayers(w, h, cx, cy, span, p, harm.t, harm.hue, dark);
   drawTwoBySevenMorph(cx, cy, sc * 0.95, p, harm.hue, dark);
   drawTenDimensionalLayers(cx, cy, sc, p, harm.t, harm.hue, dark);
+  drawFusedPixelLattice(cx, cy, sc, p, harm.hue, dark);
   if (cadMesh.edges.length) {
     const cv = cadMesh.verts.map((v) => { const rv = rot3(v[0] * 0.68, v[1] * 0.68, v[2] * 0.68, ang * 0.05, TILT); const zp = perspective(rv.Z); return { x: cx + rv.X * zp * sc, y: cy + rv.Y * zp * sc }; });
     ctx.strokeStyle = dark ? 'rgba(125, 211, 252, 0.22)' : 'rgba(14, 116, 144, 0.20)';
@@ -4100,10 +4263,14 @@ const frame = (now) => {
     ctx.strokeStyle = 'hsla(' + ((k * 51 + Math.round(harm.hue)) % 360) + ',72%,' + (dark ? '62%' : '38%') + ',' + (layers[k].status === 'resolved' ? '0.35' : '0.16') + ')';
     ctx.beginPath(); ctx.ellipse(cx, cy, r * 1.4, r * 0.72, a0 * 0.15, 0, TAU); ctx.stroke();
   }
+  drawCmiEntanglementField(cx, cy, sc, p, harm.t, harm.hue, dark, pts);
+  drawHardwareHeartPolygraph(w, h, p, dt, harm, dark);
+  drawRaidRosettaRays(cx, cy, harm.hue, dark);
   drawDeathCounterFlow(cx, cy, voidR, span, harm.hue, p, harm.t, dark);
   drawWiredUuidStreams(cx, cy, voidR, span, harm.hue, p, harm.t, dark);
   drawCoinCoilEntanglements(w, h, cx, cy, pts, p, harm.t, harm.hue, dark, red, batteryLow, now);
   drawPlasmaBall(cx, cy, voidR, harm.hue, dark);
+  syncSvgAnimations();
   if (!red && !paused && !document.hidden) scheduleNext(frameBudgetMs);
 };
 document.addEventListener('click', (ev) => {
@@ -4111,11 +4278,13 @@ document.addEventListener('click', (ev) => {
   if (!btn) return;
   paused = !paused;
   btn.textContent = paused ? 'Play' : 'Pause';
+  syncSvgAnimations();
   if (paused && wakeTimer) { clearTimeout(wakeTimer); wakeTimer = 0; }
   if (!paused && !raf) { lastNow = performance.now(); scheduleNext(0); }
 });
 resize(); window.addEventListener('resize', resize); window.addEventListener('scroll', () => { sampleForegroundCoins(performance.now(), innerHeight, true); }, { passive: true });
-document.addEventListener('visibilitychange', () => { if (document.hidden && wakeTimer) { clearTimeout(wakeTimer); wakeTimer = 0; } else if (!document.hidden && !paused && !raf) { lastNow = performance.now(); scheduleNext(0); } });
+document.addEventListener('visibilitychange', () => { syncSvgAnimations(); if (document.hidden && wakeTimer) { clearTimeout(wakeTimer); wakeTimer = 0; } else if (!document.hidden && !paused && !raf) { lastNow = performance.now(); scheduleNext(0); } });
+if (reduceMql && reduceMql.addEventListener) reduceMql.addEventListener('change', () => { syncSvgAnimations(); if (!raf) raf = requestAnimationFrame(frame); });
 window.addEventListener('blur', () => { if (wakeTimer) { clearTimeout(wakeTimer); wakeTimer = 0; } });
 raf = requestAnimationFrame(frame);
 })();`
@@ -4145,11 +4314,13 @@ export const doubleTorusClayParity = (
   if (!ogSvg.includes('data-clay-parity="6+1=7"')) gaps.push('og-missing-parity-attr')
   if (!movieScript.includes('doubleTorusSurface') || !movieScript.includes('perspective')) gaps.push('movie-missing-real-3d-projection')
   if (movieScript.includes('+ 0.35 * z')) gaps.push('movie-uses-fake-z-offset')
-  for (const sym of ['harmonizeField', 'drawFusedForceLayers', 'drawTwoBySevenMorph', 'drawDeathCounterFlow', 'drawWiredUuidStreams', 'drawPlasmaBall', 'heroInkColor', 'heroFieldCenterY', 'cardFieldScroll', 'Math.min(100,', 'prefers-reduced-motion: reduce', '+ 540) % 360) - 180']) {
+  for (const sym of ['harmonizeField', 'drawFusedForceLayers', 'drawTwoBySevenMorph', 'drawDeathCounterFlow', 'drawWiredUuidStreams', 'drawPlasmaBall', 'heroInkColor', 'heroFieldCenterY', 'cardFieldScroll', 'syncSvgAnimations', 'pauseAnimations', 'Math.min(100,', 'prefers-reduced-motion: reduce', '+ 540) % 360) - 180']) {
     if (!movieScript.includes(sym)) gaps.push(`movie-missing-harmonic:${sym}`)
   }
   for (const dm of QPU_LOGO_DIMENSIONS) { if (!movieScript.includes(dm.id)) gaps.push(`movie-missing-10d-dim:${dm.id}`) }
   if (!movieScript.includes('project10D') || !movieScript.includes('drawTenDimensionalLayers') || !movieScript.includes('DIMS_10D')) gaps.push('movie-missing-10d-projection')
+  const cmiReflectedInMovie = Boolean(movieScript.includes('drawCmiEntanglementField') && movieScript.includes('qpuCmiReflected') && movieScript.includes('qpuClayPixels') && movieScript.includes('CMI_OCTANTS'))
+  if (!cmiReflectedInMovie) gaps.push('movie-missing-cmi-entanglement')
   const cad10d = verifyComplete10DCad({ subject: subjectUuid })
   if (!cad10d.holds || cad10d.workingCount !== 10) gaps.push('cad-10d-incomplete')
   return {
@@ -4164,6 +4335,7 @@ export const doubleTorusClayParity = (
     dimensions10D: 10 as const,
     dimensionsWorkingCount: cad10d.workingCount,
     cad10dHolds: Boolean(cad10d.holds && cad10d.workingCount === 10),
+    cmiReflectedInMovie,
     gaps,
     holds: gaps.length === 0,
     theorem: 'textbook_double_torus' as const,
@@ -4547,7 +4719,7 @@ export const cssCryptoStyle = (
     `:root, [data-qpu-crypto="${norm}"] {\n${decls}\n}`,
     ['@keyframes qpu-cnsa-stream {', `${frameStops}100%{--qpu-active-frame:0}`, '}'].join(' '),
     `[data-qpu-crypto][data-cnsa-compliant="true"] { animation: qpu-cnsa-stream var(--qpu-period, ${SCAN.periodMs}ms) step-end infinite; }`,
-    `[data-qpu-crypto][data-cnsa-crack="true"] { outline: 2px solid #ef4444; animation: none; }`,
+    `[data-qpu-crypto][data-cnsa-crack="true"] { outline: 2px solid var(--ui-destructive, #b91c1c); animation: none; }`,
     reducedMotionRule,
   ].join('\n')
   const qr = quantumQrHypersphere(norm, opts.peers ?? [], opts.origin ?? WEBSITE_ORIGIN)
@@ -5845,11 +6017,11 @@ export const renderForensicEntropyOgSvg = (input: {
     `<text x="600" y="38" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="700" font-family="ui-sans-serif,system-ui,sans-serif">QPU Harmonic Entropy Clusters · ${input.slaPercent}% GitHub Fallback SLA</text>`,
     `<text x="600" y="64" text-anchor="middle" fill="#94a3b8" font-size="13" font-family="ui-monospace,monospace">Handle ${escapeXmlAttr(hndl)} · On-Demand Exposures: ${input.exposuresCount} · ${input.agenciesCovered} Agencies / ${input.formatsCovered} Formats · Zero Static Absolutism</text>`,
     `<g data-forensic-orbits="true">${rings}</g>`,
-    `<circle cx="${cx}" cy="${cy}" r="48" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>`,
+    `<circle cx="${cx}" cy="${cy}" r="48" fill="#0f172a" stroke="${cadModel.subjectProduct.color.hex6}" stroke-width="2.5"/>`,
     `<text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700" font-family="ui-monospace,monospace">122q SEAL</text>`,
-    `<text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="#38bdf8" font-size="12" font-family="ui-monospace,monospace">${escapeXmlAttr(hndl)}</text>`,
+    `<text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="${cadModel.subjectProduct.color.hex6}" font-size="12" font-family="ui-monospace,monospace">${escapeXmlAttr(hndl)}</text>`,
     boxes,
-    `<rect x="28" y="546" width="1144" height="58" rx="10" fill="rgba(15,23,42,0.92)" stroke="#334155" stroke-width="1.2"/>`,
+    `<rect x="28" y="546" width="1144" height="58" rx="10" fill="rgba(15,23,42,0.92)" stroke="${cadModel.witnessColors[0]!.color.hex6}" stroke-width="1.2"/>`,
     `<text x="48" y="571" fill="#e2e8f0" font-size="13" font-family="ui-monospace,monospace">Git Forensics: ${escapeXmlAttr(input.githubCommitsUrl)} · SHA-384 ${escapeXmlAttr(input.sha384.slice(0, 16))}</text>`,
     `<text x="48" y="592" fill="#94a3b8" font-size="12" font-family="ui-monospace,monospace">Nature Energy Bill: Defender ~${HNDL_SPACETIME_ENERGY_BOUNDS.defenderPassBudgetMicrojoulesEstimate}uJ vs Opposing ${HNDL_SPACETIME_ENERGY_BOUNDS.singleEpochMlKem1024LandauerCmbJoules}J CMB / ${HNDL_SPACETIME_ENERGY_BOUNDS.annualSpacetimeActionJsMlKem1024} J*s (10^${HNDL_SPACETIME_ENERGY_BOUNDS.landauerAsymmetryOrderOfMagnitude}x) · ${escapeXmlAttr(input.licenseSpdx)}</text>`,
     `</svg>`,

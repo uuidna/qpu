@@ -423,6 +423,16 @@ theorem cnsa2_disclosure_required_on_spec_hazards :
 theorem cnsa2_disclosure_clear_only_when_zero :
     cnsa2RequiresDisclosure 0 0 0 = false := by decide +kernel
 
+/-- Coordinated disclosure separated from the specification: a hazard the governing standard documents needs none, a discovered implementation vulnerability or a target finding does. -/
+def cnsa2RequiresCoordinatedDisclosure (implVulns targetFindings : Nat) : Bool :=
+  decide (0 < implVulns + targetFindings)
+
+theorem cnsa2_coordinated_disclosure_separates_spec_hazards :
+    cnsa2RequiresDisclosure cnsa2SpecHazards.length 0 0 = true ∧
+    cnsa2RequiresCoordinatedDisclosure 0 0 = false ∧
+    cnsa2RequiresCoordinatedDisclosure 1 0 = true ∧
+    cnsa2RequiresCoordinatedDisclosure 0 1 = true := by decide +kernel
+
 /-- The eight CNSA 3.0 coin-addressed patches closing every preserved CNSA 2.0 hazard and enforcing 122-qubit coin sealing. -/
 def cnsa3CoinPatches : List (String × String) :=
   [ ("coin-siv-deterministic-nonce", "aes-256-gcm-nonce-reuse-forbidden-attack")
