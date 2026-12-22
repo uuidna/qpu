@@ -49,7 +49,7 @@
     "@payloadcms/richtext-lexical": "4.0.0-beta.14",
     "@types/node": "26.6.12",
     "typescript": "6.0.3",
-    "wrangler": "4.174.0"
+    "wrangler": "4.176.0"
   },
   "engines": {
     "node": ">=26.13.1"
