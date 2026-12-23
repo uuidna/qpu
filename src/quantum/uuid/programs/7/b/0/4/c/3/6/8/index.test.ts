@@ -66,8 +66,7 @@ test('issueFeed keeps one issue for each topic, listing every owed lead of it, a
   const first = issueFeed([], leads, 100)
   assert.deepEqual(first.open.map((o) => o.title), ['candidate-t', 'plain'], 'one issue for the topic, one for the lead with none')
   const topicBody = first.open[0]!.body
-  assert.ok(topicBody.includes('https://doi.org/k1') && topicBody.includes('https://doi.org/k2'), 'the topic issue lists every owed lead of it')
-  assert.ok(!topicBody.includes('https://doi.org/k3'), 'a served lead of the topic is not listed')
+  assert.deepEqual(topicBody.match(/https:\/\/doi\.org\/k\d/g), ['https://doi.org/k1', 'https://doi.org/k2'], 'the topic issue lists every owed lead of it, and no served one')
   assert.equal(topicBody.match(/<!-- lead:/g)?.length, 1, 'the topic issue carries one mark, the address of its topic')
   assert.equal(first.open[1]!.body, issueFeed([], [lead('plain', 'open')]).open[0]!.body, 'a lead with no topic keeps the issue it had')
 
