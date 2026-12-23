@@ -10,13 +10,13 @@
 |---|---|---|---|---|
 | Willow 105-Qubit Superconducting Grid, Coupler Connectivity & Code Capacity | ✓ | ✓ | ✓ | `textbook_willow_connectivity` |
 | Sycamore 54-Qubit & Sycamore23 Known-Device Grid Topology | ✓ | ✓ | ✓ | `textbook_sycamore_couplers` |
-| Surface Code Below Threshold (Λ = 2.14), Repetition Code & Steane [[7,1,3]] CSS QEC | ✓ | ✓ | ✓ | `textbook_bit_flip_purity` |
+| Surface Code Below Threshold (Λ = 2.14), Repetition Code & Steane [[7,1,3]] CSS QEC | ✓ | ✓ | ✓ | `textbook_bit_flip_majority` |
 | Random Circuit Sampling (RCS) & Cross-Entropy Benchmarking (XEB) Porter–Thomas Speckle | ✓ | ✓ | ✓ | `textbook_xeb` |
-| Quantum Echoes Out-of-Time-Order Correlator (OTOC) Time-Reversal Protocol on Willow | ✓ | ✓ | ✓ | `textbook_echo_qubits_within_willow` |
+| Quantum Echoes Out-of-Time-Order Correlator (OTOC) Time-Reversal Protocol on Willow | ✓ | ✓ | ✓ | `Qpu.Verify.Gate.h_z_h_is_two_x` |
 | Cirq State-Vector, Density-Matrix Kraus Channels & Willow Quantum Virtual Machine | ✓ | ✓ | ✓ | `textbook_cirq_exports` |
 | ReCirq Sycamore QAOA Max-Cut, Shor Order-Finding & Bell CHSH Tsirelson Bound | ✓ | ✓ | ✓ | `textbook_shor_fifteen_order` |
 | OpenFermion H₂ STO-3G Molecular Integrals, Pauli Hamiltonian & VQE Ground Energy | ✓ | ✓ | ✓ | `textbook_h2_below_hartree_fock` |
-| Qualtran Fault-Tolerant Clifford+T Resource Counts & Willow Magic State Cultivation | ✓ | ✓ | ✓ | `surfacecode_all` |
+| Qualtran Fault-Tolerant Clifford+T Resource Counts & Willow Magic State Cultivation | ✓ | ✓ | ✓ | `textbook_ccz_phase_polynomial` |
 | Google Quantum AI 6-Milestone Roadmap to 10⁶ Qubits, Software, Statements & Quantumlib | ✓ | ✓ | ✓ | `textbook_software_cirq_implemented` |
 | Google Discovery Service Validation, 7 Named Endpoints, Docs Rewrite & qpu-google-call Job | ✓ | ✓ | ✓ | `textbook_google_one_door` |
 | Google Workspace Forms v1, Docs v1, Drive v3 Bidirectional Round-Trips & 26,244 Institution Sets | ✓ | ✓ | ✓ | `textbook_workspace_sets` |

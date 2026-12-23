@@ -88,3 +88,19 @@ test('the google door exposes the Google challenges: all of them by default, and
   assert.equal(one.challenges[0].holds, true)
   assert.equal(one.challenges[0].value.speedupOverFrontier, 13000)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: google { challenges: { gaps: true } } names, for each challenge, the formula conjuncts its theorems state closed and the open ones. */
+test('google { challenges: { gaps: true } } names, for each challenge, the formula conjuncts its theorems state closed and the open ones', () => {
+  const g = call('google', { challenges: { gaps: true } }).result?.structuredContent
+  assert.equal(g.phase, 'google-challenge-gaps')
+  assert.equal(g.total, 14)
+  for (const r of g.gaps) assert.deepEqual([...r.stated, ...r.open].sort(), [...r.conjuncts].sort(), r.id)
+  assert.equal(g.decided, g.gaps.filter((r: { open: string[] }) => r.open.length === 0).length)
+  const willow = g.gaps.find((r: { id: string }) => r.id === 'willow-connectivity')
+  assert.ok(willow.stated.includes('(2 * 182 * 100 + 52) / 105 = 347'))
+  assert.ok(willow.stated.includes('97 < 101'))
+  const sets = g.gaps.find((r: { id: string }) => r.id === 'google-workspace-roundtrip-sets')
+  assert.ok(sets.stated.includes('3 * 3^7 * 2^2 = 26244'))
+  const xeb = g.gaps.find((r: { id: string }) => r.id === 'rcs-xeb-beyond-classical')
+  assert.ok(xeb.conjuncts.every((p: string) => !p.endsWith('(2 * 16')))
+})

@@ -13,7 +13,7 @@ import { TEXTBOOK_THEOREMS } from '../../../../../../../4/7/e/0/c/e/0/index.ts'
 import { checkWitnesses, mergeWitnesses, superpositionWalk, witnessMove } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { observePresentNext } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import { FACTOR_CERTIFICATES, decodeImpossible, listFactors, seededTrapdoor, shorReduction, testPrimality } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
-import { FACTOR_CHAIN } from '../../../../../../../../8/9/c/8/3/2/5/c/index.ts'
+import { FACTOR_CHAIN, type ChainCase } from '../../../../../../../../8/9/c/8/3/2/5/c/index.ts'
 import { THOUSAND_WALK } from '../../../../../../../../6/6/3/7/3/f/6/6/index.ts'
 import { GAPS } from '../../../../../../../../9/b/d/6/c/f/0/2/index.ts'
 import { listGaps } from '../../../../../../../../7/8/8/4/b/f/4/6/index.ts'
@@ -10369,6 +10369,7 @@ type BeaconPulseInput = { pulseIndex?: number; instant?: string; holds?: boolean
 export const cnsa1000BitCrossVerification = (
   origin = WEBSITE_ORIGIN,
   beaconOverride?: { pulses?: readonly BeaconPulseInput[] },
+  chain: readonly ChainCase[] = FACTOR_CHAIN,
 ) => {
   const doors = verifyingDoors()
   const both = verifiedByBoth(doors.nist, doors.cern)
@@ -10410,14 +10411,17 @@ export const cnsa1000BitCrossVerification = (
   const cycloProductOk = Boolean(cycloFactors.length >= 20 && cycloFactors.reduce((a, b) => a * b, 1n) === (1n << 999n) + 1n)
   const rawCases = [
     { id: 'cyclotomic-2-pow-999-plus-1', bits: 1000, runs: 1, factorsFound: cycloFactors.length, productVerified: cycloProductOk },
-    ...FACTOR_CHAIN.map((c, idx) => {
+    ...chain.map((c, idx) => {
       const fBig = c.factors.map(BigInt)
       const ok = Boolean(fBig.length > 0 && fBig.reduce((a, b) => a * b, 1n) === BigInt(c.integer))
       return { id: `rsa-1000-blind-chain-${idx}`, bits: c.bits, runs: c.runs, factorsFound: c.factors.length, productVerified: ok }
     }),
   ]
   const cases = rawCases.map((entry, idx) => {
-    const stampPayload = canonicalText({ ...entry, nistBeacon, agencyIdentifiers })
+    // the stamp states what was factored, not how many times the search has run: `runs` is the search's own reading, which
+    // rises at every run of chain:gen, so an address carrying it would move while nothing about the factoring had changed
+    const { runs: _runs, ...factored } = entry
+    const stampPayload = canonicalText({ ...factored, nistBeacon, agencyIdentifiers })
     const superpositionUuid = uuid(stampPayload)
     const crossVerifiedBoth = both.length > 0
     return {
@@ -10448,11 +10452,11 @@ export const cnsa1000BitCrossVerification = (
   const stampUuid = uuid(streamCanonical)
   const streamCoinsBalanced = Boolean(coinLedger.sealed && coinLedger.count === caseAddrs.length && coinLedger.merged === 0)
   const tamperProofWithinTwoBeacons = Boolean(consecutiveBeaconsBound && seal(stampUuid).valid && streamCoinsBalanced && streamed.rows.length === caseAddrs.length)
-  const primesExposedViaCmiSuperposition = Boolean(FACTOR_CHAIN.some((c) => c.factors.length > 0))
+  const primesExposedViaCmiSuperposition = Boolean(chain.some((c) => c.factors.length > 0))
   const verifiedTrueOrFalse = Boolean(cases.length > 0 && cases.every((c) => c.verified === true))
   const allSuperpositionsStamped = Boolean(cases.length > 0 && cases.every((c) => c.legalStamp.sealed && c.legalStamp.sha384.length === 96 && c.legalStamp.nistBeacon.consecutiveBeaconsBound && c.legalStamp.identifiers.rfc6962MerkleRoot.length === 64))
   const cnsa2SafeConditionMet = Boolean(!primesExposedViaCmiSuperposition && verifiedTrueOrFalse && allSuperpositionsStamped && tamperProofWithinTwoBeacons)
-  const address = uuid(canonicalText({ phase: 'cnsa-1000bit-cross-verify', verifiedTrueOrFalse, primesExposedViaCmiSuperposition, stampUuid, cases }))
+  const address = uuid(canonicalText({ phase: 'cnsa-1000bit-cross-verify', verifiedTrueOrFalse, primesExposedViaCmiSuperposition, stampUuid, cases: cases.map(({ runs: _runs, ...rest }) => rest) }))
   return {
     phase: 'cnsa-1000bit-cross-verify' as const,
     verifiedTrueOrFalse,

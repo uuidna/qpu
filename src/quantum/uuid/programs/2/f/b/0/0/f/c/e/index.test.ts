@@ -247,10 +247,18 @@ test('the factor chain carries every incomplete factoring on from where the last
   const small = { sigma: 1n << 10n, rho: 1n << 10n, pm1: 1n << 8n }
   assert.throws(() => factorChain(EXAMPLES, [], small), /team-required-for-test-integer/)
   const releaseAuth = createAuthorizedReleaseTeamContext()
-  const read = (text: string) => JSON.parse(text.split('\n')[2]!.slice(text.split('\n')[2]!.indexOf('= ') + 2)) as { integer: string; bits: number; from: string | null; rho: { done: string }; pm1: { k: string }; runs: number; last: { rho: { perS: number } } }[]
-  const one = read(factorChain(EXAMPLES, [], small, releaseAuth).text)
+  const { HARDWARE_MARK } = await import('../../../../../../../../3/3/0/8/2/1/e/a/index.ts')
+  const chainLine = (text: string) => text.split('\n').find((line) => line.startsWith('export const FACTOR_CHAIN'))!
+  const read = (text: string) => JSON.parse(chainLine(text).slice(chainLine(text).indexOf('= ') + 2)) as { integer: string; bits: number; from: string | null; rho: { done: string }; pm1: { k: string }; runs: number; last: { rho: { perS: number } } }[]
+  const first = factorChain(EXAMPLES, [], small, releaseAuth).text
+  // the search's progress is the run's own measurement: it follows the hardware mark, so nothing that compares the tree reads it
+  const [above, below] = first.split(`// ${HARDWARE_MARK}\n`)
+  assert.ok(above !== undefined && below !== undefined && below.startsWith('export const FACTOR_CHAIN'))
+  const one = read(first)
   assert.ok(one.length >= 2 && one.every((c) => c.bits >= 1000 && c.runs === 1 && c.last.rho.perS > 0))
-  const two = read(factorChain(EXAMPLES, one as never, small, releaseAuth).text)
+  const second = factorChain(EXAMPLES, one as never, small, releaseAuth).text
+  assert.equal(second.split(`// ${HARDWARE_MARK}\n`)[0], above)
+  const two = read(second)
   for (const c of two) { const was = one.find((x) => x.integer === c.integer)!; assert.equal(c.runs, 2); assert.equal(BigInt(c.rho.done), BigInt(was.rho.done) + small.rho); assert.ok(BigInt(c.pm1.k) > BigInt(was.pm1.k)) }
 })
 
@@ -272,4 +280,37 @@ test('the outputs door keeps a tool\'s inputs on its own record, so an example n
   } finally {
     delete (Object.prototype as Record<string, unknown>).polluted
   }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the reflections the kernel has not accepted are written beside the theorem each one reflects, and one the kernel holds is left as it stands. */
+test('the reflections the kernel has not accepted are written beside the theorem each one reflects, and one the kernel holds is left as it stands', async () => {
+  const { listReflections } = await import('../../../../../../../../3/4/7/e/0/c/e/0/index.ts')
+  const reflections = (lean: Record<string, string>, kernel: readonly string[]) => {
+    const r = call('textbook', { scripts: { reflections: { lean, kernel } } })
+    if (r.error) throw new Error(JSON.stringify(r.error))
+    return r.result!.structuredContent as { path: string; text: string; added: string[]; owed: number }
+  }
+  const path = 'lean/Qpu/General/Textbook.lean'
+  const owed = listReflections().filter((r) => r.lean.length > 0)
+  const first = owed[0]!, name = /^theorem (\S+)/.exec(first.lean[0]!)![1]!
+  const body = [
+    `theorem ${first.key} : True := by`,
+    '  decide',
+    `example := @${first.key}`,
+    '/-- another theorem -/',
+    'theorem other : True := by',
+    '  decide',
+  ].join('\n')
+  // the kernel holds every reflection: nothing is owed and the textbook stands as it is
+  const held = reflections({ [path]: body }, listReflections().flatMap((r) => r.lean.map((one) => /^theorem (\S+)/.exec(one)![1]!)))
+  assert.deepEqual(held.added, [])
+  assert.equal(held.text, body)
+  // the kernel holds none: each owed reflection is written after its theorem's examples, before the next doc comment
+  const written = reflections({ [path]: body }, [])
+  assert.ok(written.added.includes(name), name)
+  const at = written.text.split('\n')
+  assert.equal(at[3], `/-- ${first.key} reflected by its shape -/`)
+  assert.ok(at[4]!.startsWith('@[reflection] theorem '), at[4])
+  assert.equal(at.at(-2), 'theorem other : True := by')
+  assert.throws(() => reflections({}, []), /was not read/)
 })
