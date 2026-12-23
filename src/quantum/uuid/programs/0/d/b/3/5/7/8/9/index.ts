@@ -692,13 +692,8 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
         .sort((a, b) => b.mt - a.mt)
       const parsed = files.slice(0, 14).map((entry) => readJson<Partial<Receipt>>(join(runsDir, entry.f))).filter((r): r is Partial<Receipt> => Boolean(r))
       const latest = parsed[0]
-      const baseNames = new Set(NEXT_STEPS.map((n) => n.name))
-      const redSteps = latest
-        ? [...new Set((latest.steps ?? [])
-            .filter((st) => st.status === 'red')
-            .map((st) => st.name.split(':')[0]!)
-            .filter((name) => baseNames.has(name)))]
-        : []
+      // the names as the run recorded them: the selector takes each to its step (observePresentNext)
+      const redSteps = latest ? [...new Set((latest.steps ?? []).filter((st) => st.status === 'red').map((st) => st.name))] : []
       const history: NextStepHistorySample[] = []
       const speedupHistory: number[] = []
       for (const r of [...parsed].reverse()) {

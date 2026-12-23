@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { NEXT_STEPS, planMachine, recordMachine } from './index.ts'
+import { NEXT_STEPS, observePresentNext, planMachine, recordMachine } from './index.ts'
 
 const DIR = '.github/workflows'
 const ACTIONS_DIR = '.github/actions'
@@ -151,4 +151,26 @@ test('a run\'s record names what it was given on its input by digest, so two run
   const [a, b, again, none] = [recordMachine({ ...run, input: 'diff a' }), recordMachine({ ...run, input: 'diff b' }), recordMachine({ ...run, input: 'diff a' }), recordMachine(run)]
   assert.deepEqual([a.entry.id === b.entry.id, a.entry.id === again.entry.id, (a.entry.body as { input?: string }).input?.length, 'input' in none.entry.body], [false, true, 64, false])
   assert.equal(none.entry.id, recordMachine({ ...run, input: null }).entry.id)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a red step reruns with every generator of an earlier wave, so a stale one rewrites what the step reads before it runs. */
+test('a red step reruns with every generator of an earlier wave, so a stale one rewrites what the step reads before it runs', () => {
+  const wave = (name: string) => NEXT_STEPS.find((s) => s.name === name)!.wave
+  const generators = (below: number) => NEXT_STEPS.filter((s) => (s.via === 'generator' || s.name.endsWith(':gen')) && s.wave < below).map((s) => s.name)
+  const red = observePresentNext({ changedFiles: [], redSteps: ['test'] })
+  assert.equal(red.reason, 'recover-red')
+  assert.ok(red.selectedNames.includes('doi:gen'), 'the generator that writes the README a test reads reruns with it')
+  assert.deepEqual(red.selectedNames, NEXT_STEPS.map((s) => s.name).filter((n) => n === 'test' || generators(wave('test')).includes(n)))
+  assert.ok(red.selectedNames.indexOf('doi:gen') < red.selectedNames.indexOf('test'), 'the generator runs in a wave before the step it feeds')
+  // a generator of a later wave reads what the red step makes, never the other way round: it waits for the next run
+  assert.equal(red.selectedNames.includes('claims:gen'), false)
+  // a red generator of the first wave has none before it
+  assert.deepEqual(observePresentNext({ changedFiles: [], redSteps: ['clay:gen'] }).selectedNames, ['clay:gen'])
+  // a red name as a run records it: one test file of the test step, or a generator whose own name holds a colon
+  assert.deepEqual(observePresentNext({ changedFiles: [], redSteps: ['test:src/quantum/uuid/programs/sdk/index.test.ts'] }).selectedNames, red.selectedNames)
+  const doi = observePresentNext({ changedFiles: [], redSteps: ['doi:gen'] })
+  assert.equal(doi.reason, 'recover-red')
+  assert.deepEqual(doi.selectedNames, NEXT_STEPS.map((s) => s.name).filter((n) => n === 'doi:gen' || generators(wave('doi:gen')).includes(n)))
+  // a name no step answers to recovers nothing
+  assert.notEqual(observePresentNext({ changedFiles: [], redSteps: ['gone'] }).reason, 'recover-red')
 })

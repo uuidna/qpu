@@ -5877,7 +5877,9 @@ test('QPU-STOREFRONT-001 storefront orders products most expensive in qubits fir
 
   const slimRed = observePresentNext({ changedFiles: ['scripts/site.ts'], redSteps: ['prose'] })
   assert.equal(slimRed.reason, 'recover-red')
-  assert.deepEqual(slimRed.selectedNames, ['prose'])
+  // the red step reruns with the generators of earlier waves, which write what it reads, and with no step of its own wave or after
+  assert.ok(slimRed.selectedNames.includes('prose') && slimRed.selectedNames.includes('theorems:index'))
+  assert.equal(slimRed.selectedNames.includes('test'), false)
 
   const restNext = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=next&changed=scripts/site.ts'))
   assert.equal(restNext.status, 200)

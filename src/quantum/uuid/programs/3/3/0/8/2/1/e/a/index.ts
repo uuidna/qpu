@@ -661,7 +661,9 @@ export const observePresentNext = (obs: PresentObservation, allSteps: readonly N
   const docsChanged = allChanged.some((p) => /^docs\/|^README\.md$|^scripts\/doiRecord\.ts$|^scripts\/oneText\.ts$/.test(p))
   const skillsChanged = allChanged.some((p) => /^(skills|\.agents|plugins)\//.test(p))
   const leadsChanged = allChanged.some((p) => /^src\/quantum\/uuid\/programs\/(7\/b\/0\/4\/c\/3\/6\/8|f\/3\/5\/3\/8\/2\/1\/2)\//.test(p))
-  const redSteps = [...new Set((obs.redSteps ?? []).filter(Boolean))].sort()
+  // a red name as a run records it is a step's own name, or one of its parts (`test:<file>`, `selftest:<toolbox>`): the step it belongs to
+  const stepOf = (name: string) => allSteps.find((s) => s.name === name)?.name ?? allSteps.find((s) => name.startsWith(`${s.name}:`))?.name
+  const redSteps = [...new Set((obs.redSteps ?? []).map(stepOf).filter((n): n is string => Boolean(n)))].sort()
 
   let slim = true
   let reason: 'only' | 'full' | 'recover-red' | 'present-clean' | 'present-delta' = 'present-delta'
@@ -676,7 +678,10 @@ export const observePresentNext = (obs: PresentObservation, allSteps: readonly N
     reason = 'full'
   } else if (redSteps.length > 0) {
     reason = 'recover-red'
-    wanted = new Set(redSteps)
+    // a red step reads what the generators of earlier waves wrote: they rerun with it, a stale one rewriting its output, an unchanged one
+    // answered from its receipt
+    const last = Math.max(...allSteps.filter((s) => redSteps.includes(s.name)).map((s) => s.wave))
+    wanted = new Set([...redSteps, ...allSteps.filter((s) => (s.via === 'generator' || s.name.endsWith(':gen')) && s.wave < last).map((s) => s.name)])
   } else if (cleanTree) {
     reason = 'present-clean'
     wanted = new Set(['typecheck'])
