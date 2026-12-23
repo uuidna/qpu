@@ -1132,21 +1132,42 @@ const valued = (conjunct: string): string | null => {
 }
 const unspaced = (text: string): string => text.replace(/\s+/g, '')
 
-export type GoogleChallengeGap = { id: GoogleChallengeId; theorem: string; theorems: readonly string[]; conjuncts: readonly string[]; stated: readonly string[]; open: readonly string[] }
+export type GoogleChallengeGap = {
+  id: GoogleChallengeId; theorem: string; theorems: readonly string[]; conjuncts: readonly string[]; stated: readonly string[]
+  /** a conjunct no statement of the challenge's theorems states, which the match door serves from an example, named as its evidence */
+  served: readonly { conjunct: string; evidence: string }[]
+  /** a conjunct the tree refutes: the challenge states a figure its kernel decides otherwise, or states what no door can serve */
+  refuted: readonly { conjunct: string; evidence: string }[]
+  open: readonly string[]
+}
 export type GoogleChallengeGaps = { phase: 'google-challenge-gaps'; total: number; decided: number; gaps: readonly GoogleChallengeGap[] }
+/** How a statement is decided when the gaps are asked for with `decide`: the match door's own verdict and the evidence it names. */
+export type GoogleChallengeDecide = (statement: string) => { verdict?: unknown; evidence?: unknown } | undefined
 
 /** google { challenges: { gaps: true } }: for each challenge, the conjuncts of its formula that a closed statement of its theorems states, and
  *  the open ones no statement states, the way textbook { gaps } names the values its Lean does not state. */
-const googleChallengeGaps = (): GoogleChallengeGaps => {
+const googleChallengeGaps = (decide?: GoogleChallengeDecide): GoogleChallengeGaps => {
   const gaps = googleChallenges().challenges.map((c): GoogleChallengeGap => {
     const theorems = [...new Set([c.theorem, ...c.relatedTheorems])]
     const closed = theorems.flatMap(closedStatements).flatMap((t) => formulaConjuncts(t))
     const said = new Set(closed.map(unspaced)), values = new Set(closed.map(valued).filter((v): v is string => v !== null))
     const isStated = (p: string): boolean => said.has(unspaced(p)) || (valued(p) !== null && values.has(valued(p)!))
     const conjuncts = formulaConjuncts(c.formula)
-    return { id: c.id, theorem: c.theorem, theorems, conjuncts, stated: conjuncts.filter(isStated), open: conjuncts.filter((p) => !isStated(p)) }
+    const stated = conjuncts.filter(isStated)
+    // a conjunct its theorems do not state is put to the match door, whose whole work is to decide a statement: it answers from an example
+    // the tree already serves, refutes the figure from the theorem that states it otherwise, or knows it as nothing yet (a lead to develop)
+    const served: { conjunct: string; evidence: string }[] = [], refuted: { conjunct: string; evidence: string }[] = [], open: string[] = []
+    for (const conjunct of conjuncts.filter((p) => !isStated(p))) {
+      const answer = decide ? decide(conjunct) : undefined
+      const evidence = Array.isArray(answer?.evidence) ? String(answer.evidence[0] ?? '') : ''
+      if (answer?.verdict === 'served') served.push({ conjunct, evidence })
+      else if (answer?.verdict === 'impossible') refuted.push({ conjunct, evidence })
+      else open.push(conjunct)
+    }
+    return { id: c.id, theorem: c.theorem, theorems, conjuncts, stated, served, refuted, open }
   })
-  return { phase: 'google-challenge-gaps', total: gaps.length, decided: gaps.filter((g) => g.open.length === 0).length, gaps }
+  // a challenge is decided when every conjunct of its formula is stated or served, and none of them is refuted
+  return { phase: 'google-challenge-gaps', total: gaps.length, decided: gaps.filter((g) => g.open.length === 0 && g.refuted.length === 0).length, gaps }
 }
 
 /** The one Google door: the 14 Google challenges solved and sealed, a Google call validated against its Discovery document, and the Google
@@ -1159,7 +1180,12 @@ export const GOOGLE_DOOR = defineTool('google', {
     if (isObj(args.call)) return googleCall(args.call as Parameters<typeof googleCall>[0]) as Record<string, unknown>
     if (isObj(args.workspace)) return { phase: 'workspace' as const, ...getWorkspace(args.workspace as Parameters<typeof getWorkspace>[0]) }
     if (isObj(args.measured)) return { phase: 'google' as const, ...measureGoogle(args.measured as Parameters<typeof measureGoogle>[0], listTools(ctx).filter((t) => t._meta?.toolbox === 'google').map((t) => t.name)) }
-    if (isObj(args.challenges) && (args.challenges as { gaps?: unknown }).gaps === true) return googleChallengeGaps() as unknown as Record<string, unknown>
+    if (isObj(args.challenges) && (args.challenges as { gaps?: unknown }).gaps === true) {
+      // with `decide`, each conjunct no theorem states is put to the match door; without it the answer stands on the statements alone
+      const asked = (args.challenges as { decide?: unknown }).decide === true
+      const decide: GoogleChallengeDecide = (statement) => ctx.call('match', { statement }) as ReturnType<GoogleChallengeDecide>
+      return googleChallengeGaps(asked ? decide : undefined) as unknown as Record<string, unknown>
+    }
     return googleChallenges(isObj(args.challenges) ? args.challenges as { challenge?: string; challenges?: readonly string[] | boolean } : {}) as unknown as Record<string, unknown>
   },
   widget: flowWidget,

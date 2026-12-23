@@ -96,6 +96,17 @@ test('google { challenges: { gaps: true } } names, for each challenge, the formu
   assert.equal(g.total, 14)
   for (const r of g.gaps) assert.deepEqual([...r.stated, ...r.open].sort(), [...r.conjuncts].sort(), r.id)
   assert.equal(g.decided, g.gaps.filter((r: { open: string[] }) => r.open.length === 0).length)
+  // asked to decide, every conjunct no theorem states is put to the match door: one it serves from an example is no longer open, and one
+  // the tree refutes is named apart, since a challenge whose figure its kernel decides otherwise is not a challenge left to state
+  const decided = call('google', { challenges: { gaps: true, decide: true } }).result?.structuredContent
+  for (const r of decided.gaps) {
+    assert.deepEqual([...r.stated, ...r.served.map((x: { conjunct: string }) => x.conjunct), ...r.refuted.map((x: { conjunct: string }) => x.conjunct), ...r.open].sort(), [...r.conjuncts].sort(), r.id)
+    for (const x of [...r.served, ...r.refuted]) assert.ok(x.evidence.length > 0, `${r.id}: ${x.conjunct} is decided by nothing named`)
+  }
+  const servedCount = decided.gaps.reduce((n: number, r: { served: unknown[] }) => n + r.served.length, 0)
+  assert.ok(servedCount > 0, 'the match door serves conjuncts the challenges\' own theorems do not state')
+  assert.ok(decided.gaps.some((r: { refuted: unknown[] }) => r.refuted.length > 0), 'a figure the tree decides otherwise is named as refuted')
+  assert.equal(decided.decided, decided.gaps.filter((r: { open: unknown[]; refuted: unknown[] }) => r.open.length === 0 && r.refuted.length === 0).length)
   const willow = g.gaps.find((r: { id: string }) => r.id === 'willow-connectivity')
   assert.ok(willow.stated.includes('(2 * 182 * 100 + 52) / 105 = 347'))
   assert.ok(willow.stated.includes('97 < 101'))
