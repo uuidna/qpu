@@ -501,8 +501,8 @@ const getChallengeSolvers = (): Record<GoogleChallengeId, () => GoogleChallengeR
       title: PROSE.quantumProcessingToolboxesGoogle_title4,
       googleApi: PROSE.quantumProcessingToolboxesGoogle_googleApi20,
       door,
-      theorem: 'textbook_bit_flip_purity',
-      relatedTheorems: ['textbook_bit_flip_purity', 'textbook_steane', 'surfacecode_all', 'textbook_toric_torus_code'],
+      theorem: 'textbook_bit_flip_majority',
+      relatedTheorems: ['textbook_bit_flip_majority', 'textbook_bit_flip_purity', 'textbook_steane', 'Qpu.Verify.Correct.steane_corrects_one', 'surfacecode_all', 'textbook_toric_torus_code'],
       formula: 'P_L(p) = 3p² − 2p³ = 0.028 < p = 0.1 ∧ Λ_3,5,7 = 2.14 > 1 ∧ Steane [[7,1,3]] = 14/14',
       value: {
         code: qec.code,
@@ -574,8 +574,8 @@ const getChallengeSolvers = (): Record<GoogleChallengeId, () => GoogleChallengeR
       title: PROSE.quantumProcessingToolboxesGoogle_title6,
       googleApi: PROSE.quantumProcessingToolboxesGoogle_googleApi22,
       door,
-      theorem: 'textbook_echo_qubits_within_willow',
-      relatedTheorems: ['textbook_echo_qubits_within_willow', 'Qpu.Verify.Gate.h_z_h_is_two_x'],
+      theorem: 'Qpu.Verify.Gate.h_z_h_is_two_x',
+      relatedTheorems: ['Qpu.Verify.Gate.h_z_h_is_two_x', 'textbook_echo_qubits_within_willow'],
       formula: 'P(U† U |0⟩ = |0⟩) = 1 ∧ P(H† Z H |0⟩ = |0⟩) = 0 ∧ 65 ≤ 103 ≤ 105',
       value: {
         unperturbedReturnProbability: Number(unperturbed.probability.toFixed(6)),
@@ -739,7 +739,8 @@ const getChallengeSolvers = (): Record<GoogleChallengeId, () => GoogleChallengeR
       title: PROSE.quantumProcessingToolboxesGoogle_title10,
       googleApi: PROSE.quantumProcessingToolboxesGoogle_googleApi28,
       door,
-      theorem: 'surfacecode_all',
+      theorem: 'textbook_ccz_phase_polynomial',
+      relatedTheorems: ['textbook_ccz_phase_polynomial', 'textbook_cs_phase_polynomial', 'textbook_ftqc_t_counts', 'surfacecode_all'],
       formula: 'T(Toffoli) = 7 ∧ T(CS) = 3 ∧ T(T) = 1 ∧ T(Grover) = 7 ∧ T(QEC) = 21 ∧ F_T(Willow) = 99.99%',
       value: {
         circuitsAnalyzed: circuits.length,
@@ -1091,6 +1092,63 @@ export const googleChallenges = (
   return report
 }
 
+/** What a theorem's kernel states closed: the closed instances its examples decide, then its own statement. */
+const closedStatements = (key: string): string[] => {
+  const examples = (TEXTBOOK_THEOREMS.find((row) => row.key === key)?.example ?? '').split('\n').map((l) => /^example\s*:\s*([\s\S]+?)\s*:=\s*by decide$/.exec(l)?.[1]).filter((t): t is string => typeof t === 'string')
+  const statement = THEOREMS.find((row) => row.key === key)?.statement
+  return statement ? [...examples, statement] : examples
+}
+/** text split at a separator standing outside every bracket, the separators kept when asked */
+const splitTop = (text: string, separators: readonly string[], keep: boolean): string[] => {
+  const out: string[] = []
+  let depth = 0, from = 0
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!
+    if (ch === '(' || ch === '[') depth++
+    else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1)
+    else if (depth === 0) {
+      const sep = separators.find((s) => text.startsWith(s, i))
+      if (sep) { out.push(text.slice(from, i).trim()); if (keep) out.push(sep.trim()); from = i + sep.length; i += sep.length - 1 }
+    }
+  }
+  out.push(text.slice(from).trim())
+  return out
+}
+const RELATIONS = [' = ', ' < ', ' ≤ ', ' > ', ' ≥ ', ' ≠ '] as const
+/** A formula's conjuncts, a chain a = b < c read as a = b and b < c. */
+const formulaConjuncts = (formula: string): string[] => splitTop(formula, ['∧'], false).flatMap((part) => {
+  const pieces = splitTop(part, RELATIONS, true)
+  if (pieces.length < 3) return [part]
+  const out: string[] = []
+  for (let i = 0; i + 2 < pieces.length; i += 2) out.push(`${pieces[i]} ${pieces[i + 1]} ${pieces[i + 2]}`)
+  return out
+}).filter((part) => part.length > 0)
+/** a closed relation read as its relation and the values of its sides, null where a side does not evaluate */
+const valued = (conjunct: string): string | null => {
+  const pieces = splitTop(conjunct, RELATIONS, true)
+  if (pieces.length !== 3) return null
+  const [l, op, r] = [readSide(pieces[0]!), pieces[1], readSide(pieces[2]!)]
+  return l === null || r === null ? null : `${l} ${op} ${r}`
+}
+const unspaced = (text: string): string => text.replace(/\s+/g, '')
+
+export type GoogleChallengeGap = { id: GoogleChallengeId; theorem: string; theorems: readonly string[]; conjuncts: readonly string[]; stated: readonly string[]; open: readonly string[] }
+export type GoogleChallengeGaps = { phase: 'google-challenge-gaps'; total: number; decided: number; gaps: readonly GoogleChallengeGap[] }
+
+/** google { challenges: { gaps: true } }: for each challenge, the conjuncts of its formula that a closed statement of its theorems states, and
+ *  the open ones no statement states, the way textbook { gaps } names the values its Lean does not state. */
+const googleChallengeGaps = (): GoogleChallengeGaps => {
+  const gaps = googleChallenges().challenges.map((c): GoogleChallengeGap => {
+    const theorems = [...new Set([c.theorem, ...c.relatedTheorems])]
+    const closed = theorems.flatMap(closedStatements).flatMap((t) => formulaConjuncts(t))
+    const said = new Set(closed.map(unspaced)), values = new Set(closed.map(valued).filter((v): v is string => v !== null))
+    const isStated = (p: string): boolean => said.has(unspaced(p)) || (valued(p) !== null && values.has(valued(p)!))
+    const conjuncts = formulaConjuncts(c.formula)
+    return { id: c.id, theorem: c.theorem, theorems, conjuncts, stated: conjuncts.filter(isStated), open: conjuncts.filter((p) => !isStated(p)) }
+  })
+  return { phase: 'google-challenge-gaps', total: gaps.length, decided: gaps.filter((g) => g.open.length === 0).length, gaps }
+}
+
 /** The one Google door: the 14 Google challenges solved and sealed, a Google call validated against its Discovery document, and the Google
  *  pages, tenants, calls and keys the docket holds measured; Google Workspace forms, documents and files read both ways. */
 export const GOOGLE_DOOR = defineTool('google', {
@@ -1101,6 +1159,7 @@ export const GOOGLE_DOOR = defineTool('google', {
     if (isObj(args.call)) return googleCall(args.call as Parameters<typeof googleCall>[0]) as Record<string, unknown>
     if (isObj(args.workspace)) return { phase: 'workspace' as const, ...getWorkspace(args.workspace as Parameters<typeof getWorkspace>[0]) }
     if (isObj(args.measured)) return { phase: 'google' as const, ...measureGoogle(args.measured as Parameters<typeof measureGoogle>[0], listTools(ctx).filter((t) => t._meta?.toolbox === 'google').map((t) => t.name)) }
+    if (isObj(args.challenges) && (args.challenges as { gaps?: unknown }).gaps === true) return googleChallengeGaps() as unknown as Record<string, unknown>
     return googleChallenges(isObj(args.challenges) ? args.challenges as { challenge?: string; challenges?: readonly string[] | boolean } : {}) as unknown as Record<string, unknown>
   },
   widget: flowWidget,

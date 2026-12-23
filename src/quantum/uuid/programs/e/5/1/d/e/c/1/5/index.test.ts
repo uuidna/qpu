@@ -2844,6 +2844,16 @@ test('CNSA 1000-bit NIST+CERN cross-verification with two-beacon uuid stamp, CMI
   const origin = 'https://qpu.uuidna.com'
   const cross = cnsa1000BitCrossVerification(origin)
   assert.equal(cross.phase, 'cnsa-1000bit-cross-verify')
+  // the stamp addresses what was factored, never how many times the search has run: the chain's run counter rises at every
+  // run of chain:gen, and an address that moved with it would rewrite the README and the receipt on every run for nothing
+  const { FACTOR_CHAIN } = await import('../../../../../../../../8/9/c/8/3/2/5/c/index.ts')
+  const searched = FACTOR_CHAIN.map((c) => ({ ...c, runs: c.runs + 1 }))
+  const later = cnsa1000BitCrossVerification(origin, undefined, searched)
+  assert.equal(later.address, cross.address, 'the run counter moved alone: the address stands')
+  assert.deepEqual(later.cases.map((c) => c.legalStamp.uuid), cross.cases.map((c) => c.legalStamp.uuid))
+  assert.deepEqual(later.cases.map((c) => c.runs), [cross.cases[0]!.runs, ...FACTOR_CHAIN.map((c) => c.runs + 1)], 'the report still states every run')
+  const found = cnsa1000BitCrossVerification(origin, undefined, FACTOR_CHAIN.map((c) => ({ ...c, factors: [...c.factors, '7'] })))
+  assert.notEqual(found.address, cross.address, 'a factoring that found something else is another address')
   assert.equal(cross.legalMetrology.sameLegalTreatmentAsNist, true)
   assert.equal(cross.legalMetrology.accreditedLabCalibrated, false)
   assert.equal(cross.consortiumDuty.consortiumOrigin, 'https://psg.bg')

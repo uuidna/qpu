@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1924 |
+| products | 1930 |
 | standards | 40 (39 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1924 products, 1924/1924 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1930 products, 1930/1930 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 40 standards, 39 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -7791,6 +7791,54 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_bindings_
   declared + missing = needed → (missing = 0 ↔ declared = needed)
 ```
 
+### `textbook_bit_flip_majority`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_bit_flip_majority" (Qpu.General.Textbook).
+
+```lean
+(∀ (a b : Fin 10),
+    List.foldr
+        (fun x s =>
+          List.foldr
+            (fun y t =>
+              List.foldr
+                (fun z u =>
+                  u +
+                    if 2 ≤ x.toNat + y.toNat + z.toNat then
+                      ((if x = true then ↑a else ↑b) * if y = true then ↑a else ↑b) * if z = true then ↑a else ↑b
+                    else 0)
+                t [false, true])
+            s [false, true])
+        0 [false, true] =
+      3 * ↑a ^ 2 * ↑b + ↑a ^ 3) ∧
+  3 * 1 ^ 2 * 9 + 1 ^ 3 < 1 * (1 + 9) ^ 2
+```
+
+### `textbook_bit_flip_majority_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_bit_flip_majority_reflected" (Qpu.General.Textbook).
+
+```lean
+∀ (σ : ℕ),
+  1 * (1 + 9) ^ 2 ≤ σ →
+    (∀ (a b : Fin 10),
+        3 * ↑a ^ 2 * ↑b + ↑a ^ 3 =
+          List.foldr
+            (fun x s =>
+              List.foldr
+                (fun y t =>
+                  List.foldr
+                    (fun z u =>
+                      u +
+                        if 2 ≤ x.toNat + y.toNat + z.toNat then
+                          ((if x = true then ↑a else ↑b) * if y = true then ↑a else ↑b) * if z = true then ↑a else ↑b
+                        else 0)
+                    t [false, true])
+                s [false, true])
+            0 [false, true]) ∧
+      σ - 1 * (1 + 9) ^ 2 < σ - (3 * 1 ^ 2 * 9 + 1 ^ 3)
+```
+
 ### `textbook_bit_flip_purity`
 
 Claimed by Tsvetan Rouschev under the declared product claim "textbook_bit_flip_purity" (Qpu.General.Textbook). Variants: circuit-bit-flip-noise.
@@ -8037,6 +8085,26 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_catalogue
 
 ```lean
 ∀ (v c : ℕ), v * c = Fintype.card (Fin v × Fin c)
+```
+
+### `textbook_ccz_phase_polynomial`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_ccz_phase_polynomial" (Qpu.General.Textbook).
+
+```lean
+∀ (a b c : Bool),
+  ↑(a.toNat + b.toNat + c.toNat + (a ^^ b ^^ c).toNat) - ↑(a ^^ b).toNat - ↑(a ^^ c).toNat - ↑(b ^^ c).toNat =
+    4 * ↑(a && b && c).toNat
+```
+
+### `textbook_ccz_phase_polynomial_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_ccz_phase_polynomial_reflected" (Qpu.General.Textbook).
+
+```lean
+∀ (a b c : Bool),
+  4 * ↑(a && b && c).toNat =
+    ↑(a.toNat + b.toNat + c.toNat + (a ^^ b ^^ c).toNat) - ↑(a ^^ b).toNat - ↑(a ^^ c).toNat - ↑(b ^^ c).toNat
 ```
 
 ### `textbook_cells_text`
@@ -8678,6 +8746,22 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_cross_sym
 
 ```lean
 ∀ {α : Type u_1} [inst : DecidableEq α] (s t : Finset α), t ∩ s = s ∩ t
+```
+
+### `textbook_cs_phase_polynomial`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_cs_phase_polynomial" (Qpu.General.Textbook).
+
+```lean
+∀ (a b : Bool), ↑(a.toNat + b.toNat) - ↑(a ^^ b).toNat = 2 * ↑(a && b).toNat
+```
+
+### `textbook_cs_phase_polynomial_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_cs_phase_polynomial_reflected" (Qpu.General.Textbook).
+
+```lean
+∀ (a b : Bool), 2 * ↑(a && b).toNat = ↑(a.toNat + b.toNat) - ↑(a ^^ b).toNat
 ```
 
 ### `textbook_css_one_source`
