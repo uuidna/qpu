@@ -519,3 +519,21 @@ test('auditStagedShadcnDiff and strict-shadcn rule gate UI patches and staged di
   assert.equal(auditStagedShadcnDiff(bareDiff).holds, false)
   assert.equal(shadcnRule.decide({ staged: { diff: bareDiff } }).holds, false)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a waiver carries no roles of its own, so a caller naming a role in the facts never turns a violated rule into one that holds. */
+test('a waiver carries no roles of its own, so a caller naming a role in the facts never turns a violated rule into one that holds', () => {
+  const diff = '+++ b/src/quantum/uuid/programs/BadName.ts\n+export const x = 1\n'
+  const proven = (waivers?: unknown) => {
+    const facts = { branch: 'feature/x', staged: { diff }, ...(waivers ? { waivers } : {}) }
+    const rules = call('repository', { workflow: 'pre-commit', facts }).result!.structuredContent.decision.rules as { rule: string; holds: boolean | null; waived?: unknown }[]
+    return rules.find((r) => r.rule === 'proven')!
+  }
+  // the rule is violated by this diff, and it stays violated however the caller names himself: the roles that decide a waiver are read
+  // from the record, never from the arguments the caller handed over (legal_only_the_proven_is_admitted)
+  assert.equal(proven().holds, false)
+  for (const name of ['admin', 'machine', 'tenant-admin', 'super admin']) {
+    const claimed = proven([{ rule: 'proven', by: 'anyone', reason: 'claimed', roles: [{ name }] }])
+    assert.equal(claimed.holds, false, name)
+    assert.equal(claimed.waived, undefined, name)
+  }
+})
