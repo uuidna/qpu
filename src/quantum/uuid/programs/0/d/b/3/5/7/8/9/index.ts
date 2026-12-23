@@ -16,7 +16,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, 
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { availableParallelism, freemem, homedir, loadavg, tmpdir, totalmem } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, analyzeNextObservability, coveredBy, forecastTimes, materializeProductUuidRamSpace, observePresentNext, redact, type NextObservabilityInput, type NextStep, type NextStepHistorySample } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
+import { HARDWARE_MARK, MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, analyzeNextObservability, coveredBy, forecastTimes, materializeProductUuidRamSpace, observePresentNext, redact, type NextObservabilityInput, type NextStep, type NextStepHistorySample } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import { clock, stamp, tick } from '../../../../../../../../clock/index.ts'
 import { canonicalText, uuid, handleOf, hexTrinity, goalDiscoveryFor, seal, type GoalDiscovery } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import unreal from "../../../../../../../../5/3/9/1/9/c/9/f/index.ts"
@@ -786,7 +786,14 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     const loose = [...await lines('diff', '--name-only'), ...await lines('ls-files', '-o', '--exclude-standard')], present = loose.filter((p) => existsSync(join(o.cwd, p)) || !blobs.delete(p))
     const hashed = present.length ? (await spawnRun('git', ['hash-object', '--stdin-paths'], { cwd: o.cwd, input: present.join('\n') })).stdout.split('\n') : []
     present.forEach((p, i) => blobs.set(p, hashed[i]!))
-    for (const p of HOOK_STAGED) if (blobs.has(p) && existsSync(join(o.cwd, p))) blobs.set(p, uuid(readFileSync(join(o.cwd, p), 'utf8').split(HARDWARE_MARK)[0]!))
+    // a file that carries the hardware mark, changed or not, is addressed by what precedes it: what follows is the run's own reading, new every
+    // run (git grep finds the tracked ones without reading the tree, so the address is the same before the file changes and after)
+    for (const p of new Set([...HOOK_STAGED, ...present, ...await lines('grep', '-l', '-F', '-e', HARDWARE_MARK)])) {
+      // an untracked directory is listed by its own name, and a symlink leads out of the tree: only a file of the tree is read
+      if (!blobs.has(p) || !existsSync(join(o.cwd, p)) || !lstatSync(join(o.cwd, p)).isFile()) continue
+      const text = readFileSync(join(o.cwd, p), 'utf8')
+      if (HOOK_STAGED.includes(p) || text.includes(HARDWARE_MARK)) blobs.set(p, uuid(text.split(HARDWARE_MARK)[0]!))
+    }
   }
   let under = new Map<string, string[]>(), edges = new Map<string, string[]>(), reads = new Map<string, Set<string>>()
   const index = () => {
@@ -1475,8 +1482,7 @@ const runAgentHook = async (name: string, cwd: string, antigravityFlag = false) 
 const BASE_BRANCH = 'main'
 const SETTLE = { rounds: 4, steps: [['lake', ['run', 'index']], [process.execPath, [MACHINE_RUNNER, 'next', '--generators']], ['lake', ['run', 'seed']]] as const, check: ['lake', ['run', 'check']] as const }
 const shown = (cmd: string, args: readonly string[]) => [cmd === process.execPath ? 'node' : cmd, ...args].join(' ')
-/** Where the device's own reading starts in a file the build writes: what follows it differs at every run, so nothing compares it. */
-export const HARDWARE_MARK = '<!-- hardware -->'
+export { HARDWARE_MARK }
 /** The tree the generators write, as one digest: every path git names as changed, with its content up to the hardware mark. */
 const treeState = async (cwd: string) => {
   const names = (await spawnRun('git', ['status', '--porcelain=v1', '-z'], { cwd })).stdout.split('\0').filter(Boolean).map((row) => row.slice(3)).sort()

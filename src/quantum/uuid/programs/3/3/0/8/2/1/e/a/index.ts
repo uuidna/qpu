@@ -160,6 +160,7 @@ export const NEXT_STEPS: readonly NextStep[] = [
   // every UUID program received as itself, its receipt a static file by address: the API the site serves without computing
   { name: 'receipts:gen', wave: 1.96, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { programReceipts: { list: { $run: { cmd: 'git', args: ['ls-files', 'src/quantum/uuid/programs'] } } } } } },
   { name: 'site:gen', wave: 1.97, budgetMs: 300_000, via: 'process', cmd: 'node', args: ['scripts/site.ts'], measures: true },
+  { name: 'reflect:gen', wave: 1.85, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { reflections: { lean: { $lean: true } } } } },
   { name: 'tex:gen', wave: 1.9, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { moduleTex: { lean: { $lean: true } } } } },
   { name: 'status:gen', wave: 1.9, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { status: true } } },
   { name: 'blueprint:gen', wave: 1.8, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { blueprint: { lean: { $lean: true } } } } },
@@ -186,6 +187,8 @@ export const NEXT_STEPS: readonly NextStep[] = [
 ]
 /** The runner of every action: planned here, run there, no shell. */
 export const MACHINE_RUNNER = 'src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts'
+/** Where the device's own reading starts in a file the build writes: what follows it differs at every run, so nothing compares it. */
+export const HARDWARE_MARK = '<!-- hardware -->'
 /** The actions longer than a request: the Payload MCP's machine tool queues each as a job and answers the job's id at once; the queue runs it
  *  in child processes and writes its record as an entry (textbook_long_action_queued). Every other action answers within the request. */
 export const LONG_ACTIONS: readonly string[] = ['next', 'regenerate', 'settle', 'ratchet', 'intake']

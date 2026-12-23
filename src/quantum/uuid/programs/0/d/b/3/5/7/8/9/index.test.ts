@@ -168,6 +168,7 @@ test('each test file a package script names is a step of its own kept under the 
     'c.ts': "import { readdirSync } from 'node:fs'\nexport const c = () => readdirSync('.').length > 0\n",
     't/c_test.ts': "import { test } from 'node:test'\nimport assert from 'node:assert/strict'\nimport { c } from '../c.ts'\ntest('c', () => assert.ok(c()))\n",
     'README.md': 'text\n<!-- hardware -->\nissued 1\n',
+    'chain.ts': 'export const above = 1\n// <!-- hardware -->\nexport const below = 1\n',
     '.gitignore': '.qpu/\n',
   }
   const write = (f: string, t: string) => { mkdirSync(join(repo, f, '..'), { recursive: true }); writeFileSync(join(repo, f), t) }
@@ -189,6 +190,13 @@ test('each test file a package script names is a step of its own kept under the 
     // a record the commit's own stage step writes is read by no test that does not name it, even one that lists the tree
     write('README.md', 'other text\n<!-- hardware -->\nissued 2\n')
     assert.deepEqual(await run(), { a: 'kept', b: 'kept', c: 'kept', whole: 'absent' }, 'the stage step wrote its record again: no test that does not name it computes')
+    // a generator's own reading follows the hardware mark (the factor chain's search): changed only below it, the file moves no address
+    write('chain.ts', 'export const above = 1\n// <!-- hardware -->\nexport const below = 2\n')
+    assert.deepEqual(await run(), { a: 'kept', b: 'kept', c: 'kept', whole: 'absent' }, 'a file changed only below its hardware mark: even the test that lists the tree reads its receipt')
+    // git lists an untracked symlink among the changed paths, and the staged copy of a commit links its node_modules and lean/.lake that way:
+    // the link leads to a directory, so reading it for a hardware mark raises EISDIR and the hook dies. Only a file of the tree is read.
+    symlinkSync(join(repo, 'data'), join(repo, 'linkdir'))
+    assert.deepEqual(await run(), { a: 'kept', b: 'kept', c: 'computed', whole: 'absent' }, 'an untracked link to a directory appeared: the tree listing computes and nothing throws')
     write('loose.txt', 'still read by no test\n')
     assert.deepEqual(await run(), { a: 'kept', b: 'kept', c: 'computed', whole: 'absent' }, 'a file no literal names changes no address but that of a test which lists the tree')
     write('data/b.txt', 'three\n')

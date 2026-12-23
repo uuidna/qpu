@@ -1152,6 +1152,18 @@ example := @textbook_bit_flip_purity
 example : 1 * 1 + 9 * 9 = 82 ∧ 1 + 9 = 10 ∧ 10 * 10 = 100 := by decide
 /-- textbook_bit_flip_purity reflected by its shape (examples: circuit-bit-flip-noise) -/
 @[reflection] theorem textbook_bit_flip_purity_reflected {R : Type} [CommRing R] (p q : R) (h : p + q = 1) : (1 - 2 * p * q) = (p ^ 2 + q ^ 2) := Eq.symm (textbook_bit_flip_purity p q h)
+theorem textbook_bit_flip_majority :
+    (∀ a b : Fin 10,
+      [false, true].foldr (fun x s => [false, true].foldr (fun y t => [false, true].foldr (fun z u =>
+          u + if 2 ≤ x.toNat + y.toNat + z.toNat then
+            (if x then a.val else b.val) * (if y then a.val else b.val) * (if z then a.val else b.val) else 0) t) s) 0
+        = 3 * a.val ^ 2 * b.val + a.val ^ 3) ∧
+      3 * 1 ^ 2 * 9 + 1 ^ 3 < 1 * (1 + 9) ^ 2 := by
+  decide
+/-- textbook_bit_flip_majority reflected by its shape -/
+@[reflection] theorem textbook_bit_flip_majority_reflected (σ : Nat) (hσ0 : (1 * (1 + 9) ^ 2) ≤ σ) : (∀ a b : Fin 10, (3 * a.val ^ 2 * b.val + a.val ^ 3) = ([false, true].foldr (fun x s => [false, true].foldr (fun y t => [false, true].foldr (fun z u =>
+          u + if 2 ≤ x.toNat + y.toNat + z.toNat then
+            (if x then a.val else b.val) * (if y then a.val else b.val) * (if z then a.val else b.val) else 0) t) s) 0)) ∧ (σ - (1 * (1 + 9) ^ 2) < σ - (3 * 1 ^ 2 * 9 + 1 ^ 3)) := ⟨fun a b => Eq.symm ((textbook_bit_flip_majority).1 a b), Nat.sub_lt_sub_left (Nat.lt_of_lt_of_le (textbook_bit_flip_majority).2 hσ0) (textbook_bit_flip_majority).2⟩
 /-- qubits a figure uses within the qubits a text names within the processor's are counted in the same order, and the first lie within the last (65 ≤ 103 ≤ 105 on Willow). From Mathlib's `Finset.card_le_card`, `Finset.Subset.trans` (examples: echo-benchmark) -/
 theorem textbook_echo_qubits_within_willow {Q : Type} (figure text willow : Finset Q) (h1 : figure ⊆ text) (h2 : text ⊆ willow) :
   figure.card ≤ text.card ∧ text.card ≤ willow.card ∧ figure ⊆ willow :=
@@ -1353,6 +1365,19 @@ theorem textbook_h2_below_hartree_fock : 11167 < 11373 ∧ 11373 - 11167 = 206 �
 theorem textbook_ftqc_t_counts : 2 * 3 + 1 * 7 + 1 * 1 + 7 * 3 + 12 * 1 + 3 * 7 = 68 := by decide
 /-- textbook_ftqc_t_counts reflected by its shape, equality (examples: ftqc-all) -/
 @[reflection] theorem textbook_ftqc_t_counts_reflected (σ : Nat) : σ - (68) = σ - (2 * 3 + 1 * 7 + 1 * 1 + 7 * 3 + 12 * 1 + 3 * 7) := congrArg (σ - ·) (Eq.symm (textbook_ftqc_t_counts))
+theorem textbook_ccz_phase_polynomial :
+    ∀ a b c : Bool,
+      ((a.toNat + b.toNat + c.toNat + (a ^^ b ^^ c).toNat : Nat) : Int)
+        - (a ^^ b).toNat - (a ^^ c).toNat - (b ^^ c).toNat = 4 * (a && b && c).toNat := by
+  decide
+/-- textbook_ccz_phase_polynomial reflected by its shape -/
+@[reflection] theorem textbook_ccz_phase_polynomial_reflected  : ∀ a b c : Bool, (4 * (a && b && c).toNat) = (((a.toNat + b.toNat + c.toNat + (a ^^ b ^^ c).toNat : Nat) : Int)
+        - (a ^^ b).toNat - (a ^^ c).toNat - (b ^^ c).toNat) := fun a b c => Eq.symm ((textbook_ccz_phase_polynomial) a b c)
+theorem textbook_cs_phase_polynomial :
+    ∀ a b : Bool, ((a.toNat + b.toNat : Nat) : Int) - (a ^^ b).toNat = 2 * (a && b).toNat := by
+  decide
+/-- textbook_cs_phase_polynomial reflected by its shape -/
+@[reflection] theorem textbook_cs_phase_polynomial_reflected  : ∀ a b : Bool, (2 * (a && b).toNat) = (((a.toNat + b.toNat : Nat) : Int) - (a ^^ b).toNat) := fun a b => Eq.symm ((textbook_cs_phase_polynomial) a b)
 /-- this tree's Cirq is thirty-one exports, seven classes, three qubit constructors, eleven gates and ten functions, and six of the fifteen quantumlib repositories are emulated (examples: quantumlib-cirq) -/
 theorem textbook_cirq_exports : 7 + 3 + 11 + 10 = 31 ∧ 6 + 11 = 17 := by decide
 /-- textbook_cirq_exports reflected by its shape, conjunction (examples: quantumlib-cirq) -/
