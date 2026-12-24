@@ -389,7 +389,8 @@ export const evaluateMaximumSpeedupSeal = (input: {
   const cores = typeof input.cores === 'number' && Number.isFinite(input.cores) && input.cores >= 1 ? Math.trunc(input.cores) : 1
   const stepCount = typeof input.stepCount === 'number' && Number.isFinite(input.stepCount) && input.stepCount >= 0 ? Math.trunc(input.stepCount) : 0
   const maxAchievableLanes = stepCount > 0 ? Math.max(1, Math.min(cores, stepCount)) : Math.max(1, cores)
-  const lanes = typeof input.lanes === 'number' && Number.isFinite(input.lanes) && input.lanes >= 1 ? Math.trunc(input.lanes) : maxAchievableLanes
+  const lanesMeasured = typeof input.lanes === 'number' && Number.isFinite(input.lanes) && input.lanes >= 1
+  const lanes = lanesMeasured ? Math.trunc(input.lanes as number) : maxAchievableLanes
   const laneUtilization = Math.round((Math.min(lanes, maxAchievableLanes) / maxAchievableLanes) * 1000) / 1000
   const validRuns = (input.concurrentRuns ?? []).filter((r) => Number.isFinite(r.wallMs) && r.wallMs > 0 && Number.isFinite(r.sequentialSumMs) && r.sequentialSumMs > 0)
   const hist = (input.speedupHistory ?? []).filter((n) => Number.isFinite(n) && n > 0)
@@ -400,9 +401,16 @@ export const evaluateMaximumSpeedupSeal = (input: {
         ? validRuns.reduce((a, r) => a + r.sequentialSumMs / r.wallMs, 0) / validRuns.length
         : hist.length > 0
           ? hist[hist.length - 1]!
-          : lanes
+          : 1
+  const speedupMeasured = Boolean(
+    (typeof input.wallMs === 'number' && Number.isFinite(input.wallMs) && input.wallMs > 0 && typeof input.sumMs === 'number' && Number.isFinite(input.sumMs) && input.sumMs > 0) ||
+      validRuns.length > 0 ||
+      hist.length > 0,
+  )
   const empiricalSpeedup = Math.round(Math.max(1, rawSpeedup) * 100) / 100
   const multiLaneRequired = maxAchievableLanes > 1 && (stepCount >= 2 || (typeof input.lanes === 'number' && typeof input.cores === 'number'))
+  // lanes left unsaid are the lanes the runner could reach, which is what it schedules; a gain left untimed is 1,
+  // so a run that names several lanes and times none of them carries no gain to hold
   const parallelSpeedupHolds = Boolean(!multiLaneRequired || (lanes >= 2 && laneUtilization >= 0.5 && empiricalSpeedup > 1))
   const ramTelemetryProvided = [input.availableRamBytes, input.uuidSpaceRamBytes, input.catalogProductsResident, input.nonProductEntries, input.uuidSpaceEvictions, input.registerUsedQubits].some((v) => typeof v === 'number' && Number.isFinite(v))
   const availableRamBytes = typeof input.availableRamBytes === 'number' && Number.isFinite(input.availableRamBytes) && input.availableRamBytes >= 0 ? Math.trunc(input.availableRamBytes) : 0
@@ -422,19 +430,21 @@ export const evaluateMaximumSpeedupSeal = (input: {
   const rawUuidSlotsInAvailableRam = Math.floor(uuidSpaceBudgetBytes / 16)
   const productOnlyAllocation = Boolean(!ramTelemetryProvided || nonProductEntries === 0)
   const allProductsResident = Boolean(!ramTelemetryProvided || (catalogProductsTotal > 0 && catalogProductsResident >= catalogProductsTotal))
-  const ramResidentComplete = Boolean(!ramTelemetryProvided || (availableRamBytes > 0 && swapBytes <= availableRamBytes && uuidSpaceEvictions === 0 && nonProductEntries === 0 && catalogProductsTotal > 0 && catalogProductsResident >= catalogProductsTotal && uuidSpaceRamBytes > 0 && uuidSpaceRamBytes <= uuidSpaceBudgetBytes && registerUsedQubits >= registerTotalQubits))
-  const ramSpace = { availableRamBytes, totalRamBytes, swapBytes, uuidSpaceBudgetBytes, uuidSpaceRamBytes, uuidSpaceEvictions, rawUuidSlotsInAvailableRam, catalogProductsTotal, catalogProductsResident, productVariantsResident, productWitnessesResident, productReceiptsResident, nonProductEntries, productOnlyAllocation, allProductsResident, productCoverageRatio: catalogProductsTotal > 0 ? Math.round((Math.min(catalogProductsResident, catalogProductsTotal) / catalogProductsTotal) * 1000) / 1000 : 0, ramUtilizationRatio: uuidSpaceBudgetBytes > 0 ? Math.round((Math.min(uuidSpaceRamBytes, uuidSpaceBudgetBytes) / uuidSpaceBudgetBytes) * 1000000) / 1000000 : 0, registerTotalQubits, registerUsedQubits, registerFull: Boolean(registerUsedQubits >= registerTotalQubits), ramResidentComplete }
-  const maximumSpeedupAchieved = Boolean(parallelSpeedupHolds && ramResidentComplete)
+  const ramResidentComplete: boolean | null = ramTelemetryProvided ? Boolean(availableRamBytes > 0 && swapBytes <= availableRamBytes && uuidSpaceEvictions === 0 && nonProductEntries === 0 && catalogProductsTotal > 0 && catalogProductsResident >= catalogProductsTotal && uuidSpaceRamBytes > 0 && uuidSpaceRamBytes <= uuidSpaceBudgetBytes && registerUsedQubits >= registerTotalQubits) : null
+  const ramSpace = { ramTelemetryProvided, availableRamBytes, totalRamBytes, swapBytes, uuidSpaceBudgetBytes, uuidSpaceRamBytes, uuidSpaceEvictions, rawUuidSlotsInAvailableRam, catalogProductsTotal, catalogProductsResident, productVariantsResident, productWitnessesResident, productReceiptsResident, nonProductEntries, productOnlyAllocation, allProductsResident, productCoverageRatio: catalogProductsTotal > 0 ? Math.round((Math.min(catalogProductsResident, catalogProductsTotal) / catalogProductsTotal) * 1000) / 1000 : 0, ramUtilizationRatio: uuidSpaceBudgetBytes > 0 ? Math.round((Math.min(uuidSpaceRamBytes, uuidSpaceBudgetBytes) / uuidSpaceBudgetBytes) * 1000000) / 1000000 : 0, registerTotalQubits, registerUsedQubits, registerFull: Boolean(registerUsedQubits >= registerTotalQubits), ramResidentComplete }
+  const maximumSpeedupAchieved = Boolean(parallelSpeedupHolds && ramResidentComplete !== false)
   const uuidSpaceComplete = maximumSpeedupAchieved
   const canSealUuidSpace = maximumSpeedupAchieved
   const reason = maximumSpeedupAchieved ? null : !parallelSpeedupHolds ? 'uuid-space-incomplete-suboptimal-speedup' : nonProductEntries > 0 ? 'uuid-space-incomplete-non-product-ram' : (swapBytes > availableRamBytes || uuidSpaceEvictions > 0) ? 'uuid-space-incomplete-ram-pressure' : registerUsedQubits < registerTotalQubits ? 'uuid-space-incomplete-register-underutilised' : 'uuid-space-incomplete-products-not-resident-in-ram'
   const address = uuid(canonicalText({ phase: 'max-speedup-uuid-seal', lanes, cores, maxAchievableLanes, laneUtilization, empiricalSpeedup, uuidSpaceComplete, catalogProductsResident, nonProductEntries, uuidSpaceRamBytes, uuidSpaceEvictions }))
   return {
     lanes,
+    lanesMeasured,
     cores,
     maxAchievableLanes,
     laneUtilization,
     empiricalSpeedup,
+    speedupMeasured,
     maximumSpeedupAchieved,
     uuidSpaceComplete,
     canSealUuidSpace,
@@ -558,7 +568,7 @@ export const analyzeNextObservability = (input: NextObservabilityInput | undefin
       theorem: 'Supremacy.lanes_le_cores',
     })
   }
-  if (!speedupSeal.ramSpace.ramResidentComplete) improvements.unshift({ id: 'ram-product-uuid-space', priority: 'critical', kind: 'suboptimal-speedup', target: 'ram-uuid-space', metric: `products=${speedupSeal.ramSpace.catalogProductsResident}/${speedupSeal.ramSpace.catalogProductsTotal} nonProduct=${speedupSeal.ramSpace.nonProductEntries} evictions=${speedupSeal.ramSpace.uuidSpaceEvictions}`, action: 'utilize-products-uuid-space-in-ram', theorem: 'textbook_capacity_conserved' })
+  if (speedupSeal.ramSpace.ramResidentComplete === false) improvements.unshift({ id: 'ram-product-uuid-space', priority: 'critical', kind: 'suboptimal-speedup', target: 'ram-uuid-space', metric: `products=${speedupSeal.ramSpace.catalogProductsResident}/${speedupSeal.ramSpace.catalogProductsTotal} nonProduct=${speedupSeal.ramSpace.nonProductEntries} evictions=${speedupSeal.ramSpace.uuidSpaceEvictions}`, action: 'utilize-products-uuid-space-in-ram', theorem: 'textbook_capacity_conserved' })
   const health: 'idle' | 'healthy' | 'degraded' | 'critical' =
     requests === 0 && totalSamples === 0 ? 'idle' : improvements.some((i) => i.priority === 'critical') ? 'critical' : improvements.length > 0 ? 'degraded' : 'healthy'
   const slimObservability = {
