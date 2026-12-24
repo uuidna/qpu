@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { NEXT_STEPS, planMachine, recordMachine } from './index.ts'
+import { NEXT_STEPS, evaluateMaximumSpeedupSeal, planMachine, recordMachine } from './index.ts'
 
 const DIR = '.github/workflows'
 const ACTIONS_DIR = '.github/actions'
@@ -151,4 +151,55 @@ test('a run\'s record names what it was given on its input by digest, so two run
   const [a, b, again, none] = [recordMachine({ ...run, input: 'diff a' }), recordMachine({ ...run, input: 'diff b' }), recordMachine({ ...run, input: 'diff a' }), recordMachine(run)]
   assert.deepEqual([a.entry.id === b.entry.id, a.entry.id === again.entry.id, (a.entry.body as { input?: string }).input?.length, 'input' in none.entry.body], [false, true, 64, false])
   assert.equal(none.entry.id, recordMachine({ ...run, input: null }).entry.id)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: land leaves no check on the head without a verdict and no push of its own without the gate it waits on. */
+test('land leaves no check on the head without a verdict and no push of its own without the gate it waits on', () => {
+  // the green step counts a check that is not success, skipped or neutral as pending, so a run GitHub holds for approval
+  // (conclusion action_required) keeps the count above zero for as long as it is held: it is unmeasured, not passed
+  assert.match(land, /conclusion != "success" and \.conclusion != "skipped" and \.conclusion != "neutral"/)
+  // so a held run is named in the run's own record, with the person who must approve it, and is never read as a pass
+  assert.match(land, /select\(\.conclusion == "action_required"\)/)
+  // and is never approved by the pipeline itself: approving is a person's act, and a pipeline that approves its own
+  // held runs decides for them (the deadlock this case is about is cured by saying so, not by taking that act over)
+  assert.ok(!/\/approve/.test(land))
+  // a push this workflow's token makes starts no push workflow, as this file's own header states, so the branch it
+  // updates gets the gate dispatched on it; otherwise land waits for a ci run that will never be created
+  assert.match(land, /gh pr update-branch "\$\{\{ steps\.pr\.outputs\.number \}\}"\n\s*gh workflow run ci\.yml --ref "\$HEAD_BRANCH"/)
+  // and the update it makes is not swallowed: a push that failed is not a branch that was updated
+  assert.ok(!/gh pr update-branch[^\n]*\|\| true/.test(land))
+  // a refusal to merge is recorded as a refusal, not left as the step's silent success
+  assert.match(land, /GITHUB_STEP_SUMMARY/)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the speedup seal reaches no verdict on a speedup nobody timed, lanes nobody counted or a residency nobody measured. */
+test('the speedup seal reaches no verdict on a speedup nobody timed, lanes nobody counted or a residency nobody measured', () => {
+  // a seal asked with nothing at all reads one core and one lane, where a gain of 1 is the whole maximum
+  const nothing = evaluateMaximumSpeedupSeal({})
+  assert.equal(nothing.speedupMeasured, false)
+  assert.equal(nothing.empiricalSpeedup, 1)
+  // lanes and cores without a clock: the gain is not the lane count, which no run established
+  const untimed = evaluateMaximumSpeedupSeal({ lanes: 8, cores: 8, stepCount: 16 })
+  assert.equal(untimed.empiricalSpeedup, 1)
+  assert.equal(untimed.speedupMeasured, false)
+  assert.equal(untimed.maximumSpeedupAchieved, false)
+  // lanes the caller did not name are the lanes the runner could reach, which it schedules: the seal says which it had
+  const unlaned = evaluateMaximumSpeedupSeal({ cores: 10, stepCount: 127, sumMs: 1957383, wallMs: 1700295 })
+  assert.equal(unlaned.lanesMeasured, false)
+  assert.equal(unlaned.lanes, 10)
+  assert.equal(unlaned.empiricalSpeedup, 1.15)
+  // a run that was timed on lanes it counted still seals, and says that residency was never measured
+  const timed = evaluateMaximumSpeedupSeal({ lanes: 8, cores: 8, stepCount: 16, sumMs: 8000, wallMs: 1200 })
+  assert.equal(timed.empiricalSpeedup, 6.67)
+  assert.equal(timed.lanesMeasured, true)
+  assert.equal(timed.speedupMeasured, true)
+  assert.equal(timed.maximumSpeedupAchieved, true)
+  assert.equal(timed.ramSpace.ramTelemetryProvided, false)
+  assert.equal(timed.ramSpace.ramResidentComplete, null)
+  // and residency measured is residency answered, in either direction
+  const resident = evaluateMaximumSpeedupSeal({ lanes: 8, cores: 8, stepCount: 16, sumMs: 8000, wallMs: 1200, availableRamBytes: 8 * 2 ** 30, totalRamBytes: 16 * 2 ** 30, swapBytes: 0, uuidSpaceBudgetBytes: 2 ** 24, uuidSpaceRamBytes: 4096, uuidSpaceEvictions: 0, catalogProductsTotal: 4, catalogProductsResident: 4, nonProductEntries: 0 })
+  assert.equal(resident.ramSpace.ramTelemetryProvided, true)
+  assert.equal(resident.ramSpace.ramResidentComplete, true)
+  const evicted = evaluateMaximumSpeedupSeal({ lanes: 8, cores: 8, stepCount: 16, sumMs: 8000, wallMs: 1200, availableRamBytes: 8 * 2 ** 30, totalRamBytes: 16 * 2 ** 30, swapBytes: 0, uuidSpaceBudgetBytes: 2 ** 24, uuidSpaceRamBytes: 4096, uuidSpaceEvictions: 3, catalogProductsTotal: 4, catalogProductsResident: 4, nonProductEntries: 0 })
+  assert.equal(evicted.ramSpace.ramResidentComplete, false)
 })

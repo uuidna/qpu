@@ -152,3 +152,28 @@ test('uuidParts and accountBytes match join and TextEncoder without allocation o
   assert.equal(uuidParts(['alpha', 'beta', '🚀'], '\0'), uuid(['alpha', 'beta', '🚀'].join('\0')))
   assert.equal(accountBytes(['alpha', '🚀']).bytes, new TextEncoder().encode('alpha🚀').length)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a protected check is forgiven only by the team refusal entire, never by a sentence that mentions it. */
+test('a protected check is forgiven only by the team refusal entire, never by a sentence that mentions it', () => {
+  const requests = createDeployedRequests(URL_, 8)
+  // the two forms the refusal is recorded in: the message alone, as a toolbox selftest writes it, and the JSON-RPC code
+  // with that message, as the audit writes an error. Both are the refusal itself, and both are forgiven.
+  for (const evidence of ['team-required-for-test-integer', '-32003 team-required-for-test-integer']) {
+    const whole = judgeDeployed(URL_, 8, answered(requests, (q) => q.id === 'audit-3-of-8'
+      ? { text: sse({ shard: { i: 3, n: 8 }, total: 2111, passed: 2110, failed: 1, checks: [{ id: 'example:algorithm-factor-test-integer', passed: false, evidence }] }) }
+      : { text: right(q) }))
+    assert.deepEqual([whole.holds, whole.wrong], [true, []], evidence)
+  }
+  // a failure whose evidence merely contains those words is a failure: the assertion that failed says what it expected,
+  // and what it expected is not a witness that the team gate refused the call
+  for (const evidence of [
+    'assertion failed: expected team-required-for-test-integer, got 2 factors',
+    'team-required-for-test-integer is not the error this returned',
+    '-32603 internal error while checking team-required-for-test-integer',
+  ]) {
+    const mentioned = judgeDeployed(URL_, 8, answered(requests, (q) => q.id === 'audit-3-of-8'
+      ? { text: sse({ shard: { i: 3, n: 8 }, total: 2111, passed: 2110, failed: 1, checks: [{ id: 'example:algorithm-factor-test-integer', passed: false, evidence }] }) }
+      : { text: right(q) }))
+    assert.deepEqual([mentioned.holds, mentioned.wrong], [false, ['audit-3-of-8']], evidence)
+  }
+})

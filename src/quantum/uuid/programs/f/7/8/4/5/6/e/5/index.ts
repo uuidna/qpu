@@ -44,16 +44,22 @@ const PROTECTED_TEST_INT_AUDIT_IDS = new Set([
   'selftest:google:google:algorithm-factor-continues',
 ])
 
+/** The team gate's refusal, whole: the message alone as a toolbox selftest records it, or the JSON-RPC code and that
+ *  message as the audit records an error. A check forgiven because its evidence merely mentions the refusal is forgiven
+ *  on a fragment of prose — an assertion that failed names what it expected, and what it expected witnesses nothing. */
+const TEAM_REFUSAL = 'team-required-for-test-integer' as const
+const isTeamRefusal = (evidence: unknown): boolean => evidence === TEAM_REFUSAL || evidence === `-32003 ${TEAM_REFUSAL}`
+
 const isTeamGatedAuditOnly = (s: Record<string, any> | null): boolean => {
   if (!s || typeof s.total !== 'number' || s.total <= 0 || typeof s.failed !== 'number' || s.failed <= 0) return false
   if (typeof s.passed !== 'number' || s.passed + s.failed !== s.total || !Array.isArray(s.checks)) return false
   const failed = s.checks.filter((c: { passed?: boolean }) => c?.passed !== true)
   if (failed.length !== s.failed) return false
   const protectedGoogle = failed.filter((c: { id?: string; evidence?: string }) =>
-    typeof c.id === 'string' && c.id.startsWith('selftest:google:') && PROTECTED_TEST_INT_AUDIT_IDS.has(c.id) && String(c.evidence ?? '').includes('team-required-for-test-integer'))
+    typeof c.id === 'string' && c.id.startsWith('selftest:google:') && PROTECTED_TEST_INT_AUDIT_IDS.has(c.id) && isTeamRefusal(c.evidence))
   return failed.every((c: { id?: string; evidence?: string }) => {
     if (typeof c.id !== 'string') return false
-    if (PROTECTED_TEST_INT_AUDIT_IDS.has(c.id)) return String(c.evidence ?? '').includes('team-required-for-test-integer')
+    if (PROTECTED_TEST_INT_AUDIT_IDS.has(c.id)) return isTeamRefusal(c.evidence)
     if (c.id !== 'selftest:google' || protectedGoogle.length === 0) return false
     const m = /^(\d+) of (\d+) checks pass$/.exec(String(c.evidence ?? '').trim())
     return Boolean(m && Number(m[2]) > 0 && Number(m[2]) - Number(m[1]) === protectedGoogle.length)
