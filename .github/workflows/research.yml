@@ -37,7 +37,9 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"payloadDocs":true}}' --write && break
-            [ "$attempt" -lt 3 ] && sleep 15 || exit 1
+            # three tries, then on: continue-on-error above means a failure here stops nothing, so the step says what it leaves
+            # behind instead of exiting as if it were a gate — the fetch writes nothing, the committed index stays as it is
+            [ "$attempt" -lt 3 ] && sleep 15 || echo "payload docs unreachable after $attempt tries: the committed index is left as it stands"
           done
       - name: shadcn's design system and registry (the tables every case's design is composed from)
         continue-on-error: true
