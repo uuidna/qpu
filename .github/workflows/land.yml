@@ -38,6 +38,13 @@ jobs:
           number=$(gh pr list --state open --base main --head "$HEAD_BRANCH" --json number,headRefOid,isDraft \
             --jq "map(select(.headRefOid == \"$HEAD_SHA\" and (.isDraft | not))) | .[0].number // empty")
           echo "number=$number" >> "$GITHUB_OUTPUT"
+      - name: a run this head is holding for approval is named, never read as a pass
+        if: steps.pr.outputs.number != ''
+        run: |
+          for id in $(gh api "repos/$GH_REPO/actions/runs?head_sha=$HEAD_SHA&per_page=100" \
+            --jq '[.workflow_runs[] | select(.conclusion == "action_required") | .id] | .[]'); do
+            echo "run $id on $HEAD_SHA is held for approval, so its check has no verdict and the merge waits: a person approves it, this workflow does not" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - name: every check and every workflow run on the head has passed
         id: green
         if: steps.pr.outputs.number != ''
@@ -52,11 +59,13 @@ jobs:
         run: |
           state=$(gh pr view "${{ steps.pr.outputs.number }}" --json mergeStateStatus --jq .mergeStateStatus)
           if [ "$state" = "BEHIND" ]; then
-            gh pr update-branch "${{ steps.pr.outputs.number }}" || true
+            gh pr update-branch "${{ steps.pr.outputs.number }}"
+            gh workflow run ci.yml --ref "$HEAD_BRANCH"
+            echo "updated PR #${{ steps.pr.outputs.number }} onto main and dispatched ci on $HEAD_BRANCH: land runs again on that run" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           if [ "$state" = "DIRTY" ] || [ "$state" = "BLOCKED" ] || [ "$state" = "DRAFT" ]; then
-            echo "skipping auto-merge: PR #${{ steps.pr.outputs.number }} mergeStateStatus=$state"
+            echo "refused to merge PR #${{ steps.pr.outputs.number }}: mergeStateStatus=$state; land runs again on the next ci run of this head and merges when that state clears" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           gh pr merge "${{ steps.pr.outputs.number }}" --squash --delete-branch --match-head-commit "$HEAD_SHA"
