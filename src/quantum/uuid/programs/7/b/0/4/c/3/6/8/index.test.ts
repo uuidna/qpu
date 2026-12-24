@@ -57,3 +57,74 @@ test('non-VERIFIED verification leads prepend LEADS and enter issueFeed', () => 
   assert.deepEqual(LEADS.slice(0, 9).map((l) => l.id), ids)
   assert.deepEqual(issueFeed([], LEADS, 9).open.map((o) => o.lead), ids)
 })
+
+const member = (id: string, topic: string, status: Lead['status']): Lead => ({ ...lead(id, status), source: `https://doi.org/${id}`, topic })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: issueFeed keeps one issue for each topic, listing every owed lead of it, and folds the issues each lead held into it as duplicates. */
+test('issueFeed keeps one issue for each topic, listing every owed lead of it, and folds the issues each lead held into it as duplicates', () => {
+  const leads = [member('k1', 'candidate-t', 'open'), lead('plain', 'open'), member('k2', 'candidate-t', 'partial'), member('k3', 'candidate-t', 'served')]
+  const first = issueFeed([], leads, 100)
+  assert.deepEqual(first.open.map((o) => o.title), ['candidate-t', 'plain'], 'one issue for the topic, one for the lead with none')
+  const topicBody = first.open[0]!.body
+  assert.deepEqual(topicBody.match(/https:\/\/doi\.org\/k\d/g), ['https://doi.org/k1', 'https://doi.org/k2'], 'the topic issue lists every owed lead of it, and no served one')
+  assert.equal(topicBody.match(/<!-- lead:/g)?.length, 1, 'the topic issue carries one mark, the address of its topic')
+  assert.equal(first.open[1]!.body, issueFeed([], [lead('plain', 'open')]).open[0]!.body, 'a lead with no topic keeps the issue it had')
+
+  // the issues opened one per lead before topics: the first of them becomes the topic's issue, the rest close as its duplicates
+  // each was opened while its lead was owed, by the feed that knew no topics
+  const perLead = (n: number, l: Lead) => ({ number: n, state: 'OPEN', body: issueFeed([], [{ ...l, status: 'open', topic: undefined }]).open[0]!.body })
+  const old = [perLead(5, leads[0]!), perLead(7, leads[2]!), perLead(9, leads[3]!)]
+  const folded = issueFeed(old, leads, 100)
+  assert.deepEqual(folded.open.map((o) => o.title), ['plain'], 'a topic whose leads held issues opens none')
+  assert.deepEqual(folded.adopt.map((a) => [a.number, a.title]), [[5, 'candidate-t']], 'the lowest-numbered issue of its leads becomes the topic issue')
+  assert.equal(folded.adopt[0]!.body, topicBody)
+  assert.deepEqual(folded.duplicate, [{ lead: 'candidate-t', number: 7, of: 5 }, { lead: 'candidate-t', number: 9, of: 5 }], 'every other open issue of its leads closes as a duplicate of it')
+  assert.deepEqual(issueFeed(old, leads, 1).duplicate.map((d) => d.number), [7], 'folding is paced by limit like opening')
+
+  // once folded, the topic issue is found again by the topic's address, and a lead's issue left open still folds into it
+  const settled = [{ number: 5, state: 'OPEN', body: topicBody }, { number: 7, state: 'OPEN', body: old[1]!.body }]
+  const again = issueFeed(settled, leads, 100)
+  assert.deepEqual([again.adopt, again.rewrite], [[], []], 'nothing to adopt or rewrite')
+  assert.deepEqual(again.duplicate, [{ lead: 'candidate-t', number: 7, of: 5 }])
+  const done = issueFeed(settled, leads.map((l) => (l.topic ? { ...l, status: 'served' as const } : l)), 100)
+  assert.deepEqual(done.close, [{ lead: 'candidate-t', number: 5, status: 'served' }], 'a topic with no owed lead closes its issue')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: runGithub retitles an adopted issue and closes a folded one as a duplicate through gh. */
+test('runGithub retitles an adopted issue and closes a folded one as a duplicate through gh', () => {
+  const leads = [member('k1', 'candidate-t', 'open'), member('k2', 'candidate-t', 'open')]
+  const perLead = (n: number, l: Lead) => ({ number: n, state: 'OPEN', body: issueFeed([], [{ ...l, topic: undefined }]).open[0]!.body })
+  const calls: string[][] = []
+  const gh = (args: readonly string[]) => { calls.push([...args]); return { ok: true, out: args[1] === 'list' ? JSON.stringify([perLead(5, leads[0]!), perLead(7, leads[1]!)].map((i) => ({ ...i, labels: [{ name: 'lead' }] }))) : '' } }
+  runGithub(gh, leads)
+  assert.deepEqual(calls.find((c) => c[1] === 'edit')?.slice(0, 5), ['issue', 'edit', '5', '--title', 'candidate-t'])
+  assert.deepEqual(calls.find((c) => c[1] === 'close'), ['issue', 'close', '7', '--duplicate-of', '5'])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: issueFeed keeps one of the issues one address holds, an open one first, and closes the other open ones as its duplicates. */
+test('issueFeed keeps one of the issues one address holds, an open one first, and closes the other open ones as its duplicates', () => {
+  const body = issueFeed([], [lead('a', 'open')]).open[0]!.body
+  const twice = issueFeed([{ number: 9, state: 'OPEN', body }, { number: 4, state: 'OPEN', body }, { number: 6, state: 'CLOSED', body }], [lead('a', 'open')], 100)
+  assert.deepEqual(twice.open, [], 'a held lead opens nothing')
+  assert.deepEqual(twice.duplicate, [{ lead: 'a', number: 9, of: 4 }], 'the open copies close as duplicates of the first; a closed copy stays closed')
+  assert.deepEqual(twice.rewrite, [])
+  const reopened = issueFeed([{ number: 2, state: 'CLOSED', body }, { number: 5, state: 'OPEN', body }], [lead('a', 'open')], 100)
+  assert.deepEqual([reopened.reopen, reopened.duplicate], [[], []], 'an open copy is the issue before a closed one: nothing is reopened to close another')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: runGithub reads every issue back, past the thousand a label search answers, and takes the lead ones. */
+test('runGithub reads every issue back, past the thousand a label search answers, and takes the lead ones', () => {
+  const body = issueFeed([], [lead('a', 'open')]).open[0]!.body
+  const calls: string[][] = []
+  const gh = (args: readonly string[]) => {
+    calls.push([...args])
+    const listed = [{ number: 1, state: 'OPEN', body, labels: [{ name: 'lead' }] }, { number: 2, state: 'OPEN', body: issueFeed([], [lead('b', 'open')]).open[0]!.body, labels: [{ name: 'bug' }] }]
+    return { ok: true, out: args[1] === 'list' ? JSON.stringify(listed) : '' }
+  }
+  const r = runGithub(gh, [lead('a', 'open'), lead('b', 'open')])
+  const list = calls.find((c) => c[1] === 'list')!
+  assert.ok(!list.includes('--label'), 'the list is not a label search, which GitHub stops at a thousand')
+  assert.ok(list.some((a) => a.split(',').includes('labels')), 'it reads each issue\'s labels')
+  assert.equal(r.held, 1, 'only an issue labelled lead is held')
+  assert.deepEqual(calls.filter((c) => c[0] === 'issue' && c[1] === 'create').map((c) => c[3]), ['b'], 'the unlabelled issue holds no lead')
+})

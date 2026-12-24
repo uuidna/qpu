@@ -184,7 +184,7 @@ export const claimLeads = (claims: readonly Claim[], works: readonly AuthorWork[
   return [
     ...(record ? [] : [{ id: 'claims-record-unverified', source: `https://api.openalex.org/works?filter=author.orcid:${ORCID_ID}`, statement: proseFill(PROSE.quantumProcessingClaims_leadRecord, UNIT_CONCEPT_DOI), status: 'open' as const, tool: 'textbook', reason, run }]),
     ...works.filter((w) => !w.namedByTree && w.doi).map((w) => ({ id: `work-${w.doi!.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`, source: w.openalex, statement: proseFill(PROSE.quantumProcessingClaims_leadWork, w.title, w.doi!, w.date, w.repositories.join(', ') || 'OpenAlex'), status: 'open' as const, tool: 'textbook', reason, run })),
-    ...claims.flatMap((c) => c.status !== 'candidate' ? [] : c.candidates.map((k) => ({ id: `candidate-${c.theorem.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${k.doi.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`, source: `https://doi.org/${k.doi}`, statement: proseFill(PROSE.quantumProcessingClaims_leadCandidate, c.theorem, k.title, k.doi, k.date), status: 'open' as const, tool: 'textbook', reason, run }))),
+    ...claims.flatMap((c) => c.status !== 'candidate' ? [] : c.candidates.map((k) => ({ id: `candidate-${c.theorem.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${k.doi.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`, topic: `candidate-${c.theorem.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`, source: `https://doi.org/${k.doi}`, statement: proseFill(PROSE.quantumProcessingClaims_leadCandidate, c.theorem, k.title, k.doi, k.date), status: 'open' as const, tool: 'textbook', reason, run }))),
   ]
 }
 

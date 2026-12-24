@@ -117,6 +117,10 @@ test('the leads are found from what the source returned, one per unnamed work an
   const leads = claimLeads([withCandidate], [work, { ...work, openalex: 'W2', doi: '10.5281/zenodo.2', namedByTree: true }], { doi: '10.5281/zenodo.22700098', openalex: 'W0', date: '2026-09-11', verifiedBy: 'openalex' })
   assert.deepEqual(leads.map((l) => l.id).sort(), [`candidate-${withCandidate.theorem.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-10-1-prior`, 'work-10-5281-zenodo-1'].sort())
   assert.ok(leads.every((l) => l.status === 'open' && l.run?.tool === 'textbook'))
+  // every candidate of one theorem shares the theorem's topic, so its issue is one, listing each candidate (issueFeed)
+  const two = claimLeads([{ ...withCandidate, candidates: [...withCandidate.candidates, { ...withCandidate.candidates[0]!, doi: '10.1/later' }] }], [], null).filter((l) => l.id.startsWith('candidate-'))
+  assert.deepEqual([...new Set(two.map((l) => l.topic))], [`candidate-${withCandidate.theorem.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`])
+  assert.equal(two.length, 2)
 })
 
 // OpenAlex's answers to the reference requests as recorded on 2026-12-05, cut to the works the decisions read

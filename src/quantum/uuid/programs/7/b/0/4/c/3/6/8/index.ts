@@ -11,7 +11,7 @@ import { quantumStandardLeads } from '../../../../../../../../d/f/0/d/9/1/3/b/in
 
 export type LeadStatus = 'served' | 'partial' | 'blocked' | 'out_of_scope' | 'open'
 
-export type Lead = { id: string; source: string; statement: string; status: LeadStatus; tool?: string; reason?: string; lastmod?: string; /** the door that serves it, run as the Payload job qpu-lead-run */ run?: { tool: string; arguments?: Record<string, unknown> } }
+export type Lead = { id: string; source: string; statement: string; status: LeadStatus; tool?: string; reason?: string; lastmod?: string; /** the subject its issue is kept under: the leads of one topic share one issue (issueFeed) */ topic?: string; /** the door that serves it, run as the Payload job qpu-lead-run */ run?: { tool: string; arguments?: Record<string, unknown> } }
 
 /** The door a lead names, by one rule for every lead: its own run when it carries one, else the develop door (leads { develop }) with its
  *  statement as the formula, the door that serves it as the product and its id as the variant. */
@@ -153,14 +153,33 @@ const ISSUE_MARK = /<!-- lead:([0-9a-f-]{36}) -->/
  *  the leads taken in their order, so a run stays inside GitHub's content-creation limits and the next run carries on where it stopped. */
 export const issueFeed = (issues: readonly HeldIssue[] = [], leads: readonly Lead[] = LEADS, limit = 100) => {
   const license = TABLES.LICENSE as { spdx: string; url: string }, owed = (l: Lead) => l.status === 'open' || l.status === 'partial' || l.status === 'blocked'
-  const held = new Map(issues.flatMap((i) => { const at = ISSUE_MARK.exec(i.body)?.[1]; return at ? [[at, i] as const] : [] }))
+  // one address may hold several issues (a run that could not read them all back opened its lead again): the lowest-numbered open one is its issue, else the lowest-numbered
+  const byMark = new Map<string, HeldIssue[]>()
+  for (const i of issues) { const at = ISSUE_MARK.exec(i.body)?.[1]; if (!at) continue; const list = byMark.get(at); if (list) list.push(i); else byMark.set(at, [i]) }
+  for (const list of byMark.values()) list.sort((a, b) => Number(b.state === 'OPEN') - Number(a.state === 'OPEN') || a.number - b.number)
+  const held = new Map([...byMark].map(([at, list]) => [at, list[0]!] as const))
   const body = (l: Lead) => [l.statement, '', ...[['status', l.status], ['reason', l.reason], ['door', l.run ? `${l.run.tool} ${JSON.stringify(l.run.arguments ?? {})}` : l.tool], ['source', l.source], ['licence', `${license.spdx} ${license.url}`]].filter(([, v]) => v).map(([k, v]) => `**${k}** ${v}`), `<!-- lead:${uuid(l.id)} -->`].join('\n')
-  const rows = leads.map((l) => ({ lead: l, issue: held.get(uuid(l.id)), body: body(l) }))
-  const open = rows.filter((r) => owed(r.lead) && !r.issue).slice(0, Math.max(0, limit)).map((r) => ({ lead: r.lead.id, title: r.lead.id, body: r.body }))
-  const close = rows.filter((r) => !owed(r.lead) && r.issue?.state === 'OPEN').map((r) => ({ lead: r.lead.id, number: r.issue!.number, status: r.lead.status }))
-  const reopen = rows.filter((r) => owed(r.lead) && r.issue && r.issue.state !== 'OPEN').map((r) => ({ lead: r.lead.id, number: r.issue!.number }))
-  const rewrite = rows.filter((r) => owed(r.lead) && r.issue && r.issue.body !== r.body).map((r) => ({ lead: r.lead.id, number: r.issue!.number, body: r.body }))
-  return { owed: rows.filter((r) => owed(r.lead)).length, held: held.size, open, close, reopen, rewrite, left: rows.filter((r) => owed(r.lead) && !r.issue).length - open.length, theorem: 'textbook_court_audits_repo' as const }
+  // the leads of one topic share one issue: each owed lead of it listed in its own words, the topic's address the issue's one mark
+  const topicBody = (key: string, members: readonly Lead[]) =>
+    [...members.filter(owed).map((l) => body(l).split('\n').filter((line) => !line.startsWith('**licence**') && !ISSUE_MARK.test(line)).join('\n')), `**licence** ${license.spdx} ${license.url}`, `<!-- lead:${uuid(key)} -->`].join('\n\n')
+  const groups = new Map<string, Lead[]>()
+  for (const l of leads) { const key = l.topic ? `topic:${l.topic}` : l.id; const at = groups.get(key); if (at) at.push(l); else groups.set(key, [l]) }
+  const rows = [...groups].map(([key, members]) => {
+    const topic = members[0]!.topic
+    const leadIssues = topic ? members.flatMap((l) => byMark.get(uuid(l.id)) ?? []).sort((a, b) => a.number - b.number) : []
+    const own = held.get(uuid(key))
+    const issue = own ?? leadIssues[0]
+    const status = members.every((l) => l.status === 'served') ? 'served' as const : (members.find((l) => !owed(l))?.status ?? members[0]!.status)
+    return { key, title: topic ?? members[0]!.id, owed: members.some(owed), status, issue, adopted: !own && issue !== undefined, folded: [...(byMark.get(uuid(key)) ?? []), ...leadIssues].filter((i) => i !== issue && i.state === 'OPEN'), body: topic ? topicBody(key, members) : body(members[0]!) }
+  })
+  const label = (r: (typeof rows)[number]) => r.title
+  const open = rows.filter((r) => r.owed && !r.issue).slice(0, Math.max(0, limit)).map((r) => ({ lead: label(r), title: r.title, body: r.body }))
+  const adopt = rows.filter((r) => r.owed && r.adopted).map((r) => ({ lead: label(r), number: r.issue!.number, title: r.title, body: r.body }))
+  const duplicate = rows.flatMap((r) => (r.issue ? r.folded.map((i) => ({ lead: label(r), number: i.number, of: r.issue!.number })) : [])).slice(0, Math.max(0, limit))
+  const close = rows.filter((r) => !r.owed && r.issue?.state === 'OPEN').map((r) => ({ lead: label(r), number: r.issue!.number, status: r.status }))
+  const reopen = rows.filter((r) => r.owed && r.issue && r.issue.state !== 'OPEN').map((r) => ({ lead: label(r), number: r.issue!.number }))
+  const rewrite = rows.filter((r) => r.owed && r.issue && !r.adopted && r.issue.body !== r.body).map((r) => ({ lead: label(r), number: r.issue!.number, body: r.body }))
+  return { owed: leads.filter(owed).length, held: byMark.size, open, adopt, duplicate, close, reopen, rewrite, left: rows.filter((r) => r.owed && !r.issue).length - open.length, theorem: 'textbook_court_audits_repo' as const }
 }
 
 /** The gh command families a lead may run, and the commands refused whatever the family: GitHub is the memory, so tags, releases, issues,
@@ -192,11 +211,16 @@ export const ghCli: GhRun = (args) => { const r = (process.getBuiltinModule('nod
  *  held where its read finds it done. One step failing never stops the rest; the count of failed steps is what turns the run red. */
 export const runGithub = (gh: GhRun = ghCli, leads: readonly Lead[] = LEADS, limit = 100) => {
   gh(['label', 'create', 'lead', '--color', '5319e7', '--description', 'A lead the pipeline owes', '--force'])
-  const listed = gh(['issue', 'list', '--label', 'lead', '--state', 'all', '--limit', '5000', '--json', 'number,state,body'])
+  // every issue, read without --label: a label filter is a search, and GitHub answers a search with its first thousand only, so the
+  // leads past them read as having no issue and were opened again at every run; the lead ones are taken here by their labels
+  const listed = gh(['issue', 'list', '--state', 'all', '--limit', '1000000', '--json', 'number,state,body,labels'])
   if (!listed.ok) throw new Error(listed.out)
-  const feed = issueFeed(JSON.parse(listed.out) as HeldIssue[], leads, limit), ops = ghOperations(leads)
+  const all = JSON.parse(listed.out) as (HeldIssue & { labels?: { name: string }[] })[]
+  const feed = issueFeed(all.filter((i) => (i.labels ?? []).some((l) => l.name === 'lead')), leads, limit), ops = ghOperations(leads)
   const done = [
     ...feed.open.map((o) => ({ lead: o.lead, step: 'open', ...gh(['issue', 'create', '--title', o.title, '--body', o.body, '--label', 'lead']) })),
+    ...feed.adopt.map((a) => ({ lead: a.lead, step: 'adopt', ...gh(['issue', 'edit', String(a.number), '--title', a.title, '--body', a.body]) })),
+    ...feed.duplicate.map((d) => ({ lead: d.lead, step: 'duplicate', ...gh(['issue', 'close', String(d.number), '--duplicate-of', String(d.of)]) })),
     ...feed.rewrite.map((r) => ({ lead: r.lead, step: 'rewrite', ...gh(['issue', 'edit', String(r.number), '--body', r.body]) })),
     ...feed.reopen.map((r) => ({ lead: r.lead, step: 'reopen', ...gh(['issue', 'reopen', String(r.number)]) })),
     ...feed.close.map((c) => ({ lead: c.lead, step: 'close', ...gh(['issue', 'close', String(c.number), '--reason', c.status === 'served' ? 'completed' : 'not planned']) })),
