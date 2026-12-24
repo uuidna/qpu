@@ -152,3 +152,22 @@ test('a run\'s record names what it was given on its input by digest, so two run
   assert.deepEqual([a.entry.id === b.entry.id, a.entry.id === again.entry.id, (a.entry.body as { input?: string }).input?.length, 'input' in none.entry.body], [false, true, 64, false])
   assert.equal(none.entry.id, recordMachine({ ...run, input: null }).entry.id)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: land leaves no check on the head without a verdict and no push of its own without the gate it waits on. */
+test('land leaves no check on the head without a verdict and no push of its own without the gate it waits on', () => {
+  // the green step counts a check that is not success, skipped or neutral as pending, so a run GitHub holds for approval
+  // (conclusion action_required) keeps the count above zero for as long as it is held: it is unmeasured, not passed
+  assert.match(land, /conclusion != "success" and \.conclusion != "skipped" and \.conclusion != "neutral"/)
+  // so a held run is named in the run's own record, with the person who must approve it, and is never read as a pass
+  assert.match(land, /select\(\.conclusion == "action_required"\)/)
+  // and is never approved by the pipeline itself: approving is a person's act, and a pipeline that approves its own
+  // held runs decides for them (the deadlock this case is about is cured by saying so, not by taking that act over)
+  assert.ok(!/\/approve/.test(land))
+  // a push this workflow's token makes starts no push workflow, as this file's own header states, so the branch it
+  // updates gets the gate dispatched on it; otherwise land waits for a ci run that will never be created
+  assert.match(land, /gh pr update-branch "\$\{\{ steps\.pr\.outputs\.number \}\}"\n\s*gh workflow run ci\.yml --ref "\$HEAD_BRANCH"/)
+  // and the update it makes is not swallowed: a push that failed is not a branch that was updated
+  assert.ok(!/gh pr update-branch[^\n]*\|\| true/.test(land))
+  // a refusal to merge is recorded as a refusal, not left as the step's silent success
+  assert.match(land, /GITHUB_STEP_SUMMARY/)
+})
