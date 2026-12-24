@@ -343,6 +343,14 @@ theorem rusp_quality_verdicts (k : Nat) :
     Fintype.card (Fin 3 → Fin k) = k ^ 3 := by
   simp only [Fintype.card_fun, Fintype.card_fin]
 
+/-- The stages of an ISO deliverable as the open dataset writes them, a stage times one hundred: a deliverable is in
+force from 60.60, its publication, until 95.99, its withdrawal. So 60.60, 90.60, 90.92 and 90.93 are in force and 95.99
+is not, and the window is exact at both ends, 60.59 lying below it and 95.00 above. This is the window the register's
+own reader draws over the dataset, decided here rather than typed there. Decided; no Mathlib. -/
+theorem iso_stage_in_force :
+    ([6060, 9060, 9092, 9093, 9499].all fun s => decide (6060 ≤ s ∧ s < 9500)) = true ∧
+      ([6059, 9500, 9599].any fun s => decide (6060 ≤ s ∧ s < 9500)) = false := by decide
+
 /-- One standard the tree names. -/
 structure Standard where
   /-- the reference, as ISO writes it -/
