@@ -48,7 +48,8 @@ export const ISO_ENTROPY = {
 export const isoEntropyOf = (W: number) => {
   const microstates = W > 0 ? W : 1
   const S = microstates === 1 ? 0 : Math.log(microstates)
-  const verified = microstates >= 1 && (microstates === 1 ? S === 0 : S === Math.log(microstates))
+  // witnessed by what the logarithm does, not by restating the line that assigned it: ln is zero at one microstate and positive above it, and below one microstate the relation has nothing to say
+  const verified = microstates >= 1 && (microstates === 1 ? S === 0 : S > 0)
   return {
     ...ISO_ENTROPY,
     k: 1 as const,
@@ -234,25 +235,26 @@ export const isoConformance = (files: Readonly<Record<string, string>>) => {
   const citationManifests = manifests.filter(([p]) => /^(CITATION\.cff|\.zenodo\.json)$/.test(p))
   const field = (text: string, name: string) => new RegExp(`^\\| ${name} \\| ([^|]+) \\|$`, 'm').exec(text)?.[1]?.trim()
   const count = (text: string, re: RegExp) => [...text.matchAll(re)].length
-  const row = (standard: string, findings: string[]) => ({ standard, holds: findings.length === 0, findings })
+  // a rule that read no file has no witness, and no finding it could have made: it says `read: 0` and does not hold, rather than conforming on nothing
+  const row = (standard: string, findings: string[], read: number) => ({ standard, holds: read > 0 && findings.length === 0, read, findings })
   return [
-    row('ISO/IEC/IEEE 29119-3', tests.flatMap(([p, t]) => t.split('\n').flatMap((l, i, lines) => /^(void )?test\(/.test(l) && !/ISO\/IEC\/IEEE 29119-3 test case\. Identifier:/.test(lines[i - 1] ?? '') ? [`${p}:${i + 1}`] : []))),
+    row('ISO/IEC/IEEE 29119-3', tests.flatMap(([p, t]) => t.split('\n').flatMap((l, i, lines) => /^(void )?test\(/.test(l) && !/ISO\/IEC\/IEEE 29119-3 test case\. Identifier:/.test(lines[i - 1] ?? '') ? [`${p}:${i + 1}`] : [])), tests.length),
     row('ISO/IEC/IEEE 15289', [
       ...docs.flatMap(([p, t]) => ['standard', 'author', 'orcid', 'licence', 'conceptDoi', 'language'].filter((f) => !field(t, f)).map((f) => `${p}: ${f}`)),
       ...releaseDocs.flatMap(([p, t]) => ['identifier', 'version', 'issued'].filter((f) => !field(t, f)).map((f) => `${p}: ${f}`)),
-    ]),
+    ], docs.length + releaseDocs.length),
     row(ISO.iso8601, [
       ...releaseDocs.flatMap(([p, t]) => [field(t, 'issued') ?? ''].filter((d) => !ISO_8601_DATE.test(d)).map((d) => `${p}: ${d || 'no issue date'}`)),
       ...docs.flatMap(([p, t]) => [...t.matchAll(/(?<![0-9a-f/-])\d{1,4}[-/]\d{1,2}[-/]\d{1,4}(?![0-9a-f/-])/g)].map((m) => m[0]).filter((d) => !ISO_8601_DATE.test(d)).map((d) => `${p}: ${d}`)),
-    ]),
-    row(ISO.iso639_1, docs.flatMap(([p, t]) => { const l = field(t, 'language') ?? ''; return /^[a-z]{2}$/.test(l) && cldrNames('language', l) ? [] : [`${p}: ${l || 'no language'}`] })),
-    row(ISO.iso4217, docs.flatMap(([p, t]) => [...(count(t, /^\| coin \|/gm) === count(t, /^\| currency \|/gm) ? [] : [`${p}: coin without currency`]), ...[...t.matchAll(/^\| currency \| ([^|]+) \|$/gm)].map((m) => m[1]!.trim()).filter((c) => !/^[A-Z]{3}$/.test(c) || !cldrNames('currency', c)).map((c) => `${p}: ${c}`)])),
-    row('ISO/IEC 80000', docs.flatMap(([p, t]) => [...t.matchAll(new RegExp(`\\| (${Object.keys(ISO_80000_UNITS).join('|')}) \\|`, 'g'))].map((m) => `${p}: ${m[1]} unit`))),
-    row('ISO 27729', [...docs, ...manifests].flatMap(([p, t]) => { const ids = [...t.matchAll(ORCID_RE)].map((m) => m[1]!); return ids.length === 0 ? [`${p}: no orcid`] : ids.filter((id) => !orcidCheckValid(id)).map((id) => `${p}: ${id}`) })),
-    row('ISO/IEC 5962', [...docs, ...manifests].flatMap(([p, t]) => (/CC-BY-NC-ND-4\.0/i.test(t) ? [] : [`${p}: no spdx`]))),
-    row('ISO 690 / ISO 26324', [...docs, ...citationManifests].flatMap(([p, t]) => (/10\.5281\/zenodo\.22700098/.test(t) ? [] : [`${p}: no doi`]))),
-    row('ISO 56005', docs.flatMap(([p, t]) => (/ISO 56005/.test(t) && /128/.test(t) && new RegExp(`${LEAN_REGISTER}`).test(t) ? [] : [`${p}: no disclosure`]))),
-    row(ISO.iso9834_8, releaseDocs.flatMap(([p, t]) => (new RegExp(`${LEAN_REGISTER} qubits in 16 bytes`).test(t) && /65536/.test(t) && /106/.test(t) ? [] : [`${p}: no register`]))),
+    ], releaseDocs.length + docs.length),
+    row(ISO.iso639_1, docs.flatMap(([p, t]) => { const l = field(t, 'language') ?? ''; return /^[a-z]{2}$/.test(l) && cldrNames('language', l) ? [] : [`${p}: ${l || 'no language'}`] }), docs.length),
+    row(ISO.iso4217, docs.flatMap(([p, t]) => [...(count(t, /^\| coin \|/gm) === count(t, /^\| currency \|/gm) ? [] : [`${p}: coin without currency`]), ...[...t.matchAll(/^\| currency \| ([^|]+) \|$/gm)].map((m) => m[1]!.trim()).filter((c) => !/^[A-Z]{3}$/.test(c) || !cldrNames('currency', c)).map((c) => `${p}: ${c}`)]), docs.length),
+    row('ISO/IEC 80000', docs.flatMap(([p, t]) => [...t.matchAll(new RegExp(`\\| (${Object.keys(ISO_80000_UNITS).join('|')}) \\|`, 'g'))].map((m) => `${p}: ${m[1]} unit`)), docs.length),
+    row('ISO 27729', [...docs, ...manifests].flatMap(([p, t]) => { const ids = [...t.matchAll(ORCID_RE)].map((m) => m[1]!); return ids.length === 0 ? [`${p}: no orcid`] : ids.filter((id) => !orcidCheckValid(id)).map((id) => `${p}: ${id}`) }), docs.length + manifests.length),
+    row('ISO/IEC 5962', [...docs, ...manifests].flatMap(([p, t]) => (/CC-BY-NC-ND-4\.0/i.test(t) ? [] : [`${p}: no spdx`])), docs.length + manifests.length),
+    row('ISO 690 / ISO 26324', [...docs, ...citationManifests].flatMap(([p, t]) => (/10\.5281\/zenodo\.22700098/.test(t) ? [] : [`${p}: no doi`])), docs.length + citationManifests.length),
+    row('ISO 56005', docs.flatMap(([p, t]) => (/ISO 56005/.test(t) && /128/.test(t) && new RegExp(`${LEAN_REGISTER}`).test(t) ? [] : [`${p}: no disclosure`])), docs.length),
+    row(ISO.iso9834_8, releaseDocs.flatMap(([p, t]) => (new RegExp(`${LEAN_REGISTER} qubits in 16 bytes`).test(t) && /65536/.test(t) && /106/.test(t) ? [] : [`${p}: no register`])), releaseDocs.length),
   ]
 }
 
@@ -267,6 +269,7 @@ export const ISO_PRODUCERS = TABLES.ISO_PRODUCERS
 
 const isoKey = (dimension: string) => dimension.replace(/\s*\(.*$/, '').trim()
 const isoYear = (reference: string) => { const at = reference.lastIndexOf(':'); const digits = reference.slice(at + 1, at + 5); return /^\d{4}$/.test(digits) ? Number(digits) : 0 }
+// the stage window the dataset's own codes draw, decided by ``Iso.iso_stage_in_force``: in force from 60.60 until 95.99
 const isoCurrent = (stage: number) => stage >= 6060 && stage < 9500
 const fileOnPage = (text: string): string | null => {
   // every href read once, then the one naming the deliverables metadata file: no pattern scans a value twice
@@ -311,13 +314,30 @@ export const verifyIsoOnline = (answer?: { status?: number; text?: string }) => 
     if (!row || !isoCurrent(row.currentStage) || row.title.en.length === 0 || row.scope.en.length === 0) return null
     return { reference: row.reference, catalogue: row.id, stage: row.currentStage, date: row.publicationDate, title: row.title.en, definition: row.scope.en, current: true as const, url: `https://www.iso.org/standard/${row.id}.html` }
   }
-  const blank = (dimension: string) => ({ dimension, key: isoKey(dimension), verified: false, defined: false, current: false, successor: null as ReturnType<typeof successorFor>, reference: null as string | null, catalogue: null as number | null, stage: null as number | null, url: null as string | null, title: null as string | null, definition: null as string | null, date: null as string | null })
-  const waiting = (request: { id: 'iso-open-data'; method: 'GET'; url: string; accept: 'text/html' | 'application/x-ndjson' }) => ({ phase: 'requests' as const, source, dataset: 'iso_deliverables_metadata' as const, licence: 'ODC-By-1.0' as const, request, research, asked: asked.length, verified: 0, defined: 0, current: 0, holds: false, rows: asked.map(blank) })
+  type Hit = { reference: string; catalogue: number | null; stage: number; year: number; title: string; definition: string; date: string | null; supplement: boolean; defines: boolean }
+  // one row for every dimension, whether the dataset answered for it or not: each verdict is read off the hit, never written beside it
+  const rowOf = (dimension: string, hit: Hit | null) => {
+    const current = hit !== null && isoCurrent(hit.stage)
+    const successor = hit === null ? null : successorFor(dimension, current)
+    // the designation ISO holds in force: the row's own when the dataset holds that row in force, its successor's when it does not
+    const inForce = hit === null ? null : current ? hit.reference : successor === null ? null : successor.reference
+    return { dimension, key: isoKey(dimension), verified: hit !== null, defined: hit !== null && hit.defines, current, inForce, successor, reference: hit?.reference ?? null, catalogue: hit?.catalogue ?? null, stage: hit?.stage ?? null, url: hit === null || hit.catalogue === null ? null : `https://www.iso.org/standard/${hit.catalogue}.html`, title: hit === null ? null : hit.title || null, definition: hit === null ? null : hit.definition || null, date: hit?.date ?? null }
+  }
+  // one answer, counted from those rows: a phase that read nothing counts nothing and therefore holds nothing, rather than saying so
+  const answerOf = (phase: 'requests' | 'verified', request: { id: 'iso-open-data'; method: 'GET'; url: string; accept: 'text/html' | 'application/x-ndjson' }, rows: ReturnType<typeof rowOf>[]) => {
+    const verified = rows.filter((row) => row.verified).length
+    const defined = rows.filter((row) => row.defined).length
+    const current = rows.filter((row) => row.current).length
+    const inForce = rows.filter((row) => row.inForce !== null).length
+    // a dimension the dataset verified and holds in force by nothing is the register naming a designation ISO has withdrawn
+    const withdrawn = rows.filter((row) => row.verified && row.inForce === null).map((row) => row.dimension)
+    return { phase, source, dataset: 'iso_deliverables_metadata' as const, licence: 'ODC-By-1.0' as const, request, research, asked: asked.length, verified, defined, current, inForce, withdrawn, theorem: 'Iso.iso_stage_in_force' as const, holds: asked.length > 0 && verified === asked.length && defined === asked.length && withdrawn.length === 0, rows }
+  }
+  const waiting = (request: { id: 'iso-open-data'; method: 'GET'; url: string; accept: 'text/html' | 'application/x-ndjson' }) => answerOf('requests', request, asked.map((dimension) => rowOf(dimension, null)))
   if (!answer || answer.status !== 200 || typeof answer.text !== 'string' || answer.text.length === 0) return waiting(page)
   const file = fileOnPage(answer.text)
   if (file) return waiting({ id: 'iso-open-data', method: 'GET', url: file, accept: 'application/x-ndjson' })
   const request = page
-  type Hit = { reference: string; catalogue: number | null; stage: number; year: number; title: string; definition: string; date: string | null; supplement: boolean; defines: boolean }
   const rank = (row: Hit) => [isoCurrent(row.stage) ? 1 : 0, row.defines ? 1 : 0, row.supplement ? 0 : 1, row.year, row.stage] as const
   const found = new Map<string, Hit>()
   for (const line of answer.text.split('\n')) {
@@ -343,16 +363,7 @@ export const verifyIsoOnline = (answer?: { status?: number; text?: string }) => 
       if (higher) found.set(dimension, next)
     }
   }
-  const rows = asked.map((dimension) => {
-    const hit = found.get(dimension)
-    if (!hit) return blank(dimension)
-    const current = isoCurrent(hit.stage)
-    return { dimension, key: isoKey(dimension), verified: true, defined: hit.defines, current, successor: successorFor(dimension, current), reference: hit.reference, catalogue: hit.catalogue, stage: hit.stage, url: hit.catalogue === null ? null : `https://www.iso.org/standard/${hit.catalogue}.html`, title: hit.title || null, definition: hit.definition || null, date: hit.date }
-  })
-  const verified = rows.filter((row) => row.verified).length
-  const defined = rows.filter((row) => row.defined).length
-  const current = rows.filter((row) => row.current).length
-  return { phase: 'verified' as const, source, dataset: 'iso_deliverables_metadata' as const, licence: 'ODC-By-1.0' as const, request, research, asked: asked.length, verified, defined, current, holds: verified === asked.length && defined === asked.length, rows }
+  return answerOf('verified', request, asked.map((dimension) => rowOf(dimension, found.get(dimension) ?? null)))
 }
 
 const ISO_REF_RE = /ISO(?:\/(?:IEC|IEEE|TR|TS))*\s+\d+(?:-\d+)*(?::\d{4})?/g
