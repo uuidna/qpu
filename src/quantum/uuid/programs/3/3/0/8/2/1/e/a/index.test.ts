@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { NEXT_STEPS, planMachine, recordMachine } from './index.ts'
+import { NEXT_STEPS, evaluateMaximumSpeedupSeal, planMachine, recordMachine } from './index.ts'
 
 const DIR = '.github/workflows'
 const ACTIONS_DIR = '.github/actions'
@@ -170,4 +170,36 @@ test('land leaves no check on the head without a verdict and no push of its own 
   assert.ok(!/gh pr update-branch[^\n]*\|\| true/.test(land))
   // a refusal to merge is recorded as a refusal, not left as the step's silent success
   assert.match(land, /GITHUB_STEP_SUMMARY/)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the speedup seal reaches no verdict on a speedup nobody timed, lanes nobody counted or a residency nobody measured. */
+test('the speedup seal reaches no verdict on a speedup nobody timed, lanes nobody counted or a residency nobody measured', () => {
+  // a seal asked with nothing at all reads one core and one lane, where a gain of 1 is the whole maximum
+  const nothing = evaluateMaximumSpeedupSeal({})
+  assert.equal(nothing.speedupMeasured, false)
+  assert.equal(nothing.empiricalSpeedup, 1)
+  // lanes and cores without a clock: the gain is not the lane count, which no run established
+  const untimed = evaluateMaximumSpeedupSeal({ lanes: 8, cores: 8, stepCount: 16 })
+  assert.equal(untimed.empiricalSpeedup, 1)
+  assert.equal(untimed.speedupMeasured, false)
+  assert.equal(untimed.maximumSpeedupAchieved, false)
+  // lanes the caller did not name are the lanes the runner could reach, which it schedules: the seal says which it had
+  const unlaned = evaluateMaximumSpeedupSeal({ cores: 10, stepCount: 127, sumMs: 1957383, wallMs: 1700295 })
+  assert.equal(unlaned.lanesMeasured, false)
+  assert.equal(unlaned.lanes, 10)
+  assert.equal(unlaned.empiricalSpeedup, 1.15)
+  // a run that was timed on lanes it counted still seals, and says that residency was never measured
+  const timed = evaluateMaximumSpeedupSeal({ lanes: 8, cores: 8, stepCount: 16, sumMs: 8000, wallMs: 1200 })
+  assert.equal(timed.empiricalSpeedup, 6.67)
+  assert.equal(timed.lanesMeasured, true)
+  assert.equal(timed.speedupMeasured, true)
+  assert.equal(timed.maximumSpeedupAchieved, true)
+  assert.equal(timed.ramSpace.ramTelemetryProvided, false)
+  assert.equal(timed.ramSpace.ramResidentComplete, null)
+  // and residency measured is residency answered, in either direction
+  const resident = evaluateMaximumSpeedupSeal({ lanes: 8, cores: 8, stepCount: 16, sumMs: 8000, wallMs: 1200, availableRamBytes: 8 * 2 ** 30, totalRamBytes: 16 * 2 ** 30, swapBytes: 0, uuidSpaceBudgetBytes: 2 ** 24, uuidSpaceRamBytes: 4096, uuidSpaceEvictions: 0, catalogProductsTotal: 4, catalogProductsResident: 4, nonProductEntries: 0 })
+  assert.equal(resident.ramSpace.ramTelemetryProvided, true)
+  assert.equal(resident.ramSpace.ramResidentComplete, true)
+  const evicted = evaluateMaximumSpeedupSeal({ lanes: 8, cores: 8, stepCount: 16, sumMs: 8000, wallMs: 1200, availableRamBytes: 8 * 2 ** 30, totalRamBytes: 16 * 2 ** 30, swapBytes: 0, uuidSpaceBudgetBytes: 2 ** 24, uuidSpaceRamBytes: 4096, uuidSpaceEvictions: 3, catalogProductsTotal: 4, catalogProductsResident: 4, nonProductEntries: 0 })
+  assert.equal(evicted.ramSpace.ramResidentComplete, false)
 })
