@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { challenge, guardUpstream, program, programPlugin, quantumNeighbours, verifyRegisterAddresses } from './index.ts'
+import { challenge, guardUpstream, program, programPlugin, quantumNeighbours, receiptOf, verifyRegisterAddresses } from './index.ts'
 import { PROSE } from './5/9/e/4/9/1/a/4/index.ts'
-import { ISO } from './b/4/2/5/4/0/d/7/index.ts'
+import { ISO, ISO_STANDARDS } from './b/4/2/5/4/0/d/7/index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: challenge physics and laws under adversarial register pressure. */
 void test('challenge physics and laws under adversarial register pressure', () => {
@@ -113,4 +113,35 @@ void test('enabled: false leaves the incoming config untouched', () => {
   assert.notEqual(next, incoming)
   assert.equal(next.collections?.[0], incoming.collections[0])
   assert.equal(next.collections?.length, 1)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a receipt names the standard it claims and whether a theorem witnesses it, so a process that is not quantum says what is missing. */
+void test('a receipt names the standard it claims and whether a theorem witnesses it, so a process that is not quantum says what is missing', () => {
+  const body = { amount: 1 }
+  // a receipt that claims no standard says so rather than staying silent: an unstated claim is never read as a met one
+  const bare = receiptOf('x402', body)
+  assert.equal(bare.standard, null)
+  assert.equal(bare.conforms, null, 'nothing decided it, so it is neither met nor refuted (legal_only_the_proven_is_admitted)')
+
+  // a claimed standard the register witnesses reports the witnessing theorem: the kernel decided it, this door never asserts it
+  const witnessed = ISO_STANDARDS.find((s) => s.witness !== null)
+  assert.ok(witnessed, 'the register holds at least one witnessed standard')
+  const met = receiptOf('x402', body, witnessed.reference)
+  assert.equal(met.standard, witnessed.reference)
+  assert.equal(met.witness, witnessed.witness)
+  assert.equal(met.conforms, true)
+
+  // a standard the register holds with no witness is reported unmet and names the absence: this is what makes a process visibly not quantum
+  const unwitnessed = ISO_STANDARDS.find((s) => s.witness === null)
+  if (unwitnessed !== undefined) {
+    const unmet = receiptOf('x402', body, unwitnessed.reference)
+    assert.equal(unmet.witness, null)
+    assert.equal(unmet.conforms, false, 'a standard the tree fixes no fact for is not met, and the receipt says which')
+  }
+
+  // naming a standard the register does not hold decides nothing: an unknown claim stays undecided, never met
+  assert.equal(receiptOf('x402', body, 'ISO 00000').conforms, null)
+
+  // the claim never changes the address: the seal is of the body, so claiming a standard cannot re-seal what was sealed
+  assert.equal(met.address, bare.address)
 })

@@ -4,6 +4,7 @@
 // Every program installs, configures and uses all nine official Payload plugins. Disorder elsewhere raises entropy; the program path drives it to zero.
 // Neighbours are handled via quantum: six program-space steps (g1± g2± g3±), handle and tail kept — not listed by hand in each index.
 import { PROSE, proseFill } from './5/9/e/4/9/1/a/4/index.ts'
+import { ISO_STANDARDS } from './b/4/2/5/4/0/d/7/index.ts'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { exists, place, write } from './1/0/e/5/8/3/1/8/index.ts'
@@ -305,9 +306,15 @@ export const quantumNeighbours = (handle: string) => {
  */
 /** A certified result as a quantum receipt: its kind and canonical text addressed by uuid, the address's first eight hex digits
  *  a program placed in the tree, the receipt sealed when that program is indexed and the address is a valid UUID. */
-export const receiptOf = (kind: string, body: unknown) => {
+export const receiptOf = (kind: string, body: unknown, standard?: string) => {
   const address = uuid(`${kind};${canonicalText(body)}`), handle = handleOf(address), placed = program(handle)
-  return { kind, address, handle, path: placed.path, sealed: placed.indexed && seal(address).valid }
+  // the claimed standard is looked up in the register Lean generates, never stated here: a claim nobody decided is answered
+  // undecided, never met (legal_only_the_proven_is_admitted), and the claim never enters the address, so it cannot re-seal the body
+  const held = standard === undefined ? undefined : ISO_STANDARDS.find((s) => s.reference === standard)
+  return {
+    kind, address, handle, path: placed.path, sealed: placed.indexed && seal(address).valid,
+    standard: held?.reference ?? null, witness: held?.witness ?? null, conforms: held === undefined ? null : held.witness !== null,
+  }
 }
 
 export const program = (handle: string) => {

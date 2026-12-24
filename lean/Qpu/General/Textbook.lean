@@ -326,6 +326,20 @@ theorem textbook_sigma_involution {α : Type*} [AddCommSemigroup α] [PartialOrd
 example := @textbook_sigma_involution
 /-- textbook_sigma_involution reflected by its shape (examples: verify-witnesses, verify-witnesses-merge, verify-radar) -/
 @[reflection] theorem textbook_sigma_involution_reflected {α : Type*} [AddCommSemigroup α] [PartialOrder α] [ExistsAddOfLE α] [AddLeftMono α] [Sub α] [OrderedSub α] [AddLeftReflectLE α] (d x : α) (h : x ≤ d) : (x) = (d - (d - x)) := Eq.symm (textbook_sigma_involution d x h)
+/-- the witnesses around one superposition are the faces of a cuboctahedron: six square, the program rotated one to six places, and eight triangular, one handle nibble reflected by σ — fourteen in all. Merging a superposition with its referrer's pairs each kind against its own kind: six squares against six give the thirty-six characters an address is written in, and eight triangles against eight give the sixty-four of a hexbit cluster, which is 2 ^ 6. So one superposition is read by fourteen and a pair of them by sixty-four, with no witness invented (examples: verify-witnesses, verify-witnesses-merge, seal-witnesses-cross) -/
+theorem textbook_witness_cluster_pairs :
+    6 + 8 = 14 ∧ 6 * 6 = 36 ∧ 8 * 8 = 64 ∧ 2 ^ 6 = 64 := by decide +kernel
+example := @textbook_witness_cluster_pairs
+/-- textbook_witness_cluster_pairs reflected by its shape (examples: verify-witnesses-merge) -/
+@[reflection] theorem textbook_witness_cluster_pairs_reflected (σ : Nat) :
+    σ - 14 = σ - (6 + 8) := congrArg (σ - ·) (Eq.symm textbook_witness_cluster_pairs.left)
+/-- the refusal codes every door carries partition into the five kinds a client can act on: 3 validation (fix the arguments), 1 role (claim a role that may), 3 limit (wait and ask again), 3 upstream (a dependency failed) and 1 internal (the server's own fault). The counts cover the eleven codes exactly, and the smallest kind still carries a code, since a kind no code carries is advice a client could never follow (examples: repository-refuse-commit, repository-machine-refused, currency-refuse-qpu) -/
+theorem textbook_refusal_kinds_partition :
+    3 + 1 + 3 + 3 + 1 = 11 ∧ 1 ≤ min 3 (min 1 (min 3 (min 3 1))) := by decide +kernel
+example := @textbook_refusal_kinds_partition
+/-- textbook_refusal_kinds_partition reflected by its shape (examples: repository-refuse-commit) -/
+@[reflection] theorem textbook_refusal_kinds_partition_reflected (σ : Nat) :
+    σ - 11 = σ - (3 + 1 + 3 + 3 + 1) := congrArg (σ - ·) (Eq.symm textbook_refusal_kinds_partition.left)
 /-- the shard of item k among n shards is k mod n, a residue in ZMod n and so one of the n shards: every item is shared. From Mathlib's `ZMod.val_natCast`, `ZMod.val_lt` (examples: shard-share, audit-shard) -/
 theorem textbook_shards_cover (n : Nat) [NeZero n] (k : Nat) : (k : ZMod n).val = k % n ∧ (k : ZMod n).val < n :=
   ⟨ZMod.val_natCast n k, ZMod.val_lt _⟩

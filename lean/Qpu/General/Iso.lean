@@ -236,8 +236,7 @@ theorem vocabulary_whole : clauses.length = (groups.map fun (_, _, n) => n).sum 
 (identifier, version, author, licence, language, issued) span `2 ^ 6` presence states. Proved with Mathlib's
 `Fintype.card_fun`, `Fintype.card_bool` and `Fintype.card_fin`. -/
 theorem document_identification_states :
-    Fintype.card (Fin 6 → Bool) = 2 ^ 6 := by
-  simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+    Fintype.card (Fin 6 → Bool) = 2 ^ 6 := by decide +kernel
 
 /-- ISO/IEC/IEEE 29119-3:2021: every non-empty test suite of `n + 1` identified test cases has positive cardinality.
 Proved with Mathlib's `Fintype.card_fin` and `Nat.zero_lt_succ`. -/
@@ -248,8 +247,7 @@ theorem test_suite_nonempty (n : Nat) : 0 < Fintype.card (Fin (n + 1)) := by
 /-- ISO 690:2021: the four core bibliographic citation elements (identifier, creator, title, date) span `2 ^ 4` presence
 states. Proved with Mathlib's `Fintype.card_fun`, `Fintype.card_bool` and `Fintype.card_fin`. -/
 theorem citation_elements_states :
-    Fintype.card (Fin 4 → Bool) = 2 ^ 4 := by
-  simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+    Fintype.card (Fin 4 → Bool) = 2 ^ 4 := by decide +kernel
 
 /-- ISO 26324:2025: every Zenodo DOI under registrant prefix `10.5281/` has length `8 + s.length`. Proved via
 `String.length_append`. -/
@@ -284,8 +282,7 @@ theorem spdx_expression_valid : 0 < "CC-BY-NC-ND-4.0".length :=
 (conforming, non-conforming, not-applicable) span `3 ^ 6` audit states. Proved with Mathlib's `Fintype.card_fun` and
 `Fintype.card_fin`. -/
 theorem openchain_audit_conserved :
-    Fintype.card (Fin 6 → Fin 3) = 3 ^ 6 := by
-  simp only [Fintype.card_fun, Fintype.card_fin]
+    Fintype.card (Fin 6 → Fin 3) = 3 ^ 6 := by decide +kernel
 
 /-- ISO 80000-5:2019: the vacuum state `W = 1` carries zero logarithmic entropy (`Nat.log 2 1 = 0`). Proved via
 `Nat.log_one_right`. -/

@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1930 |
+| products | 1934 |
 | standards | 40 (39 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1930 products, 1930/1930 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1934 products, 1934/1934 under a declared claim context (0 without context), with 1123 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 40 standards, 39 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -12673,6 +12673,22 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_reflectio
 ∀ s ≤ 10, 10 = s + (10 - s)
 ```
 
+### `textbook_refusal_kinds_partition`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_refusal_kinds_partition" (Qpu.General.Textbook). Variants: repository-refuse-commit, repository-machine-refused, currency-refuse-qpu.
+
+```lean
+3 + 1 + 3 + 3 + 1 = 11 ∧ 1 ≤ min 3 (min 1 (min 3 (min 3 1)))
+```
+
+### `textbook_refusal_kinds_partition_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_refusal_kinds_partition_reflected" (Qpu.General.Textbook). Variants: repository-refuse-commit.
+
+```lean
+∀ (σ : ℕ), σ - 11 = σ - (3 + 1 + 3 + 3 + 1)
+```
+
 ### `textbook_refuse_is_refuse`
 
 Claimed by Tsvetan Rouschev under the declared product claim "textbook_refuse_is_refuse" (Qpu.General.Textbook). Variants: algorithm-shor-odd-order.
@@ -14229,6 +14245,22 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_witness_c
 
 ```lean
 ∀ (k σ : ℕ), σ - (2 * k + 2) = σ - 2 * (k + 1) ∧ σ - (2 * k - 2) = σ - 2 * (k - 1)
+```
+
+### `textbook_witness_cluster_pairs`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_witness_cluster_pairs" (Qpu.General.Textbook). Variants: verify-witnesses, verify-witnesses-merge, seal-witnesses-cross.
+
+```lean
+6 + 8 = 14 ∧ 6 * 6 = 36 ∧ 8 * 8 = 64 ∧ 2 ^ 6 = 64
+```
+
+### `textbook_witness_cluster_pairs_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_witness_cluster_pairs_reflected" (Qpu.General.Textbook). Variants: verify-witnesses-merge.
+
+```lean
+∀ (σ : ℕ), σ - 14 = σ - (6 + 8)
 ```
 
 ### `textbook_witness_gates_decode`
