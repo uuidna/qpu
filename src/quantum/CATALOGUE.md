@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1930 |
+| products | 1931 |
 | standards | 40 (39 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1930 products, 1930/1930 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1931 products, 1931/1931 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 40 standards, 39 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -2346,6 +2346,15 @@ Claimed by Tsvetan Rouschev under the declared standard claim "fold_128_bit_into
 ```lean
 Fintype.card (Fin 16 → Fin 10) = 10 ^ 16 ∧
   (12 - List.foldl (fun acc d => (acc + d) * 2) 0 [0, 0, 0, 9, 0, 0, 0, 0, 7, 3, 1, 2, 9, 7, 7] % 11) % 11 = 8
+```
+
+### `Iso.iso_stage_in_force`
+
+Claimed by Tsvetan Rouschev under the declared standard claim "Iso.iso_stage_in_force" (Qpu.General.Iso).
+
+```lean
+([6060, 9060, 9092, 9093, 9499].all fun s => decide (6060 ≤ s ∧ s < 9500)) = true ∧
+  ([6059, 9500, 9599].any fun s => decide (6060 ≤ s ∧ s < 9500)) = false
 ```
 
 ### `Iso.language_codes`
