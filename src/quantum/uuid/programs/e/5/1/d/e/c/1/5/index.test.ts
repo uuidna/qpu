@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
+import { THEOREMS, THEOREM_MODULES } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { RECEIPT, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { GOAL_STEP_FAMILIES, block, canonicalText, goalDiscoveryFor, openGraphMediaUrl, stream, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { NEXT_STEPS, nextWaves } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
@@ -2551,7 +2551,7 @@ test('Full-theorem security scanning utilizes all 1,785 kernel-proven theorems a
   assert.equal(scan.counts.utilizedTheorems, THEOREMS.length)
   assert.equal(scan.counts.unutilizedTheorems, 0)
   assert.equal(scan.counts.coveragePercent, 100)
-  assert.equal(scan.counts.modulesCovered, 79)
+  assert.equal(scan.counts.modulesCovered, THEOREM_MODULES)
   assert.equal(scan.counts.domainsCovered, 8)
   assert.equal(scan.counts.sorryTheorems, 0)
   assert.equal(scan.counts.untrustedAxiomTheorems, 0)
@@ -2622,7 +2622,7 @@ test('Full-theorem security scanning utilizes all 1,785 kernel-proven theorems a
   assert.equal(readmeTodo.totals.withoutExamples, 0)
   assert.equal(readmeTodo.totals.withExamples + readmeTodo.totals.withoutExamples, THEOREMS.length)
   assert.equal(readmeTodo.counts.namespaces, 6)
-  assert.equal(readmeTodo.counts.modules, 79)
+  assert.equal(readmeTodo.counts.modules, THEOREM_MODULES)
   assert.equal(readmeTodo.payloadValidation.violations, 0)
   assert.equal(readmeTodo.remainingGaps.mode, 'kernel-derived')
   assert.equal(readmeTodo.remainingGaps.verifiedWithoutExamples, 0)

@@ -3374,6 +3374,8 @@ const SENTENCES = {
   quantumUuidIndex_cost5: "one modular power for the seal, one fold for the content and for each neighbour content handed",
   quantumUuidIndex_note13: "σ_15 on nibbles has no fixed point; the pair is two states held at once",
   quantumUuidIndex_postulate8: "hexbit is the next dimension of qubit: hexbit qubits sit on each of the 32 hex digits. The version nibble and the two gateway bits (variant) are not free. hexbit + 2 gateway bits teleport any hexbit faster than light — the program index arrives in one step and the combination space is not walked.",
+  quantumUuidIndex_registerNotTheKernels: "the register is not the kernel's: digits ⟦0⟧ against the groups' ⟦1⟧, ⟦2⟧ * ⟦3⟧ - ⟦4⟧ - ⟦5⟧ = ⟦6⟧ against the stated ⟦7⟧, Qpu.Verify.Uuid.free_is_122 ⟦8⟧",
+  quantumUuidIndex_registerUnstated: "the register gate found no register equation in textbook_coin_lean_sot",
   quantumUuidIndex_s1: "a handle is 8 hex, a program ten nibbles 0..15, a tail 12 hex",
   quantumUuidIndex_s10: "each digit is a serial on the chain. it names all six neighbours. each signal debits that serial and credits the chain one coin at no currency, and the journal nets to zero.",
   quantumUuidIndex_s11: "the chain did not balance",

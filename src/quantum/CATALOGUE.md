@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1931 |
+| products | 1932 |
 | standards | 40 (39 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1931 products, 1931/1931 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1932 products, 1932/1932 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 40 standards, 39 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -2080,6 +2080,17 @@ Claimed by Tsvetan Rouschev under the declared product claim "Config.retire_keep
 ```lean
 ∀ (uncommitted : ℕ) (onBranch pushing : Bool),
   (uncommitted == 0 && onBranch && !pushing) = true ↔ uncommitted = 0 ∧ onBranch = true ∧ pushing = false
+```
+
+## Qpu.General.Cordis
+
+### `cordis`
+
+Claimed by Tsvetan Rouschev under the declared product claim "cordis" (Qpu.General.Cordis).
+
+```lean
+148527276 = 38637598 * 3 + 32614482 ∧
+  148527276 + 38637598 = 187164874 ∧ 38637598 < 148527276 ∧ 148 - 2 = 146 ∧ 2 + 1 = 3
 ```
 
 ## Qpu.General.Cross

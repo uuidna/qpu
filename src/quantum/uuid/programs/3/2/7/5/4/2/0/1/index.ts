@@ -8,7 +8,7 @@
 // as a client MCP tool over /api/mcp or /api/computations. Pure: nothing is fetched and nothing is stored.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { MCP_APPS } from '../../../../../../../../c/d/6/5/1/d/5/8/index.ts'
-import { GENERATED_LEMMAS, HANDLE_OF_THEOREM, KERNEL_THEOREMS, SORRIED, THEOREMS, THEOREM_BY_HANDLE, THEOREM_HANDLES, UNIQUE_THEOREMS } from '../../../../../../../f/0/e/7/a/6/f/index.ts'
+import { GENERATED_LEMMAS, HANDLE_OF_THEOREM, KERNEL_THEOREMS, SORRIED, THEOREMS, THEOREM_BY_HANDLE, THEOREM_HANDLES, THEOREM_MODULES, UNIQUE_THEOREMS } from '../../../../../../../f/0/e/7/a/6/f/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../4/7/e/0/c/e/0/index.ts'
 import { checkWitnesses, mergeWitnesses, superpositionWalk, witnessMove } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { observePresentNext } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
@@ -1497,7 +1497,16 @@ export const evaluate1000BitLogicGate = (opts: {
   const newEra1001 = 7n * 11n * 13n === 1001n
   const thousandBitSolvedWitness = verifySolved1000BitWitness()
   const fourteenReflectionsExact = Boolean(wc.exact && wc.faces === 14)
-  const uuid122QubitSealed = Boolean(seal(targetUuid).valid && opts.cnsaSha384.length === 96)
+  // strict per-UUID register: the seal, the register the kernel decided, its own arithmetic recomputed from the digits the register carries, and a
+  // CNSA SHA-384 digest that is hex and not merely 96 characters long. The violation this raises names the register, so it decides the register.
+  const uuidRegister = hexbitRegister()
+  const uuid122QubitSealed = Boolean(
+    seal(targetUuid).valid
+    && uuidRegister.effective === LEAN_REGISTER
+    && uuidRegister.hex === uuidRegister.digits * uuidRegister.hexbit
+    && uuidRegister.hex - uuidRegister.version - uuidRegister.variant === LEAN_REGISTER
+    && /^[0-9a-f]{96}$/.test(opts.cnsaSha384),
+  )
   const modeValid = mode === '1000bit-only'
 
   const violations: string[] = []
@@ -23861,7 +23870,7 @@ export const catalogReadmeTodo = (opts: {
     holds: Boolean(
       data.totals.theorems === THEOREMS.length
       && data.namespaces.length === 6
-      && data.modules.length === 79
+      && data.modules.length === THEOREM_MODULES
       && variantErrors.length === 0,
     ),
     theorems: ['textbook_court_audits_repo', 'Iso.ip_disclosure_complete', 'textbook_expressions_evaluate'] as const,
@@ -30383,7 +30392,7 @@ export const runProductAuditSuites = (opts: { suite?: string; suites?: readonly 
       }
       case 'readme-todo': {
         const rt = catalogReadmeTodo({ origin, currency: cur, commercial: comm })
-        return { passed: rt.holds && rt.counts.modules === 79 && rt.totals.unsearched === 0, checks: rt.counts.modules, evidence: `unsearched=${rt.totals.unsearched}` }
+        return { passed: rt.holds && rt.counts.modules === THEOREM_MODULES && rt.totals.unsearched === 0, checks: rt.counts.modules, evidence: `unsearched=${rt.totals.unsearched}` }
       }
       case 'combined-goal': {
         const cg = combineGoals({ origin, currency: cur, commercial: comm })
