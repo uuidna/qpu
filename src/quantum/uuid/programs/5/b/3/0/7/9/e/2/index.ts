@@ -760,7 +760,7 @@ export const LEAK_PATTERNS: readonly { kind: string; re: RegExp; remedy: string 
   { kind: 'token', re: /\b(?:ghp|gho|ghs|ghu|github_pat)_[A-Za-z0-9_]{20,}|\bnpm_[A-Za-z0-9]{30,}|\bsk-ant-[A-Za-z0-9_-]{10,}|\bAKIA[0-9A-Z]{16}\b|\bAIza[0-9A-Za-z_-]{35}\b/g, remedy: PROSE.quantumProcessingAudit_remedy60 },
   { kind: 'jwt', re: /(?<![A-Za-z0-9_])eyJ(?:[A-Za-z0-9_]|-(?!eyJ)){10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g, remedy: PROSE.quantumProcessingAudit_remedy61 },
   { kind: 'private-key', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/g, remedy: PROSE.quantumProcessingAudit_remedy62 },
-  { kind: 'local-path', re: /\/Users\/[A-Za-z0-9._-]+|\/home\/[a-z][a-z0-9_-]+(?=\/)|[A-Z]:\\Users\\[A-Za-z0-9._-]+|\/private\/(?:tmp|var)\/[^\s'"`)]+|\/var\/folders\/[^\s'"`)]+|-Users-[A-Za-z0-9._]+-/g, remedy: PROSE.quantumProcessingAudit_remedy63 },
+  { kind: 'local-path', re: /(?<![A-Za-z0-9.-])\/Users\/[A-Za-z0-9._-]+|(?<![A-Za-z0-9.-])\/home\/[a-z][a-z0-9_-]+(?=\/)|[A-Z]:\\Users\\[A-Za-z0-9._-]+|\/private\/(?:tmp|var)\/[^\s'"`)]+|\/var\/folders\/[^\s'"`)]+|-Users-[A-Za-z0-9._]+-/g, remedy: PROSE.quantumProcessingAudit_remedy63 },
   { kind: 'private-ip', re: /\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b/g, remedy: PROSE.quantumProcessingAudit_remedy64 },
   { kind: 'python', re: /(?:^|[\s'"`(=:])(?:python(?:2|3)?|pip3?)\s+(?:-[A-Za-z]|install\b|[\w./-]+\.pyw?\b)|#!.*\bpython|(?:^|[\s'"`=:(])([\w./\\-]+\.pyw?)\b/gi, remedy: PYTHON_REMEDY },
 ]
