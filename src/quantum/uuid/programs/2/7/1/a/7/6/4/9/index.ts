@@ -599,9 +599,22 @@ const layQubits = (address: string, hexbit: number) => {
 // the parts of a UUID, every offset read from the groups Lean states (UUID_GROUPS): the handle is the first group, the tail the last, and the middle
 // between them holds the version at the start of the third group and the variant at the start of the fourth
 const [HANDLE_DIGITS, SECOND, THIRD] = UUID_GROUPS, TAIL_DIGITS = UUID_GROUPS[UUID_GROUPS.length - 1]!, UUID_DIGITS = UUID_GROUPS.reduce((n, g) => n + g, 0)
-/** The register as the kernel decided it: the value textbook_coin_lean_sot states for 32 × 4 − 4 − 2, read from the theorem's own statement, so no
- *  program types it. */
-export const LEAN_REGISTER = Number(/= (\d+)/.exec(THEOREMS.find((t) => t.key === 'textbook_coin_lean_sot')?.statement ?? '')?.[1] ?? Number.NaN)
+/** The register as the kernel decided it, gated strictly: textbook_coin_lean_sot states the whole equation for one UUID and
+ *  Qpu.Verify.Uuid.free_is_122 states its value a second way, so the gate recomputes the equation from the digits Lean's own groups carry and
+ *  refuses unless both witnesses and the arithmetic agree. No program types the register, and none runs on a register that is not the kernel's. */
+const statedRegister = (key: string): number =>
+  Number(/= (\d+)/.exec(THEOREMS.find((t) => t.key === key)?.statement ?? '')?.[1] ?? Number.NaN)
+export const LEAN_REGISTER: number = ((): number => {
+  const equation = /(\d+) \* (\d+) - (\d+) - (\d+) = (\d+)/.exec(THEOREMS.find((t) => t.key === 'textbook_coin_lean_sot')?.statement ?? '')
+  if (equation === null) throw new Error(PROSE.quantumUuidIndex_registerUnstated)
+  const [digits, perDigit, version, variant, stated] = equation.slice(1, 6).map(Number) as [number, number, number, number, number]
+  const recomputed = digits * perDigit - version - variant
+  const second = statedRegister('Qpu.Verify.Uuid.free_is_122')
+  if (!(Number.isSafeInteger(stated) && stated > 0 && digits === UUID_DIGITS && recomputed === stated && second === stated)) {
+    throw new Error(proseFill(PROSE.quantumUuidIndex_registerNotTheKernels, digits, UUID_DIGITS, digits, perDigit, version, variant, recomputed, stated, second))
+  }
+  return stated
+})()
 /** Measure real Shannon information of `carried` bound to `uuid(carried)` into the 122-qubit register without falling back to unmeasured slot counts. */
 export const fullRegisterCapacity = (carried: string) => {
   const address = uuid(carried)

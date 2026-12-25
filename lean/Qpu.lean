@@ -6,6 +6,7 @@ import Qpu.Physics.Teleportation
 import Qpu.Processing.Annealing
 import Qpu.Processing.Anyon
 import Qpu.General.Cern
+import Qpu.General.Cordis
 import Qpu.Processing.Clifford
 import Qpu.Communication.Coil
 import Qpu.General.Combinatorics

@@ -92,6 +92,9 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 2
+          # the citation record states the release date as the tag v<version> carries it, so a checkout without tags writes a record
+          # with no date and refuses the committed one: the job reads a tag, so the job fetches tags
+          fetch-tags: true
       - name: Install elan
         uses: ./.github/actions/elan
       - name: Cache elan toolchains

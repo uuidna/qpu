@@ -30,4 +30,7 @@ def quantumUuidIndex_s23 : String := "the presentation overlays did not hold as 
 def quantumUuidIndex_s24 : String := " beforeDelete afterDelete afterOperation afterError beforeLogin afterLogin afterLogout me afterMe refresh afterRefresh afterForgotPassword"
 
 
+def quantumUuidIndex_registerUnstated : String := "the register gate found no register equation in textbook_coin_lean_sot"
+def quantumUuidIndex_registerNotTheKernels : String := "the register is not the kernel's: digits ⟦0⟧ against the groups' ⟦1⟧, ⟦2⟧ * ⟦3⟧ - ⟦4⟧ - ⟦5⟧ = ⟦6⟧ against the stated ⟦7⟧, Qpu.Verify.Uuid.free_is_122 ⟦8⟧"
+
 end Prose
