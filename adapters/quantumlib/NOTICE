@@ -1,3 +1,5 @@
 Copyright 2026 Tsvetan Rouschev. These adapters are licensed under the Apache License, Version 2.0. They only pass
 parameters to the qpu service. The service at qpu.uuidna.com, its source, and everything it returns are licensed
-CC-BY-NC-ND-4.0; calling the service means accepting that licence.
+CC-BY-NC-ND-4.0 plus a commercial licence for partners (https://psg.bg/shop); calling the service means accepting
+that licence. Upstream Google Quantum AI (quantumlib) projects remain under the Apache License, Version 2.0; see
+THIRD_PARTY_NOTICES.md in ceccec/psg for the third-party notice boundary.

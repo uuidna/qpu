@@ -6,16 +6,20 @@ With `sse=True` the reply is framed as an event stream, after one event for each
 from __future__ import annotations
 
 import json
+import socket
 import socketserver
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Optional
 
 DEFAULT_REPLY = {"content": [{"type": "text", "text": "{}"}], "structuredContent": {"ok": True}}
 
 
-class _Server(HTTPServer):
-    """An HTTPServer that binds without the reverse name lookup HTTPServer makes; a loopback stub needs no name."""
+class _Server(ThreadingHTTPServer):
+    """A ThreadingHTTPServer that binds without the reverse name lookup HTTPServer makes; a loopback stub needs no name."""
+
+    daemon_threads = True
+    allow_reuse_address = True
 
     def server_bind(self):
         socketserver.TCPServer.server_bind(self)
@@ -42,17 +46,36 @@ class Stub:
         self.requests: list = []
         self.bodies: list = []
         self.headers: list = []
+        self.connections: int = 0
+        self._lock = threading.Lock()
         stub = self
 
         class Handler(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def setup(self):
+                super().setup()
+                self.request.settimeout(5.0)
+                with stub._lock:
+                    stub.connections += 1
+
+            def handle(self):
+                try:
+                    super().handle()
+                except (socket.timeout, TimeoutError, ConnectionResetError, BrokenPipeError):
+                    pass
+
             def do_POST(self):
                 raw = self.rfile.read(int(self.headers.get("content-length", "0"))).decode("utf-8")
-                stub.bodies.append(raw)
                 try:
-                    stub.requests.append(json.loads(raw))
+                    parsed = json.loads(raw)
                 except ValueError:
-                    stub.requests.append(None)
-                stub.headers.append({key.lower(): value for key, value in self.headers.items()})
+                    parsed = None
+                hdrs = {key.lower(): value for key, value in self.headers.items()}
+                with stub._lock:
+                    stub.bodies.append(raw)
+                    stub.requests.append(parsed)
+                    stub.headers.append(hdrs)
                 envelope = {"jsonrpc": "2.0", "id": 1}
                 if stub.rpc_error is not None:
                     envelope["error"] = stub.rpc_error
