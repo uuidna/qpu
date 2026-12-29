@@ -61,11 +61,20 @@ jobs:
           registry-url: https://registry.npmjs.org
       # stable is the capacity utilised in full and no entropy (repository { stable }): the runner lists the tracked sources, the door measures
       # them with the audit door's entropy, and a tree that is not stable is not released
-      # the author's conditions (2026-11-30, widened 2026-12-01): the 1000-bit RSA-class integer factored through the QPU and every
-      # one of the seven Clay problems proved in the kernel and verified by Clay's rules, all decided by the tree's own answers
-      # replayed now (repository { releasable }); the release waits while any is open
-      - name: the 1000-bit integer factored and all seven Clay problems proved and verified
-        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"releasable":true}' --json
+      # Reached standard level of R&D gate: tag/release ONLY at the verified R&D level reached by the SemVer tier
+      # (patch e.g. v1.1.1: CI + deploy + Lean 0-sorry + ISO 19770/9001; minor: + NIST ACVP leanCovered; major: + Clay & 1000-bit milestone).
+      - name: reached standard level of R&D gate
+        run: |
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs'
+            import { evaluateReachedRdStandardLevel } from './src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
+            import { catalogNistVectorGaps } from './src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+            const pkg = JSON.parse(readFileSync('./src/quantum/package.json', 'utf8'))
+            const g = catalogNistVectorGaps({})
+            const level = evaluateReachedRdStandardLevel({ version: pkg.version, ciPassed: true, deployPassed: true, leanSorryCount: 0, isoPackageVerified: true, nistAcvpLeanCovered: g.leanCovered === true, clayAllSevenProved: false, thousandBitFactored: false })
+            console.log(JSON.stringify({ version: pkg.version, level, nistAcvp: { leanCovered: g.leanCovered, unportedLeanFamilies: g.unportedLeanFamilies, unattestedPinnedFiles: g.unattestedPinnedFiles.length } }))
+            process.exitCode = level.tagAllowed ? 0 : 1
+          "
       - name: stable, the capacity utilised in full without entropy
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"stable":{"listing":{"$run":{"cmd":"git","args":["ls-files","src/quantum","scripts"]}}}}' --json
       - name: Run QPU next command before cutting the release

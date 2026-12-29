@@ -46,6 +46,40 @@ export const resolveReleaseVersion = (pkgVersion: string, known: readonly unknow
   return { tag, version: clean, highest, minimumNext, ahead, bump }
 }
 
+/**
+ * Reached Standard Level of R&D Tagging Gate:
+ * - patch (e.g. v1.1.1): CI green + live deploy verified + Lean 0-sorry + ISO/IEC 19770 & ISO 9001 package complete.
+ * - minor (e.g. v1.2.0): patch level + 100% NIST ACVP Lean vector coverage.
+ * - major (e.g. v2.0.0): minor level + all 7 Clay Millennium Problems proved & 1000-bit RSA factoring complete.
+ */
+export const evaluateReachedRdStandardLevel = (input: {
+  readonly version: string
+  readonly ciPassed: boolean
+  readonly deployPassed: boolean
+  readonly leanSorryCount: number
+  readonly isoPackageVerified: boolean
+  readonly nistAcvpLeanCovered: boolean
+  readonly clayAllSevenProved: boolean
+  readonly thousandBitFactored: boolean
+}) => {
+  const parsed = parse(input.version)
+  const tier: 'patch' | 'minor' | 'major' | 'invalid' =
+    !parsed ? 'invalid' : parsed[1] === 0 && parsed[2] === 0 && parsed[0] >= 2 ? 'major' : parsed[2] === 0 && parsed[1] > 0 ? 'minor' : 'patch'
+  const patchLevelReached = input.ciPassed && input.deployPassed && input.leanSorryCount === 0 && input.isoPackageVerified
+  const minorLevelReached = patchLevelReached && input.nistAcvpLeanCovered
+  const majorLevelReached = minorLevelReached && input.clayAllSevenProved && input.thousandBitFactored
+  const tagAllowed =
+    tier === 'patch' ? patchLevelReached : tier === 'minor' ? minorLevelReached : tier === 'major' ? majorLevelReached : false
+  const reachedStandardLevel = majorLevelReached
+    ? 'L3-major-clay-rsa-milestone'
+    : minorLevelReached
+      ? 'L2-minor-nist-acvp-complete'
+      : patchLevelReached
+        ? 'L1-patch-iso-lean-verified'
+        : 'L0-unverified-hold'
+  return { version: input.version, tier, reachedStandardLevel, tagAllowed, patchLevelReached, minorLevelReached, majorLevelReached }
+}
+
 const isNormativeRef = (r: string) => /^(Rouschev|NIST|ISO|IETF|BIPM|CIPM|European Union|NOAA|NOAA-NCEI|NOAA-SWPC|IERS|USGS|NASA-JPL|ESA-Gaia|NASA-Exoplanet|GWOSC|ESA-Planck|STScI)/i.test(r)
 
 /** Build evidence-linked GitHub release notes (<=125k chars) cross-linking site, repo, npm, Zenodo DOI, receipts, and authorities. */

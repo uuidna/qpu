@@ -1,7 +1,7 @@
 // Publishing a post posts a release, and the release refreshes the DOI. The network here is a stub: no release is created.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildReleaseNotes, nextTag, planRelease, postRelease, publishesNow, resolveReleaseVersion, UNIT_CONCEPT_DOI } from './index.ts'
+import { buildReleaseNotes, evaluateReachedRdStandardLevel, nextTag, planRelease, postRelease, publishesNow, resolveReleaseVersion, UNIT_CONCEPT_DOI } from './index.ts'
 import { hostIs, urlsIn } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 const post = { title: 'The register is one UUID', slug: 'the-register-is-one-uuid', description: 'What changed.', status: 'published', previousStatus: 'draft' }
@@ -110,4 +110,22 @@ test('resolveReleaseVersion validates monotonic SemVer progression and buildRele
     assert.ok(notes.includes(needle), needle)
   }
   assert.equal(notes.includes('Unrelated paper'), false)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: evaluateReachedRdStandardLevel gates patch, minor, major, and invalid SemVer releases by verified R&D level. */
+test('evaluateReachedRdStandardLevel gates patch, minor, major, and invalid SemVer releases by verified R&D level', () => {
+  const base = { ciPassed: true, deployPassed: true, leanSorryCount: 0, isoPackageVerified: true, nistAcvpLeanCovered: false, clayAllSevenProved: false, thousandBitFactored: false }
+  const patch = evaluateReachedRdStandardLevel({ ...base, version: '1.1.1' })
+  assert.deepEqual({ tier: patch.tier, reachedStandardLevel: patch.reachedStandardLevel, tagAllowed: patch.tagAllowed }, { tier: 'patch', reachedStandardLevel: 'L1-patch-iso-lean-verified', tagAllowed: true })
+
+  assert.equal(evaluateReachedRdStandardLevel({ ...base, version: '1.1.1', leanSorryCount: 1 }).tagAllowed, false)
+  assert.equal(evaluateReachedRdStandardLevel({ ...base, version: '1.2.0' }).tagAllowed, false)
+  const minor = evaluateReachedRdStandardLevel({ ...base, version: '1.2.0', nistAcvpLeanCovered: true })
+  assert.deepEqual({ tier: minor.tier, reachedStandardLevel: minor.reachedStandardLevel, tagAllowed: minor.tagAllowed }, { tier: 'minor', reachedStandardLevel: 'L2-minor-nist-acvp-complete', tagAllowed: true })
+
+  assert.equal(evaluateReachedRdStandardLevel({ ...base, version: '2.0.0', nistAcvpLeanCovered: true, clayAllSevenProved: true }).tagAllowed, false)
+  const major = evaluateReachedRdStandardLevel({ ...base, version: '2.0.0', nistAcvpLeanCovered: true, clayAllSevenProved: true, thousandBitFactored: true })
+  assert.deepEqual({ tier: major.tier, reachedStandardLevel: major.reachedStandardLevel, tagAllowed: major.tagAllowed }, { tier: 'major', reachedStandardLevel: 'L3-major-clay-rsa-milestone', tagAllowed: true })
+
+  assert.equal(evaluateReachedRdStandardLevel({ ...base, version: 'bad' }).tagAllowed, false)
 })
