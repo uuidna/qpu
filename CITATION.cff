@@ -3,6 +3,7 @@ message: "If you use or reference @uuidna/qpu or its Lean-verified folding of 12
 type: software
 title: "@uuidna/qpu v1.1.1: An exact quantum processing unit served over MCP"
 version: 1.1.1
+date-released: "2026-12-24"
 doi: 10.5281/zenodo.22700098
 url: "https://qpu.uuidna.com"
 repository-code: "https://github.com/uuidna/qpu"
