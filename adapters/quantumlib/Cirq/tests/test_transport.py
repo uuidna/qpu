@@ -9,7 +9,7 @@ from unittest import mock
 
 from _stub import Stub
 
-from cirq_qpu.transport import call
+from cirq_qpu.transport import call, call_batch, close_connections, discover_capacity
 
 
 class Transport(unittest.TestCase):
@@ -72,6 +72,36 @@ class Transport(unittest.TestCase):
     def test_rejects_an_endpoint_that_is_not_http(self):
         with self.assertRaises(ValueError):
             call("circuit", {}, endpoint="file:///etc/hosts")
+
+    def test_sequential_calls_reuse_keep_alive_connection(self):
+        close_connections()
+        try:
+            with Stub() as stub:
+                for index in range(3):
+                    self.assertEqual(call("circuit", {"i": index}, endpoint=stub.url)["structuredContent"], {"ok": True})
+            self.assertEqual(len(stub.requests), 3)
+            self.assertEqual(stub.connections, 1)
+        finally:
+            close_connections()
+
+    def test_call_batch_empty_returns_empty_list(self):
+        self.assertEqual(call_batch([]), [])
+
+    def test_call_batch_runs_wave_in_order(self):
+        items = [("circuit", {"index": i}) for i in range(4)]
+        with Stub() as stub:
+            replies = call_batch(items, endpoint=stub.url, max_workers=4)
+        self.assertEqual(len(replies), 4)
+        self.assertTrue(all(reply["structuredContent"] == {"ok": True} for reply in replies))
+        received = sorted(req["params"]["arguments"]["index"] for req in stub.requests)
+        self.assertEqual(received, [0, 1, 2, 3])
+
+    def test_discover_capacity_queries_metrics_without_fixed_ceiling(self):
+        reply = {"structuredContent": {"register": {"bits": 128, "fixed": 6, "free": 122}, "unlimited": True}}
+        with Stub(reply) as stub:
+            result = discover_capacity(endpoint=stub.url)
+        self.assertEqual(result, reply)
+        self.assertEqual(stub.requests[0]["params"], {"name": "metrics", "arguments": {}})
 
 
 if __name__ == "__main__":

@@ -83,6 +83,61 @@ class Adapter(unittest.TestCase):
             self.passthrough("", "{}", CIRCUIT, env=env)
             self.assertEqual((len(from_env.requests), len(explicit.requests)), (1, 1))
 
+    def test_keep_alive_and_call_batch(self):
+        driver_code = r'''// SPDX-License-Identifier: Apache-2.0
+#include "qpu_transport.hpp"
+
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+int main(int argc, char** argv) {
+  if (argc != 2) return 2;
+  const std::string endpoint = argv[1];
+  for (int i = 0; i < 3; ++i) {
+    const auto r = qpu_adapter::call("circuit", "{\"seq\":" + std::to_string(i) + "}", endpoint);
+    if (r.http_status != 200 || r.body.empty()) return 3;
+  }
+  const auto empty = qpu_adapter::call_batch({}, endpoint);
+  if (!empty.empty()) return 4;
+  std::vector<qpu_adapter::CallRequest> batch;
+  for (int i = 0; i < 4; ++i) {
+    batch.push_back({"circuit", "{\"idx\":" + std::to_string(i) + "}"});
+  }
+  const auto replies = qpu_adapter::call_batch(batch, endpoint);
+  if (replies.size() != 4) return 5;
+  for (const auto& reply : replies) {
+    if (reply.http_status != 200 || reply.body.empty()) return 6;
+  }
+  const auto cap = qpu_adapter::discover_capacity(endpoint);
+  if (cap.http_status != 200 || cap.body.empty()) return 7;
+  std::cout << replies.size() << "\n";
+  return 0;
+}
+'''
+        driver_src = os.path.join(self.tmp.name, "batch_main.cpp")
+        driver_bin = os.path.join(self.tmp.name, "batch_driver")
+        Path(driver_src).write_text(driver_code, encoding="utf-8")
+        built = subprocess.run(
+            ["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-Iinclude",
+             "src/qpu_transport.cpp", driver_src, "-o", driver_bin, "-lcurl"],
+            cwd=HERE, capture_output=True, text=True,
+        )
+        self.assertEqual(built.returncode, 0, built.stderr)
+        with Stub() as stub:
+            ran = subprocess.run([driver_bin, stub.url], capture_output=True, text=True, timeout=30)
+        self.assertEqual(ran.returncode, 0, ran.stderr)
+        self.assertEqual(ran.stdout.strip(), "4")
+        self.assertEqual(len(stub.requests), 8)
+        seqs = [req["params"]["arguments"]["seq"] for req in stub.requests if "seq" in req["params"]["arguments"]]
+        idxs = sorted(req["params"]["arguments"]["idx"] for req in stub.requests if "idx" in req["params"]["arguments"])
+        metrics_calls = [req for req in stub.requests if req["params"]["name"] == "metrics"]
+        self.assertEqual(seqs, [0, 1, 2])
+        self.assertEqual(idxs, [0, 1, 2, 3])
+        self.assertEqual(len(metrics_calls), 1)
+        self.assertLessEqual(stub.connections, 5)
+
     @unittest.skipUnless(os.environ.get("QPU_LIVE") == "1", "set QPU_LIVE=1 to call the live service")
     def test_live(self):
         ran = self.passthrough("", "{}", CIRCUIT)

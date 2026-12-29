@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import json
+import re
 import unittest
 from pathlib import Path
 
@@ -124,6 +126,32 @@ class Guard(unittest.TestCase):
         self.assertTrue(licence.lstrip().startswith("Apache License"))
         self.assertIn("CC-BY-NC-ND-4.0", notice)
         self.assertIn("Exception: the contents of the `adapters/quantumlib/` directory", root_licence)
+
+    def test_notice_carries_commercial_and_psg_boundary(self):
+        notice = (ROOT / "NOTICE").read_text(encoding="utf-8")
+        self.assertIn("Apache License, Version 2.0", notice)
+        self.assertIn("CC-BY-NC-ND-4.0", notice)
+        self.assertIn("https://psg.bg/shop", notice)
+        self.assertIn("THIRD_PARTY_NOTICES.md", notice)
+
+    def test_unified_version_matches_qpu_core(self):
+        pkg_version = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["version"]
+        citation = (REPO / "CITATION.cff").read_text(encoding="utf-8")
+        cff_match = re.search(r'^version:\s*"?([^"\s]+)"?\s*$', citation, re.MULTILINE)
+        self.assertIsNotNone(cff_match)
+        self.assertEqual(cff_match.group(1), pkg_version)
+        zenodo_version = json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"]
+        self.assertEqual(zenodo_version, pkg_version)
+        for name in PYTHON:
+            pyproject = (ROOT / name / "pyproject.toml").read_text(encoding="utf-8")
+            m = re.search(r'^version\s*=\s*"([^"]+)"\s*$', pyproject, re.MULTILINE)
+            self.assertIsNotNone(m, name)
+            self.assertEqual(m.group(1), pkg_version, name)
+        for name in CPP:
+            cmake = (ROOT / name / "CMakeLists.txt").read_text(encoding="utf-8")
+            m = re.search(r'project\([^)]*\bVERSION\s+([0-9]+\.[0-9]+\.[0-9]+)', cmake)
+            self.assertIsNotNone(m, name)
+            self.assertEqual(m.group(1), pkg_version, name)
 
 
 if __name__ == "__main__":

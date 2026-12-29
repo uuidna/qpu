@@ -5,11 +5,55 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
+#include <vector>
 
 namespace qpu_adapter {
 namespace {
+
+struct CurlGlobal {
+  CurlGlobal() { curl_global_init(CURL_GLOBAL_DEFAULT); }
+  ~CurlGlobal() { curl_global_cleanup(); }
+};
+
+void ensure_curl_global() {
+  static CurlGlobal instance;
+  (void)instance;
+}
+
+struct SlistDeleter {
+  void operator()(struct curl_slist* list) const noexcept { curl_slist_free_all(list); }
+};
+using SlistPtr = std::unique_ptr<struct curl_slist, SlistDeleter>;
+
+struct EasyDeleter {
+  void operator()(CURL* handle) const noexcept { curl_easy_cleanup(handle); }
+};
+using EasyPtr = std::unique_ptr<CURL, EasyDeleter>;
+
+struct MultiDeleter {
+  void operator()(CURLM* handle) const noexcept { curl_multi_cleanup(handle); }
+};
+using MultiPtr = std::unique_ptr<CURLM, MultiDeleter>;
+
+CURL* thread_easy_handle() {
+  ensure_curl_global();
+  thread_local EasyPtr handle(curl_easy_init());
+  if (!handle) throw std::runtime_error("libcurl did not start");
+  return handle.get();
+}
+
+SlistPtr build_headers() {
+  struct curl_slist* raw = nullptr;
+  raw = curl_slist_append(raw, "Content-Type: application/json");
+  raw = curl_slist_append(raw, "Accept: application/json, text/event-stream");
+  raw = curl_slist_append(raw, "User-Agent: quantumlib-qpu-adapter");
+  raw = curl_slist_append(raw, "Connection: keep-alive");
+  if (raw == nullptr) throw std::runtime_error("failed to allocate HTTP headers");
+  return SlistPtr(raw);
+}
 
 size_t append(void* contents, size_t size, size_t count, void* into) {
   static_cast<std::string*>(into)->append(static_cast<const char*>(contents), size * count);
@@ -57,9 +101,39 @@ std::string unframed(const std::string& body) {
 }
 
 std::string target_of(const std::string& endpoint) {
-  if (!endpoint.empty()) return endpoint;
-  const char* from_env = std::getenv("QPU_MCP_URL");
-  return (from_env != nullptr && *from_env != '\0') ? std::string(from_env) : std::string(kDefaultEndpoint);
+  std::string target;
+  if (!endpoint.empty()) {
+    target = endpoint;
+  } else {
+    const char* from_env = std::getenv("QPU_MCP_URL");
+    target = (from_env != nullptr && *from_env != '\0') ? std::string(from_env) : std::string(kDefaultEndpoint);
+  }
+  if (target.rfind("https://", 0) != 0 && target.rfind("http://", 0) != 0) {
+    throw std::invalid_argument("the endpoint must be an http(s) URL");
+  }
+  return target;
+}
+
+std::string make_payload(const std::string& tool, const std::string& arguments_json) {
+  return "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":" +
+         json_string(tool) + ",\"arguments\":" + arguments_json + "}}";
+}
+
+void configure_easy(CURL* curl,
+                    const std::string& target,
+                    const struct curl_slist* headers,
+                    const std::string& payload,
+                    std::string* body) {
+  curl_easy_reset(curl);
+  curl_easy_setopt(curl, CURLOPT_URL, target.c_str());
+  curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+  curl_easy_setopt(curl, CURLOPT_POSTFIELDS, payload.c_str());
+  curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, static_cast<long>(payload.size()));
+  curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, append);
+  curl_easy_setopt(curl, CURLOPT_WRITEDATA, body);
+  curl_easy_setopt(curl, CURLOPT_TIMEOUT, 0L);
+  curl_easy_setopt(curl, CURLOPT_TCP_KEEPALIVE, 1L);
+  curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
 }
 
 }  // namespace
@@ -103,34 +177,128 @@ std::string with_member(const std::string& params_json, const std::string& name,
 
 Reply call(const std::string& tool, const std::string& arguments_json, const std::string& endpoint) {
   const std::string target = target_of(endpoint);
-  const std::string payload = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":" +
-                              json_string(tool) + ",\"arguments\":" + arguments_json + "}}";
-
-  CURL* curl = curl_easy_init();
-  if (curl == nullptr) throw std::runtime_error("libcurl did not start");
-  struct curl_slist* headers = nullptr;
-  headers = curl_slist_append(headers, "Content-Type: application/json");
-  headers = curl_slist_append(headers, "Accept: application/json, text/event-stream");
-  headers = curl_slist_append(headers, "User-Agent: quantumlib-qpu-adapter");
+  const std::string payload = make_payload(tool, arguments_json);
+  CURL* curl = thread_easy_handle();
+  SlistPtr headers = build_headers();
 
   std::string body;
-  curl_easy_setopt(curl, CURLOPT_URL, target.c_str());
-  curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-  curl_easy_setopt(curl, CURLOPT_POSTFIELDS, payload.c_str());
-  curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, static_cast<long>(payload.size()));
-  curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, append);
-  curl_easy_setopt(curl, CURLOPT_WRITEDATA, &body);
-  curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);
+  configure_easy(curl, target, headers.get(), payload, &body);
 
   const CURLcode done = curl_easy_perform(curl);
   long status = 0;
   curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
-  curl_slist_free_all(headers);
-  curl_easy_cleanup(curl);
 
   if (done != CURLE_OK) throw std::runtime_error(std::string("request failed: ") + curl_easy_strerror(done));
   if (status < 200 || status >= 300) throw std::runtime_error("HTTP " + std::to_string(status) + ": " + body);
   return Reply{status, unframed(body)};
+}
+
+std::vector<Reply> call_batch(const std::vector<CallRequest>& calls, const std::string& endpoint) {
+  if (calls.empty()) return {};
+  if (calls.size() == 1) return {call(calls[0].tool, calls[0].arguments_json, endpoint)};
+
+  ensure_curl_global();
+  const std::string target = target_of(endpoint);
+  SlistPtr headers = build_headers();
+  MultiPtr multi(curl_multi_init());
+  if (!multi) throw std::runtime_error("libcurl multi did not start");
+  curl_multi_setopt(multi.get(), CURLMOPT_PIPELINING, CURLPIPE_MULTIPLEX);
+
+  struct Slot {
+    std::string payload;
+    std::string body;
+    EasyPtr easy;
+    CURLcode result = CURLE_OK;
+    long status = 0;
+    bool completed = false;
+  };
+
+  std::vector<Slot> slots(calls.size());
+  for (std::size_t i = 0; i < calls.size(); ++i) {
+    slots[i].payload = make_payload(calls[i].tool, calls[i].arguments_json);
+    slots[i].easy.reset(curl_easy_init());
+    if (!slots[i].easy) throw std::runtime_error("libcurl did not start");
+    configure_easy(slots[i].easy.get(), target, headers.get(), slots[i].payload, &slots[i].body);
+    curl_easy_setopt(slots[i].easy.get(), CURLOPT_PRIVATE, &slots[i]);
+  }
+
+  // Ensure every easy handle is removed from multi before destruction even if an exception is thrown.
+  struct MultiDetachGuard {
+    CURLM* multi;
+    std::vector<Slot>& slots;
+    ~MultiDetachGuard() {
+      for (auto& slot : slots) {
+        if (slot.easy) curl_multi_remove_handle(multi, slot.easy.get());
+      }
+    }
+  } detach{multi.get(), slots};
+
+  for (auto& slot : slots) {
+    const CURLMcode added = curl_multi_add_handle(multi.get(), slot.easy.get());
+    if (added != CURLM_OK) {
+      throw std::runtime_error(std::string("curl_multi_add_handle failed: ") + curl_multi_strerror(added));
+    }
+  }
+
+  int still_running = 0;
+  do {
+    const CURLMcode mc = curl_multi_perform(multi.get(), &still_running);
+    if (mc != CURLM_OK) {
+      throw std::runtime_error(std::string("curl_multi_perform failed: ") + curl_multi_strerror(mc));
+    }
+    int msgs_left = 0;
+    while (CURLMsg* msg = curl_multi_info_read(multi.get(), &msgs_left)) {
+      if (msg->msg == CURLMSG_DONE) {
+        Slot* slot = nullptr;
+        curl_easy_getinfo(msg->easy_handle, CURLINFO_PRIVATE, &slot);
+        if (slot != nullptr) {
+          slot->result = msg->data.result;
+          curl_easy_getinfo(msg->easy_handle, CURLINFO_RESPONSE_CODE, &slot->status);
+          slot->completed = true;
+        }
+      }
+    }
+    if (still_running > 0) {
+      const CURLMcode wc = curl_multi_wait(multi.get(), nullptr, 0, 1000, nullptr);
+      if (wc != CURLM_OK) {
+        throw std::runtime_error(std::string("curl_multi_wait failed: ") + curl_multi_strerror(wc));
+      }
+    }
+  } while (still_running > 0);
+
+  int msgs_left = 0;
+  while (CURLMsg* msg = curl_multi_info_read(multi.get(), &msgs_left)) {
+    if (msg->msg == CURLMSG_DONE) {
+      Slot* slot = nullptr;
+      curl_easy_getinfo(msg->easy_handle, CURLINFO_PRIVATE, &slot);
+      if (slot != nullptr) {
+        slot->result = msg->data.result;
+        curl_easy_getinfo(msg->easy_handle, CURLINFO_RESPONSE_CODE, &slot->status);
+        slot->completed = true;
+      }
+    }
+  }
+
+  std::vector<Reply> replies;
+  replies.reserve(slots.size());
+  for (std::size_t i = 0; i < slots.size(); ++i) {
+    const Slot& slot = slots[i];
+    if (!slot.completed) {
+      throw std::runtime_error("request did not complete in batch");
+    }
+    if (slot.result != CURLE_OK) {
+      throw std::runtime_error(std::string("request failed: ") + curl_easy_strerror(slot.result));
+    }
+    if (slot.status < 200 || slot.status >= 300) {
+      throw std::runtime_error("HTTP " + std::to_string(slot.status) + ": " + slot.body);
+    }
+    replies.push_back(Reply{slot.status, unframed(slot.body)});
+  }
+  return replies;
+}
+
+Reply discover_capacity(const std::string& endpoint) {
+  return call("metrics", "{}", endpoint);
 }
 
 }  // namespace qpu_adapter

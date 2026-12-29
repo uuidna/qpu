@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// One MCP tools/call over HTTP: the arguments go out as given, the answer comes back as sent.
+// MCP tools/call over HTTP with thread-local keep-alive reuse and curl_multi wave fan-out.
 #pragma once
 
 #include <string>
+#include <vector>
 
 namespace qpu_adapter {
 
@@ -12,6 +13,12 @@ inline constexpr const char* kDefaultEndpoint = "https://qpu.uuidna.com/api/mcp"
 struct Reply {
   long http_status;
   std::string body;
+};
+
+// One request entry for call_batch.
+struct CallRequest {
+  std::string tool;
+  std::string arguments_json;
 };
 
 // `text` as a JSON string literal, quotes included.
@@ -26,5 +33,12 @@ std::string with_member(const std::string& params_json, const std::string& name,
 // QPU_MCP_URL environment variable, else kDefaultEndpoint. Throws std::runtime_error when the request
 // fails, the status is outside 2xx, or an event stream ends without a result or an error.
 Reply call(const std::string& tool, const std::string& arguments_json, const std::string& endpoint = "");
+
+// Calls a wave of requests concurrently via curl_multi and returns replies in input order. Throws
+// std::runtime_error if any request fails, returns a status outside 2xx, or lacks a result/error.
+std::vector<Reply> call_batch(const std::vector<CallRequest>& calls, const std::string& endpoint = "");
+
+// Queries the live service for its dynamic register capacity without any local fixed ceiling.
+Reply discover_capacity(const std::string& endpoint = "");
 
 }  // namespace qpu_adapter
