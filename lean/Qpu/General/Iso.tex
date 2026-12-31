@@ -84,6 +84,31 @@ ISO/IEC Guide 98-3:2008, 4.3.7: a reading shown to a resolution δ lies anywhere
 \[ \forall (\delta : \mathbb{Q}), (\delta / 2) ^{2} / 3 = \delta ^{2} / 2 ^{2} / 3 \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L219}
 
+\paragraph{\texttt{Iso.ics\_clause\_witness}}
+ICS Ed.7 generic clause witness: every deepest-level ICS clause (`level + 1`, `ordinal + 1`) across all 40 root fields, 401 groups, and 940 subgroups (`40 + 401 + 940 = 1381 = 1194 + 187`) carries positive witness cardinality in the 122-qubit register (`Fintype.card\_fin`, `Nat.zero\_lt\_succ`).
+\[ \forall (\mathrm{level}\ \mathrm{ordinal} : \mathbb{N}), 0 < \mathrm{Fintype.card} (\mathrm{Fin} (\mathrm{level} + 1)) \land 0 < \mathrm{Fintype.card} (\mathrm{Fin} (\mathrm{ordinal} + 1)) \land 40 + 401 + 940 = 1381 \land 1194 + 187 = 1381 \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L497}
+
+\paragraph{\texttt{Iso.ics\_cross\_products}}
+ICS cross-related product × variant witnessing: any `n` ICS products with `v` variants each have cardinality `n * v` (`Fintype.card\_prod`, `Fintype.card\_fin`) and cover at least `n` entries when `v > 0` (`Nat.le\_mul\_of\_pos\_right`).
+\[ \forall (n\ v : \mathbb{N}), 0 < v \to \mathrm{Fintype.card} (\mathrm{Fin}\ n \times \mathrm{Fin}\ v) = n \cdot v \land n \le n \cdot v \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L491}
+
+\paragraph{\texttt{Iso.ics\_fractal\_capacity}}
+ICS Ed.7 full 122-qubit fractal register capacity: `2 \^{} 122` basis states per UUID (`Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_fin`).
+\[ \mathrm{Fintype.card} (\mathrm{Fin}\ 122 \to \mathrm{Bool}) = 2 ^{122} \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L487}
+
+\paragraph{\texttt{Iso.ics\_mirror\_involution}}
+ICS Ed.7 16-hex-mirror involution: for any shard `s ≤ 15`, reflection `s ↦ 15 - s` is involutive and sums to 15 (`Nat.sub\_sub\_self`, `Nat.add\_sub\_of\_le`).
+\[ \forall s \le 15, 15 - (15 - s) = s \land s + (15 - s) = 15 \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L482}
+
+\paragraph{\texttt{Iso.ics\_register\_conserved}}
+ICS Ed.7 register conservation: any `free = 122` free qubits and `fixed = 6` RFC bits fill 128 bits (`Nat.add\_comm`).
+\[ \forall (\mathrm{free}\ \mathrm{fixed} : \mathbb{N}), \mathrm{free} = 122 \to \mathrm{fixed} = 6 \to \mathrm{free} + \mathrm{fixed} = 128 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L477}
+
 \paragraph{\texttt{Iso.ip\_disclosure\_complete}}
 ISO 56005:2020 (Intellectual property management \& invention disclosure): partitioning `claimed + open\_` disclosed items factors their binary verification space into the product of the claimed and open spaces. Proved with Mathlib's `Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_fin` and `Nat.pow\_add`.
 \[ \forall (\mathrm{claimed}\ \mathrm{open\_} : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin} (\mathrm{claimed} + \mathrm{open\_}) \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{claimed} \to \mathrm{Bool}) \cdot \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{open\_} \to \mathrm{Bool}) \]

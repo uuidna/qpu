@@ -20,7 +20,7 @@ import { computeBeaconExponentialPrice } from '../src/quantum/uuid/programs/sdk/
 import { NIST_UUIDNA_MIRRORS } from '../src/quantum/uuid/programs/nist/index.ts'
 import { EXAMPLES } from '../src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts'
 import { catalogFillGaps, clay1000CmiGoogleProof } from '../src/quantum/uuid/programs/clay/thousand/index.ts'
-import { RECEIPT_RESOURCE, TOOLBOXES, call, handle } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
+import { RECEIPT_RESOURCE, TOOLBOXES, call, configureBalancerRamBudget, handle } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { BINDINGS } from '../src/quantum/uuid/programs/1/f/e/f/1/5/d/d/index.ts'
 import { CLAIMS } from '../src/quantum/uuid/programs/7/2/b/f/9/7/c/c/index.ts'
 import { AUTHORSHIP_GROUNDS, CLAIMABLE, CLAIM_LIMITS, DISCLOSURE_GROUNDS, PRECEDENCE_GROUNDS } from '../src/quantum/uuid/programs/2/3/3/6/7/5/e/f/index.ts'
@@ -42,6 +42,7 @@ import { quantumCapacity } from '../src/quantum/uuid/programs/0/8/7/0/6/d/2/8/in
 import { quantumPivot } from '../src/quantum/uuid/programs/e/7/a/6/d/5/2/2/index.ts'
 
 export const pkg = readJson<{ name: string; version: string; description: string }>('src/quantum/package.json')!
+configureBalancerRamBudget(os.totalmem())
 const SITE = 'https://qpu.uuidna.com', MCP = `${SITE}/api/mcp`, REPO = `https://github.com/${RELEASE_REPOSITORY}`, TAG = `v${pkg.version}`
 const sourceOf = (module: string) => `${REPO}/blob/${TAG}/lean/${module.replace(/\./g, '/')}.lean`
 const releaseAuth = createAuthorizedReleaseTeamContext()

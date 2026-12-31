@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1931 |
+| products | 1936 |
 | standards | 40 (39 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1931 products, 1931/1931 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1936 products, 1936/1936 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 40 standards, 39 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -2328,6 +2328,47 @@ Claimed by Tsvetan Rouschev under the declared standard claim "Iso.gum_rectangul
 
 ```lean
 ∀ (δ : ℚ), (δ / 2) ^ 2 / 3 = δ ^ 2 / 2 ^ 2 / 3
+```
+
+### `Iso.ics_clause_witness`
+
+Claimed by Tsvetan Rouschev under the declared standard claim "Iso.ics_clause_witness" (Qpu.General.Iso).
+
+```lean
+∀ (level ordinal : ℕ),
+  0 < Fintype.card (Fin (level + 1)) ∧ 0 < Fintype.card (Fin (ordinal + 1)) ∧ 40 + 401 + 940 = 1381 ∧ 1194 + 187 = 1381
+```
+
+### `Iso.ics_cross_products`
+
+Claimed by Tsvetan Rouschev under the declared standard claim "Iso.ics_cross_products" (Qpu.General.Iso).
+
+```lean
+∀ (n v : ℕ), 0 < v → Fintype.card (Fin n × Fin v) = n * v ∧ n ≤ n * v
+```
+
+### `Iso.ics_fractal_capacity`
+
+Claimed by Tsvetan Rouschev under the declared standard claim "Iso.ics_fractal_capacity" (Qpu.General.Iso).
+
+```lean
+Fintype.card (Fin 122 → Bool) = 2 ^ 122
+```
+
+### `Iso.ics_mirror_involution`
+
+Claimed by Tsvetan Rouschev under the declared standard claim "Iso.ics_mirror_involution" (Qpu.General.Iso).
+
+```lean
+∀ s ≤ 15, 15 - (15 - s) = s ∧ s + (15 - s) = 15
+```
+
+### `Iso.ics_register_conserved`
+
+Claimed by Tsvetan Rouschev under the declared standard claim "Iso.ics_register_conserved" (Qpu.General.Iso).
+
+```lean
+∀ (free fixed : ℕ), free = 122 → fixed = 6 → free + fixed = 128
 ```
 
 ### `Iso.ip_disclosure_complete`

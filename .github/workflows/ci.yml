@@ -177,9 +177,32 @@ jobs:
         with:
           name: site
           path: docs/dist
-  # from test: the quantum tree's tests, which read the files rendered from Lean, and the end-to-end decode served on
-  # the runner's own port
+  # from test: the quantum tree's tests, sharded across the 8 double-torus octants at 100% core concurrency, then
+  # the required aggregator job `test` runs the end-to-end decode served on the runner's own port.
+  test-shard:
+    concurrency:
+      group: ci-test-${{ github.ref }}-${{ matrix.shard }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/8', '2/8', '3/8', '4/8', '5/8', '6/8', '7/8', '8/8']
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts reap --confirm
+      - run: node --test --test-concurrency="$(nproc)" --test-shard="${{ matrix.shard }}" "src/quantum/**/*_test.ts" "src/quantum/**/*.test.ts"
   test:
+    needs: [test-shard]
     concurrency:
       group: ci-test-${{ github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -196,7 +219,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts reap --confirm
-      - run: node --test "src/quantum/**/*_test.ts" "src/quantum/**/*.test.ts"
       # the end-to-end decode every pull request runs, not only the machine that pushed: the runner serves the Worker on the port itself
       - run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step e2e '{"hosts":["http://localhost:3000/api/mcp"]}'
   # from test: SLH-DSA's 120 keyGen and 624 sigGen cases of NIST's ACVP files sharded across the 8 double-torus octants

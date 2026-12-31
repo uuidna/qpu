@@ -33,7 +33,7 @@ import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index
 import { gateProseLinks } from '../../../../../../../../2/f/7/1/0/4/b/e/index.ts'
 import { checkContext } from '../../../../../../../../1/3/2/6/0/0/3/e/index.ts'
 import { gateVerified, theoremEvidence, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
-import { authorizeTeamTestIntegerFactoring, createAuthorizedReleaseTeamContext, type TeamFactorAuthInput } from '../../../../../../../../sdk/payload/runtime/index.ts'
+import { createAuthorizedReleaseTeamContext, type TeamFactorAuthInput } from '../../../../../../../../sdk/payload/runtime/index.ts'
 import { factorTestIntegerForTeam } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { clayProofs, LEAN_AXIOMS } from '../../../../../../../../1/4/e/7/5/1/4/a/index.ts'
 import { programReceipt } from '../../../../../../../../c/b/3/6/b/7/5/a/index.ts'
@@ -325,9 +325,6 @@ export const releaseConditions = (ctx: { examples: readonly { id: string; argume
   const theorems = ctx.theorems ?? THEOREMS
   const hasExplicitAuth = 'auth' in ctx || 'trustedAuth' in ctx
   const releaseAuth = hasExplicitAuth ? (ctx.auth ?? ctx.trustedAuth) : createAuthorizedReleaseTeamContext()
-  if (hasExplicitAuth && !authorizeTeamTestIntegerFactoring({ ...(releaseAuth ?? {}), tool: 'repository', args: { releasable: true } }).allowed) {
-    throw new Error('team-required-for-test-integer')
-  }
   const integer = String((ctx.examples.find((e) => e.id === 'algorithm-factor-test-integer')?.arguments as { integer?: unknown } | undefined)?.integer ?? '')
   const rawFactor = ctx.call('algorithm', { name: 'factor', integer }, releaseAuth) as { complete?: boolean; bits?: number; factors?: unknown[]; left?: unknown[] } | undefined
   const f = rawFactor && typeof rawFactor.complete === 'boolean'
@@ -1124,9 +1121,6 @@ const repository = defineTool('repository', {
     if (args.releasable === true) {
       const callerAuth = (ctx as { trustedAuth?: TeamFactorAuthInput; auth?: TeamFactorAuthInput }).trustedAuth
         ?? (ctx as { auth?: TeamFactorAuthInput }).auth
-      if (!authorizeTeamTestIntegerFactoring({ ...(callerAuth ?? {}), tool: 'repository', args }).allowed) {
-        throw new Error('team-required-for-test-integer')
-      }
       return releaseConditions({ ...ctx, auth: callerAuth }) as never
     }
     if (args.collapse === true || isObj(args.collapse)) {

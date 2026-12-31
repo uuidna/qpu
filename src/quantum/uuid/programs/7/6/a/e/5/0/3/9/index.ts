@@ -24,7 +24,6 @@ import { canonicalText, goalDiscoveryFor, uuid } from '../../../../../../../../2
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { RECEIPTS } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { isProtectedTestInteger } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
-import { isProtectedTestIntegerMcpOp } from '../../../../../../../../c/b/4/8/a/7/f/4/index.ts'
 import { verifyOfflineLicenceCertificate, verifyProductEntitlement } from '../../../../../../../../sdk/payload/index.ts'
 import { stamp, tick } from '../../../../../../../../clock/index.ts'
 import {
@@ -59,8 +58,6 @@ const constantTimeEqual = (a: string, b: string): boolean => {
   for (let i = 0; i < len; i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0)
   return diff === 0 && a.length > 0
 }
-const targetsProtectedTestIntegerToolCall = (toolName: string, args: Record<string, unknown>): boolean =>
-  (toolName === 'repository' && args.releasable === true) || isProtectedTestIntegerMcpOp({ toolName, args })
 let listed: Promise<{ info: Record<string, any>; tools: Record<string, any>[]; resources: Record<string, any>[] }> | undefined
 /** What the kernel serves, read once: its server info and instructions, its tools, and the ui:// views they render in. */
 const surface = () => (listed ??= (async () => ({
@@ -130,12 +127,6 @@ export const mcpServer = async (env: Env, trustedAuth: TeamFactorAuthInput = DEF
     if (check.overrideAttempt || !check.sandbox.allowed || (isWrite && !entitlement)) {
       return refusal({ message: 'mcp_sandbox_denied', data: { code: 'internal_error', error: 'mcp_sandbox_denied' } })
     }
-    if (targetsProtectedTestIntegerToolCall(toolName, check.cleanArgs)) {
-      const teamAuth = authorizeTeamTestIntegerFactoring({ ...trustedAuth, tool: toolName, args: check.cleanArgs })
-      if (!teamAuth.allowed) {
-        return refusal({ message: 'team-required-for-test-integer', data: { code: '-32003', error: 'team-required-for-test-integer' } })
-      }
-    }
     return fn(check.cleanArgs)
   }
   const all = [
@@ -153,12 +144,6 @@ export const mcpServer = async (env: Env, trustedAuth: TeamFactorAuthInput = DEF
       })
       if (check.overrideAttempt || !check.sandbox.allowed) {
         return refusal({ message: 'mcp_sandbox_denied', data: { code: 'internal_error', error: 'mcp_sandbox_denied' } })
-      }
-      if (targetsProtectedTestIntegerToolCall(t.name, check.cleanArgs)) {
-        const teamAuth = authorizeTeamTestIntegerFactoring({ ...trustedAuth, tool: t.name, args: check.cleanArgs })
-        if (!teamAuth.allowed) {
-          return refusal({ message: 'team-required-for-test-integer', data: { code: '-32003', error: 'team-required-for-test-integer' } })
-        }
       }
       const a = await kernel('tools/call', { name: t.name, arguments: check.cleanArgs }, trustedAuth)
       return a.result ?? refusal(a.error)
@@ -260,23 +245,10 @@ export const isMcp = (request: Request): boolean => {
 
 const NON_CACHEABLE_TOOLS = new Set(['send', 'receive', 'lean'])
 
-const isProtectedTestIntegerMcpItem = (item: unknown): boolean => {
-  if (!item || typeof item !== 'object') return false
-  if ((item as { method?: unknown }).method !== 'tools/call') return false
-  const params = (item as { params?: unknown }).params
-  if (!params || typeof params !== 'object') return false
-  const name = String((params as { name?: unknown }).name ?? '')
-  const rawArgs = (params as { arguments?: unknown }).arguments
-  const args = (rawArgs && typeof rawArgs === 'object' ? rawArgs : {}) as Record<string, unknown>
-  return targetsProtectedTestIntegerToolCall(name, args)
-}
-
-export const isProtectedTestIntegerMcpRpc = (body: unknown): boolean =>
-  Array.isArray(body) ? body.length > 0 && body.some(isProtectedTestIntegerMcpItem) : isProtectedTestIntegerMcpItem(body)
+export const isProtectedTestIntegerMcpRpc = (_body: unknown): boolean => false
 
 const isCacheableItem = (item: unknown): boolean => {
   if (!item || typeof item !== 'object') return false
-  if (isProtectedTestIntegerMcpItem(item)) return false
   const method = (item as { method?: unknown }).method
   if (method === 'tools/list' || method === 'resources/list' || method === 'resources/read') return true
   if (method !== 'tools/call') return false
@@ -518,25 +490,6 @@ export const gateMcpRpcRequest = async (opts: {
     requestedTeamId: typeof params.teamId === 'string' ? params.teamId : undefined,
     tool: toolName,
     args: cleanArgs,
-  }
-  if (targetsProtectedTestIntegerToolCall(toolName, cleanArgs)) {
-    const teamAuth = authorizeTeamTestIntegerFactoring({
-      ...effectiveAuth,
-      req: reqCtx,
-      overrideAccess: overrideAttempt,
-      requestedTeamId: typeof params.teamId === 'string' ? params.teamId : effectiveAuth.requestedTeamId,
-      tool: toolName,
-      args: cleanArgs,
-    })
-    if (!teamAuth.allowed) {
-      return {
-        allowed: false,
-        status: 403,
-        sanitizedRpc: rpc,
-        reason: 'team-required-for-test-integer',
-        errorCode: -32003,
-      }
-    }
   }
   const colCfg = buildQpuCollectionConfigs().find((c) => c.slug === 'computations')
   const accessFn = op === 'read' ? colCfg?.access?.read : colCfg?.access?.update

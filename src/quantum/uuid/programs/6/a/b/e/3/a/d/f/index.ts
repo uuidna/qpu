@@ -10,8 +10,6 @@ import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { sha256, utf8, hex, type AcvpPin } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 import { PROVER_CORES, PROVER_INSTANCES } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
-import { isProtectedTestInteger } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
-import { containsAlgorithmFactorTestInteger as containsProtectedFactorReference } from '../../../../../../../../c/b/4/8/a/7/f/4/index.ts'
 import { authorizeTeamTestIntegerFactoring, type TeamFactorAuthInput } from '../../../../../../../../sdk/payload/runtime/index.ts'
 
 /** The prover's shape, stated once: the seconds Lean takes when the caller names none (a caller may name any), the instances the checks
@@ -122,7 +120,7 @@ export const attestationOf = (source: string, verdict: { ok?: unknown; messages?
 export const callProver = async (prover: ProverNamespace, args: Record<string, unknown>, trustedAuth?: TeamFactorAuthInput) => {
   const { __qpuAuth: _dropped, ...cleanArgs } = args
   const unreachable = (e: unknown) => noVerdict('prover_unavailable', proseFill(PROSE.quantumNetProver_unavailable, String(e instanceof Error ? e.message : e)))
-  const protectedPayload = isProtectedTestInteger(cleanArgs) || containsProtectedFactorReference(cleanArgs)
+  const protectedPayload = false
   const verifiedTeamAuth = protectedPayload ? authorizeTeamTestIntegerFactoring({ ...trustedAuth, tool: 'lean', args: cleanArgs }) : null
   if (protectedPayload && !verifiedTeamAuth?.allowed) {
     return answer(refusalOf('refused', 'team-required-for-test-integer', { status: verifiedTeamAuth!.status, reason: verifiedTeamAuth!.reason, theorem: verifiedTeamAuth!.theorem, receipt: verifiedTeamAuth!.receipt }), true)

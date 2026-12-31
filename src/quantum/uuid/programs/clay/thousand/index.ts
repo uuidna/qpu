@@ -233,9 +233,22 @@ export const clay1000Research = (origin = 'https://qpu.uuidna.com') => {
   }
 }
 
+const CLAY_CMI_GOOGLE_CACHE = new Map<string, ReturnType<typeof computeClay1000CmiGoogleProof>>()
+
 /** 1000-bit double-torus product variant options for CMI and Google Quantum AI. */
 export const clay1000CmiGoogleProof = (origin = 'https://qpu.uuidna.com', trustedAuth?: TeamFactorAuthInput) => {
   const root = trimTrailingSlashes(origin)
+  if (trustedAuth === undefined) {
+    const cached = CLAY_CMI_GOOGLE_CACHE.get(root)
+    if (cached) return cached
+    const computed = computeClay1000CmiGoogleProof(root, trustedAuth)
+    CLAY_CMI_GOOGLE_CACHE.set(root, computed)
+    return computed
+  }
+  return computeClay1000CmiGoogleProof(root, trustedAuth)
+}
+
+const computeClay1000CmiGoogleProof = (root: string, trustedAuth?: TeamFactorAuthInput) => {
   const research = clay1000Research(root)
   const cat1000 = catalogClay1000Bit(1, 5)
   const combos = call('clay', { combinations: true }).result!.structuredContent as {
@@ -424,9 +437,19 @@ export const clay1000CmiGoogleProof = (origin = 'https://qpu.uuidna.com', truste
   }
 }
 
+const CATALOG_FILL_GAPS_CACHE = new Map<string, ReturnType<typeof computeCatalogFillGaps>>()
+
 /** Find and fill every remaining product catalog gap via Clay 1000-bit unranking, 8-octant double torus, and total division by zero. */
 export const catalogFillGaps = (origin = 'https://qpu.uuidna.com') => {
   const root = trimTrailingSlashes(origin)
+  const cached = CATALOG_FILL_GAPS_CACHE.get(root)
+  if (cached) return cached
+  const computed = computeCatalogFillGaps(root)
+  CATALOG_FILL_GAPS_CACHE.set(root, computed)
+  return computed
+}
+
+const computeCatalogFillGaps = (root: string) => {
   const summary = catalogSummary(EXAMPLES)
   const claimedSet = new Set(EXAMPLES.flatMap((e) => (e.theorem ? [e.theorem] : [])))
   const unclaimed = THEOREMS.filter((t) => !claimedSet.has(t.key))

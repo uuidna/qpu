@@ -240,12 +240,26 @@ export const sha512_256Stream = (): Sha512Stream => sha512StreamOf(IV512_256, 32
 /** SHA-256 of block ‖ rest for a fixed 64-byte first block, whose state is compressed once: each call costs only rest's blocks. SLH-DSA's
  *  F, H, T and PRF all begin with PK.seed padded to one block (FIPS 205 §11.2), so its millions of calls each pay one compression. */
 export const sha256Seeded = (block: Uint8Array): ((rest: Uint8Array) => Uint8Array) => {
-  const h0 = Int32Array.from(IV256), w = new Int32Array(64)
+  const h0 = Int32Array.from(IV256), w = new Int32Array(64), h = new Int32Array(8)
+  const pad1 = new Uint8Array(64), dv1 = new DataView(pad1.buffer)
+  const pad2 = new Uint8Array(128), dv2 = new DataView(pad2.buffer)
   sha256Block(h0, new DataView(block.buffer, block.byteOffset, 64), 0, w)
   return (rest) => {
-    const h = h0.slice(), padded = new Uint8Array(Math.ceil((rest.length + 9) / 64) * 64), dv = new DataView(padded.buffer), bits = (rest.length + 64) * 8
-    padded.set(rest); padded[rest.length] = 0x80; dv.setUint32(padded.length - 8, Math.floor(bits / TWO32)); dv.setUint32(padded.length - 4, bits >>> 0)
-    for (let off = 0; off < padded.length; off += 64) sha256Block(h, dv, off, w)
+    const rlen = rest.length, bits = (rlen + 64) * 8
+    h.set(h0)
+    if (rlen <= 55) {
+      pad1.fill(0, rlen + 1, 56); pad1.set(rest); pad1[rlen] = 0x80
+      dv1.setUint32(56, Math.floor(bits / TWO32)); dv1.setUint32(60, bits >>> 0)
+      sha256Block(h, dv1, 0, w)
+    } else if (rlen <= 119) {
+      pad2.fill(0, rlen + 1, 120); pad2.set(rest); pad2[rlen] = 0x80
+      dv2.setUint32(120, Math.floor(bits / TWO32)); dv2.setUint32(124, bits >>> 0)
+      sha256Block(h, dv2, 0, w); sha256Block(h, dv2, 64, w)
+    } else {
+      const padded = new Uint8Array(Math.ceil((rlen + 9) / 64) * 64), dv = new DataView(padded.buffer)
+      padded.set(rest); padded[rlen] = 0x80; dv.setUint32(padded.length - 8, Math.floor(bits / TWO32)); dv.setUint32(padded.length - 4, bits >>> 0)
+      for (let off = 0; off < padded.length; off += 64) sha256Block(h, dv, off, w)
+    }
     return sha256Out(h, 32)
   }
 }
@@ -318,16 +332,27 @@ const keccakF = (s: Uint32Array): void => {
     s[0]! ^= RC_LO[round]!; s[1]! ^= RC_HI[round]!
   }
 }
+const KECCAK_S = new Uint32Array(50), KECCAK_PAD = new Uint8Array(200)
 /** The sponge over the first bitLength bits of msg (FIPS 202 Appendix B trailing bits), then pad's domain bits and pad10*1. */
 const keccak = (rateBits: number, pad: number, outLen: number, msg: Uint8Array, bitLength = msg.length * 8): Uint8Array => {
   if (!Number.isSafeInteger(bitLength) || bitLength < 0 || bitLength > msg.length * 8) throw new RangeError(PROSE.quantumProcessingHashes_bitLength)
-  const s = new Uint32Array(50), rate = rateBits / 8, full = bitLength >> 3, partial = bitLength & 7
+  const rate = rateBits / 8, full = bitLength >> 3, partial = bitLength & 7
   const tail = partial ? ((msg[full]! >> (8 - partial)) & ((1 << partial) - 1)) : 0
   const padBits = 32 - Math.clz32(pad), trailing = tail | (pad << partial), needByte = partial + padBits >= 8 ? 1 : 0
-  const padded = new Uint8Array(Math.max(1, Math.ceil((full + 1 + needByte) / rate)) * rate); padded.set(msg.subarray(0, full))
-  padded[full] = trailing & 0xff; if (trailing > 0xff) padded[full + 1] = trailing >> 8
-  padded[padded.length - 1] = padded[padded.length - 1]! | 0x80
-  for (let off = 0; off < padded.length; off += rate) { for (let i = 0; i < rate; i += 1) s[i >> 2]! ^= padded[off + i]! << (8 * (i & 3)); keccakF(s) }
+  const s = full + 1 + needByte <= rate ? (KECCAK_S.fill(0), KECCAK_S) : new Uint32Array(50)
+  if (s === KECCAK_S) {
+    KECCAK_PAD.fill(0, full + 1, rate)
+    if (full > 0) KECCAK_PAD.set(msg.subarray(0, full))
+    KECCAK_PAD[full] = trailing & 0xff; if (trailing > 0xff) KECCAK_PAD[full + 1] = trailing >> 8
+    KECCAK_PAD[rate - 1] = KECCAK_PAD[rate - 1]! | 0x80
+    for (let i = 0; i < rate; i += 1) s[i >> 2]! ^= KECCAK_PAD[i]! << (8 * (i & 3))
+    keccakF(s)
+  } else {
+    const padded = new Uint8Array(Math.ceil((full + 1 + needByte) / rate) * rate); padded.set(msg.subarray(0, full))
+    padded[full] = trailing & 0xff; if (trailing > 0xff) padded[full + 1] = trailing >> 8
+    padded[padded.length - 1] = padded[padded.length - 1]! | 0x80
+    for (let off = 0; off < padded.length; off += rate) { for (let i = 0; i < rate; i += 1) s[i >> 2]! ^= padded[off + i]! << (8 * (i & 3)); keccakF(s) }
+  }
   const out = new Uint8Array(outLen); let got = 0
   while (got < outLen) { for (let i = 0; i < rate && got < outLen; i += 1) out[got++] = (s[i >> 2]! >>> (8 * (i & 3))) & 0xff; if (got < outLen) keccakF(s) }
   return out
