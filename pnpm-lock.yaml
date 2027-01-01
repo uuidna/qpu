@@ -57,8 +57,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@payloadcms/codemod':
-        specifier: 4.0.0-beta.14
-        version: 4.0.0-beta.14
+        specifier: 4.0.0-beta.15
+        version: 4.0.0-beta.15
       '@payloadcms/plugin-ecommerce':
         specifier: 4.0.0-beta.14
         version: 4.0.0-beta.14(@types/react@19.3.4)(monaco-editor@0.58.0)(payload@4.0.0-beta.14(graphql@16.15.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
@@ -1400,8 +1400,8 @@ packages:
   '@oxc-project/types@0.156.0':
     resolution: {integrity: sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==}
 
-  '@payloadcms/codemod@4.0.0-beta.14':
-    resolution: {integrity: sha512-Je2H3UoxJ6dWFBZQ8FhzEDXNEPMH0MtdvAVFKe2xigrjgOSdfY+yobMzdTtB4tVSCvtPyIqI7bODSk1sLG0zLQ==}
+  '@payloadcms/codemod@4.0.0-beta.15':
+    resolution: {integrity: sha512-gcumSHL0vBcSNzX1rUYzlU498fGOnSmFIHTbet2Jwa6ypofStY9V8i3hMn/o4txKbz2wu9IqWgmcvGX/5buyuw==}
     engines: {node: ^24.22.3 || >=26.13.1}
     hasBin: true
 
@@ -3211,6 +3211,10 @@ packages:
     peerDependenciesMeta:
       kerberos:
         optional: true
+
+  minimatch@11.0.30:
+    resolution: {integrity: sha512-7jF/p7FDA/FuNluiP75H1ZBHTpJLQNAVOv4GLorK2Dua+jONERuMawbEJ3Za5UHmK4RxIe4Nth/44zpMQDD+uw==}
+    engines: {node: 20 || >=22}
 
   minimatch@11.0.31:
     resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
@@ -5229,7 +5233,7 @@ snapshots:
 
   '@oxc-project/types@0.156.0': {}
 
-  '@payloadcms/codemod@4.0.0-beta.14':
+  '@payloadcms/codemod@4.0.0-beta.15':
     dependencies:
       '@clack/prompts': 1.2.0
       semver: 7.8.6
@@ -5851,7 +5855,7 @@ snapshots:
 
   '@ts-morph/common@0.29.1':
     dependencies:
-      minimatch: 11.0.31
+      minimatch: 11.0.30
       path-browserify: 1.0.1
       tinyglobby: 0.2.17
 
@@ -7209,6 +7213,11 @@ snapshots:
       - '@types/node'
       - bufferutil
       - utf-8-validate
+
+  minimatch@11.0.30:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.14
+      brace-expansion: 5.1.6
 
   minimatch@11.0.31:
     dependencies:

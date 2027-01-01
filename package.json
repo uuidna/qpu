@@ -36,7 +36,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@payloadcms/codemod": "4.0.0-beta.14",
+    "@payloadcms/codemod": "4.0.0-beta.15",
     "@payloadcms/plugin-ecommerce": "4.0.0-beta.14",
     "@payloadcms/plugin-form-builder": "4.0.0-beta.14",
     "@payloadcms/plugin-import-export": "4.0.0-beta.14",
