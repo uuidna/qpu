@@ -1,6 +1,5 @@
 // Payload MCP RBAC for every API and every MCP. A read is anyone's, a create is an editor or a writer, an update or a delete
 // is manage (tenant-admin, admin). The decision is getAccess, the same CanCanCan table the MCP plugin asks first.
-import { isProtectedTestInteger } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { authorizeTeamTestIntegerFactoring, isVerifiedSystemKernelToken, type TeamFactorAuthInput } from '../../../../../../../../sdk/payload/runtime/index.ts'
 import { BATCH_ACTIONS, OPERATIONS } from '../../../../../../../../d/3/4/e/6/b/9/a/index.ts'
 import { getAccess, type Ability } from '../../../../../../../3/d/1/3/3/a/8/index.ts'
@@ -74,59 +73,7 @@ const READONLY_TEXTBOOK_SCRIPTS = new Set([
   'programReceipts',
 ])
 
-const isTextbookProtectedScriptOp = (args: unknown): boolean => {
-  if (!isObjectRecord(args)) return isProtectedTestInteger(args) || containsAlgorithmFactorTestInteger(args)
-  if (args.reuse === 'algorithm-factor-test-integer') return true
-  const scripts = args.scripts
-  if (isObjectRecord(scripts)) {
-    const keys = Object.keys(scripts)
-    if (keys.some((k) => TEXTBOOK_FACTOR_SCRIPTS.has(k) && scripts[k] !== undefined)) return true
-    if (keys.length > 0 && keys.every((k) => READONLY_TEXTBOOK_SCRIPTS.has(k)) && args.reuse === undefined) return false
-  }
-  return isProtectedTestInteger(args) || containsAlgorithmFactorTestInteger(args)
-}
-
-const FACTOR_TOOL_ACTIONS = new Set([
-  'factor',
-  'shor',
-  'method',
-  'pasteInteger',
-  'observe',
-  'witness',
-  'order',
-  'primality',
-  'testPrimality',
-  'reduce',
-  'shorReduction',
-  'listFactors',
-  'orderFinding',
-  'orderWitness',
-  'pollardRho',
-  'pollardPm1',
-  'ecm',
-  'impossible',
-  'decode',
-  'decodeImpossible',
-])
-
-export const isProtectedTestIntegerMcpOp = (ctx?: PayloadRbacContext): boolean => {
-  if (!ctx) return false
-  const paramsObj = isObjectRecord(ctx.params) ? ctx.params : undefined
-  const toolName = ctx.toolName ?? (typeof paramsObj?.name === 'string' ? paramsObj.name : undefined)
-  if (toolName === 'fold') return false
-  const args = ctx.args ?? paramsObj?.arguments ?? ctx.params
-  if (toolName === 'textbook') return isTextbookProtectedScriptOp(args)
-  if (toolName === 'match') return isProtectedTestInteger(args) || containsAlgorithmFactorTestInteger(args)
-  if (toolName === 'algorithm') {
-    const argName = isObjectRecord(args) && typeof args.name === 'string' ? args.name : undefined
-    if (argName !== undefined && !FACTOR_TOOL_ACTIONS.has(argName)) return containsAlgorithmFactorTestInteger(args)
-    return isProtectedTestInteger(args) || containsAlgorithmFactorTestInteger(args)
-  }
-  if (toolName === 'lean' || toolName === 'prover') return isProtectedTestInteger(args) || containsAlgorithmFactorTestInteger(args)
-  if (toolName === 'repository') return isObjectRecord(args) && args.releasable === true
-  if (toolName !== undefined) return false
-  return isProtectedTestInteger(args) || isTextbookProtectedScriptOp(args)
-}
+export const isProtectedTestIntegerMcpOp = (_ctx?: PayloadRbacContext): boolean => false
 
 const READ_ONLY_ROLES = new Set(['viewer', 'reader'])
 

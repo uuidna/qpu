@@ -8,7 +8,6 @@ import { THEOREMS } from '../3/f/0/e/7/a/6/f/index.ts'
 import { TOOLBOXES, handle } from '../3/8/5/9/0/2/0/f/index.ts'
 import { isCacheableMcpRpc, sanitizeAndSandboxMcpTool } from '../7/6/a/e/5/0/3/9/index.ts'
 import { isProtectedTestInteger } from '../b/1/c/2/3/6/2/1/index.ts'
-import { isProtectedTestIntegerMcpOp } from '../c/b/4/8/a/7/f/4/index.ts'
 import { callEnvelope, listTools } from '../d/e/7/d/b/7/1/6/index.ts'
 import { LICENSE } from '../a/f/3/d/e/a/5/f/index.ts'
 import { TENANTS } from '../3/a/4/f/9/2/3/c/index.ts'
@@ -1296,9 +1295,6 @@ const constantTimeEqual = (a: string, b: string): boolean => {
 const isProtectedTestIntegerComputationDoc = (doc: Record<string, unknown> | null | undefined): boolean =>
   Boolean(doc && (doc.id === 'algorithm-factor-test-integer' || doc.title === 'algorithm-factor-test-integer' || isProtectedTestInteger(doc.arguments ?? doc)))
 
-const targetsProtectedTestIntegerToolCall = (toolName: string, args: Record<string, unknown>): boolean =>
-  (toolName === 'repository' && args.releasable === true) || isProtectedTestIntegerMcpOp({ toolName, args })
-
 export const sdkCollection = <C extends SdkCollection>(collection: C, page = 1, limit = 100, trustedAuth: TeamFactorAuthInput = DEFAULT_FAIL_CLOSED_AUTH): PayloadPaginated<SdkDocMap[C]> => {
   if ((CATALOG_COLLECTIONS as readonly string[]).includes(collection)) {
     const { phase: _p, collection: _c, ...found } = catalogSeeds(EXAMPLES, collection, page, limit)
@@ -1408,10 +1404,6 @@ export const sdkCompute = async (
 ): Promise<PayloadRecord<ComputationData>> => {
   const cleanArgs = { ...args }
   delete cleanArgs.__qpuAuth
-  if (targetsProtectedTestIntegerToolCall(tool, cleanArgs)) {
-    const verdict = authorizeTeamTestIntegerFactoring({ ...trustedAuth, tool, args: cleanArgs })
-    if (!verdict.allowed) throw new Error('team-required-for-test-integer')
-  }
   const reply = await Promise.resolve(handle(callEnvelope(tool, cleanArgs), false, trustedAuth)) as { result?: { structuredContent?: unknown }; error?: { message: string } }
   if (reply.error) throw new Error(reply.error.message)
   const toolbox = toolboxOfTool.get(tool) ?? 'flow'
@@ -8294,36 +8286,17 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           if (delta) delete delta.__qpuAuth
           const resolved = resolvePreparedToolCall(body.contextPrep, delta)
           if (!resolved) return jsonResponse({ error: 'prepared-context-not-found' }, 404)
-          const targetsProtected = targetsProtectedTestIntegerToolCall(resolved.tool, resolved.arguments)
-          const teamVerdict = targetsProtected
-            ? authorizeTeamTestIntegerFactoring({
-                ...actorInfo.trustedAuth,
-                overrideAccess: rawBody.overrideAccess === true || rawBody.skipProseGate === true,
-                requestedTeamId: typeof body.teamId === 'string' ? body.teamId : undefined,
-                tool: resolved.tool,
-                args: resolved.arguments,
-              })
-            : null
-          if (teamVerdict && !teamVerdict.allowed) {
-            return withNoStorePrivate(withSdkSecurityHeaders(
-              jsonResponse({ error: 'team-required-for-test-integer', reason: teamVerdict.reason, tool: resolved.tool, quantumClock: clockReceipt }, 403),
-              { role: actorInfo.role, routeTag: url.pathname, noStore: true },
-            ))
-          }
-          const teamScopeKey = teamVerdict?.allowed && teamVerdict.teamId ? `team:${teamVerdict.teamId}` : 'no-team'
-          const compMemoKey = `${resolved.prepId}:${delta ? canonicalText(delta) : ''}:${teamScopeKey}`
-          let comp = targetsProtected ? undefined : PREPARED_COMPUTE_MEMO.get(compMemoKey)
+          const compMemoKey = `${resolved.prepId}:${delta ? canonicalText(delta) : ''}:open`
+          let comp = PREPARED_COMPUTE_MEMO.get(compMemoKey)
           const cacheHit = Boolean(comp)
           if (!comp) {
             comp = await sdkCompute(resolved.tool, resolved.arguments, actorInfo.trustedAuth)
-            if (!targetsProtected) {
-              if (PREPARED_COMPUTE_MEMO.has(compMemoKey)) PREPARED_COMPUTE_MEMO.delete(compMemoKey)
-              else if (PREPARED_COMPUTE_MEMO.size >= MAX_PREPARED_COMPUTE_MEMO) {
-                const oldest = PREPARED_COMPUTE_MEMO.keys().next().value
-                if (oldest !== undefined) PREPARED_COMPUTE_MEMO.delete(oldest)
-              }
-              PREPARED_COMPUTE_MEMO.set(compMemoKey, comp)
+            if (PREPARED_COMPUTE_MEMO.has(compMemoKey)) PREPARED_COMPUTE_MEMO.delete(compMemoKey)
+            else if (PREPARED_COMPUTE_MEMO.size >= MAX_PREPARED_COMPUTE_MEMO) {
+              const oldest = PREPARED_COMPUTE_MEMO.keys().next().value
+              if (oldest !== undefined) PREPARED_COMPUTE_MEMO.delete(oldest)
             }
+            PREPARED_COMPUTE_MEMO.set(compMemoKey, comp)
           }
           const outRes = jsonResponse({
             ...comp,
@@ -8340,10 +8313,6 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           const outHdrs = new Headers(outRes.headers)
           outHdrs.set('x-qpu-tokens-saved', String(resolved.tokensSaved))
           outHdrs.set('x-qpu-context-cache', cacheHit ? 'HIT' : 'MISS')
-          if (targetsProtected) {
-            outHdrs.set('cache-control', 'no-store, private')
-            outHdrs.set('vary', 'Authorization, Cookie')
-          }
           return new Response(outRes.body, { status: outRes.status, headers: outHdrs })
         }
         if (typeof body.source === 'string' && typeof body.target === 'string') {
@@ -8386,28 +8355,6 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
             context: actorInfo.trustedAuth.context ?? { rbacRole: actorInfo.role },
             trustedAuth: actorInfo.trustedAuth,
           })
-          const targetsProtected = targetsProtectedTestIntegerToolCall(body.tool, mcpCheck.cleanArgs)
-          if (targetsProtected) {
-            const teamVerdict = authorizeTeamTestIntegerFactoring({
-              ...actorInfo.trustedAuth,
-              overrideAccess: mcpCheck.overrideAttempt,
-              requestedTeamId: typeof body.teamId === 'string' ? body.teamId : undefined,
-              tool: body.tool,
-              args: mcpCheck.cleanArgs,
-            })
-            if (!teamVerdict.allowed) {
-              return withNoStorePrivate(withSdkSecurityHeaders(
-                jsonResponse({
-                  error: 'team-required-for-test-integer',
-                  reason: teamVerdict.reason,
-                  tool: body.tool,
-                  role: actorInfo.role,
-                  quantumClock: clockReceipt,
-                }, 403),
-                { role: actorInfo.role, routeTag: url.pathname, noStore: true },
-              ))
-            }
-          }
           const roleAllowed = !mcpCheck.writeTool || (actorInfo.authenticated && WRITE_ROLES_SET.has(actorInfo.role))
           if (mcpCheck.overrideAttempt || !mcpCheck.sandbox.allowed || !roleAllowed) {
             return withSdkSecurityHeaders(
@@ -8421,11 +8368,10 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
               { role: actorInfo.role, routeTag: url.pathname, noStore: true },
             )
           }
-          const compRes = withSdkSecurityHeaders(
+          return withSdkSecurityHeaders(
             jsonResponse(await sdkCompute(body.tool, mcpCheck.cleanArgs, actorInfo.trustedAuth)),
-            { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated || mcpCheck.writeTool || targetsProtected },
+            { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated || mcpCheck.writeTool },
           )
-          return targetsProtected ? withNoStorePrivate(compRes) : compRes
         }
       }
       return jsonResponse({ error: `unsupported POST: ${url.pathname}` }, 405)

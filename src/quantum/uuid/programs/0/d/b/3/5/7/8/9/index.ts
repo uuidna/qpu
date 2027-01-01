@@ -1787,7 +1787,7 @@ export const fixesIn = (output: string): { tool: string; arguments: Record<strin
  *  runs); the tests run again. Green before or after is status 0; still red after the fixes is status 1, with what was fixed and what stands. */
 const runFix = async (files: readonly string[], cwd: string) => {
   const tests = files.length ? [...files] : ['src/quantum/**/*_test.ts', 'src/quantum/**/*.test.ts']
-  const first = await spawnRun(process.execPath, ['--test', ...tests], { cwd, budgetMs: 1_800_000 })
+  const first = await spawnRun(process.execPath, ['--test', `--test-concurrency=${availableParallelism()}`, ...tests], { cwd, budgetMs: 1_800_000 })
   if (first.status === 0) { console.log('green: nothing to fix'); return 0 }
   const fixes = fixesIn(`${first.stdout}\n${first.stderr}`)
   if (!fixes.length) {
@@ -1799,7 +1799,7 @@ const runFix = async (files: readonly string[], cwd: string) => {
     return 1
   }
   for (const f of fixes) { const r = await spawnRun(process.execPath, [SELF, 'step', f.tool, JSON.stringify(f.arguments), '--write'], { cwd, budgetMs: 600_000 }); console.log(`fix ${f.tool} ${JSON.stringify(f.arguments)}: ${r.status === 0 ? 'applied' : `failed (${(r.stderr || r.stdout).trim().split('\n').at(-1) ?? ''})`}`) }
-  const again = await spawnRun(process.execPath, ['--test', ...tests], { cwd, budgetMs: 1_800_000 })
+  const again = await spawnRun(process.execPath, ['--test', `--test-concurrency=${availableParallelism()}`, ...tests], { cwd, budgetMs: 1_800_000 })
   console.log(again.status === 0 ? `green after ${fixes.length} fix(es)` : proseFill(PROSE.quantumProcessingMachineRun_fixStill, fixes.length))
   return again.status === 0 ? 0 : 1
 }

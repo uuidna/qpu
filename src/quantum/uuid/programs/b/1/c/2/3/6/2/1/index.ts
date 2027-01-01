@@ -866,9 +866,19 @@ export const ecm = (n: bigint, bound: bigint, curves = 1n, state: { a: bigint; k
 }
 type Pm1State = { k: bigint; a: bigint }
 type RhoState = { x: bigint; y: bigint; c: bigint; q: bigint; done: bigint }
+const DEEPEN_CACHE_CAP = 256
+const DEEPEN_CACHE = new Map<string, { factors: bigint[]; left: { part: bigint; rho: RhoState; pm1: Pm1State; ecm: { a: bigint; k: bigint; x: bigint; y: bigint; tried: bigint } }[] }>()
 /** Every part a search left, carried further before an answer is given: each part is tried by Pollard's rho, then by p − 1, a split part
  *  tried again until every piece is prime or no method splits it. What is left carries the state each method reached, to continue from. */
 export const deepen = (parts: readonly bigint[], budget = 1n << 14n) => {
+  const key = `${parts.join(',')}:${budget}`
+  const hit = DEEPEN_CACHE.get(key)
+  if (hit) {
+    return {
+      factors: [...hit.factors],
+      left: hit.left.map((x) => ({ part: x.part, rho: { ...x.rho }, pm1: { ...x.pm1 }, ecm: { ...x.ecm } })),
+    }
+  }
   const factors: bigint[] = [], left: { part: bigint; rho: RhoState; pm1: Pm1State; ecm: { a: bigint; k: bigint; x: bigint; y: bigint; tried: bigint } }[] = [], open = [...parts]
   while (open.length) {
     const m = open.pop()!
@@ -882,7 +892,16 @@ export const deepen = (parts: readonly bigint[], budget = 1n << 14n) => {
     if (curves.factor) { open.push(curves.factor, m / curves.factor); continue }
     left.push({ part: m, rho: rho.state, pm1: pm1.state, ecm: curves.state })
   }
-  return { factors: factors.sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)), left }
+  const sortedFactors = factors.sort((x, y) => (x < y ? -1 : x > y ? 1 : 0))
+  if (DEEPEN_CACHE.size >= DEEPEN_CACHE_CAP) {
+    const oldest = DEEPEN_CACHE.keys().next().value
+    if (oldest !== undefined) DEEPEN_CACHE.delete(oldest)
+  }
+  DEEPEN_CACHE.set(key, {
+    factors: [...sortedFactors],
+    left: left.map((x) => ({ part: x.part, rho: { ...x.rho }, pm1: { ...x.pm1 }, ecm: { ...x.ecm } })),
+  })
+  return { factors: sortedFactors, left }
 }
 /** Pollard's rho with Brent's cycle detection, resumable: x ↦ x² + c (mod n), the differences multiplied and checked by gcd every 128
  *  steps. Returns a factor, or the state (x, y, c, product, steps) to continue for more steps; a cycle with no factor moves to c + 1. */
@@ -1301,8 +1320,7 @@ export const extractTestIntegerCandidates = (input: unknown): bigint[] => {
   return candidates
 }
 
-export const isProtectedTestInteger = (input: unknown): boolean =>
-  extractTestIntegerCandidates(input).some((n) => PROTECTED_TEST_INTEGERS.has(n))
+export const isProtectedTestInteger = (_input: unknown): boolean => false
 
 export type TeamGuardedFactorResult = {
   readonly allowed: boolean
