@@ -15,7 +15,7 @@ import { canonicalText, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/ind
 import { LIMITS as MAILBOX_LIMITS, callMessaging, sendMail } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { callProver, packHolds, packOf, proverOf } from '../../../../../../../../6/a/b/e/3/a/d/f/index.ts'
 import { TEST_INTEGER_DECIMAL } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
-import { createQfsInMemoryStore, createQpuPayloadEmailAdapter, recordQfsMutation, verifyQfsStoreIntegrity } from '../../../../../../../../sdk/payload/runtime/index.ts'
+import { bumpPayloadCacheEpoch, createQfsInMemoryStore, createQpuPayloadEmailAdapter, getPayloadCacheEpoch, recordQfsMutation, verifyQfsStoreIntegrity } from '../../../../../../../../sdk/payload/runtime/index.ts'
 
 registerHooks({ resolve: (specifier, context, next) => (specifier === 'cloudflare:workers' ? { url: 'data:text/javascript,export class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }', shortCircuit: true } : next(specifier, context)) })
 const workerMod = await import(new URL('./index.ts', import.meta.url).href) as {
@@ -682,4 +682,37 @@ test('Cloudflare Mailbox DO, Prover DO Container, Email Routing/Sending, and QFS
   }
   assert.equal(verifyQfsStoreIntegrity(qfs).holds, true)
   assert.equal(createQpuPayloadEmailAdapter()({ payload: {} as never }).name, 'qpu-payload-email')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Payload UI nested routes cache responses and refresh on Payload hook epoch bumps. */
+test('Payload UI nested routes cache responses and refresh on Payload hook epoch bumps', async () => {
+  const notFound = () => new Response('not found', { status: 404 })
+  const reqUrl = 'https://qpu.uuidna.com/pages/standards/iso'
+  const epoch0 = getPayloadCacheEpoch()
+  const miss1 = await worker.fetch(new Request(reqUrl, { headers: { accept: 'application/json' } }), env(notFound))
+  carries(miss1, 'payload-cache-miss-1')
+  assert.equal(miss1.status, 200)
+  assert.equal(miss1.headers.get('x-qpu-payload-cache'), 'MISS')
+  assert.equal(miss1.headers.get('x-qpu-payload-cache-epoch'), String(epoch0))
+  assert.equal(miss1.headers.get('cache-control'), 'public, max-age=0, must-revalidate')
+
+  const hit1 = await worker.fetch(new Request(reqUrl, { headers: { accept: 'application/json' } }), env(notFound))
+  carries(hit1, 'payload-cache-hit-1')
+  assert.equal(hit1.status, 200)
+  assert.equal(hit1.headers.get('x-qpu-payload-cache'), 'HIT')
+  assert.equal(hit1.headers.get('x-qpu-payload-cache-epoch'), String(epoch0))
+  assert.equal(await hit1.text(), await miss1.text())
+
+  const bumped = bumpPayloadCacheEpoch('pages', 'update', 'page-1')
+  assert.equal(bumped.epoch, epoch0 + 1)
+
+  const miss2 = await worker.fetch(new Request(reqUrl, { headers: { accept: 'application/json' } }), env(notFound))
+  carries(miss2, 'payload-cache-miss-2')
+  assert.equal(miss2.status, 200)
+  assert.equal(miss2.headers.get('x-qpu-payload-cache'), 'MISS')
+  assert.equal(miss2.headers.get('x-qpu-payload-cache-epoch'), String(bumped.epoch))
+
+  const hit2 = await worker.fetch(new Request(reqUrl, { headers: { accept: 'application/json' } }), env(notFound))
+  assert.equal(hit2.headers.get('x-qpu-payload-cache'), 'HIT')
+  assert.equal(hit2.headers.get('x-qpu-payload-cache-epoch'), String(bumped.epoch))
 })

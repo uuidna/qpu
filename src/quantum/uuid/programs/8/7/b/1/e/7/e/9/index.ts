@@ -31,6 +31,20 @@ let receiptMod: Promise<typeof import('../../../../../../../../2/b/c/0/d/1/3/d/i
 const loadReceipt = () => (receiptMod ??= import('../../../../../../../../2/b/c/0/d/1/3/d/index.ts'))
 let uiMod: Promise<typeof import('../../../../../../../../c/d/6/5/1/d/5/8/index.ts')> | undefined
 const loadUi = () => (uiMod ??= import('../../../../../../../../c/d/6/5/1/d/5/8/index.ts'))
+let payloadRuntimeMod: Promise<typeof import('../../../../../../../../sdk/payload/runtime/index.ts')> | undefined
+let payloadCacheRefreshBound = false
+const PAYLOAD_FRONTEND_CACHE_MAX = 512
+const PAYLOAD_FRONTEND_CACHE = new Map<string, { epoch: number; status: number; headers: [string, string][]; body: string }>()
+const loadPayloadRuntime = async () => {
+  const mod = await (payloadRuntimeMod ??= import('../../../../../../../../sdk/payload/runtime/index.ts'))
+  if (!payloadCacheRefreshBound) {
+    payloadCacheRefreshBound = true
+    mod.registerPayloadCacheRefreshListener(() => {
+      PAYLOAD_FRONTEND_CACHE.clear()
+    })
+  }
+  return mod
+}
 let buildFingerprintMemo: string | undefined
 
 // An answer with every header of Config.securityHeaders set on a copy of it, its status, body and other headers kept: Cloudflare applies the
@@ -98,6 +112,7 @@ const isEdgeCacheableGet = (request: Request, path: string): boolean => {
 }
 
 const CACHE_HEADER = ['public', 'max-age=300', 'stale-while-revalidate=3600'].join(', ')
+const PAYLOAD_CACHE_HEADER = ['public', 'max-age=0', 'must-revalidate'].join(', ')
 const NEGATIVE_CACHE_HEADER = ['public', 'max-age=60'].join(', ')
 const FAVICON_CACHE_HEADER = ['public', 'max-age=86400', 'immutable'].join(', ')
 
@@ -380,15 +395,39 @@ export default {
       }
       const assetRes = await env.ASSETS.fetch(request)
       if (assetRes.status !== 404 || request.method !== 'GET' || path.startsWith('/.') || path.startsWith('/api/') || /\.[a-z0-9]{1,8}$/i.test(path)) return secured(assetRes)
-      const sdk = await loadSdk()
+      const [sdk, payloadRuntime] = await Promise.all([loadSdk(), loadPayloadRuntime()])
+      const cacheEpoch = payloadRuntime.getPayloadCacheEpoch()
+      const wantsJson = accept.includes('application/json') && !accept.includes('text/html')
+      const acceptLang = request.headers.get('accept-language') ?? ''
+      const cacheKey = `${cacheEpoch}:${request.url}:${wantsJson ? 'json' : 'html'}:${acceptLang}`
+      const cached = PAYLOAD_FRONTEND_CACHE.get(cacheKey)
+      if (cached && cached.epoch === cacheEpoch) {
+        const hdrs = new Headers(cached.headers)
+        hdrs.set('x-qpu-payload-cache', 'HIT')
+        hdrs.set('x-qpu-payload-cache-epoch', String(cacheEpoch))
+        return secured(new Response(cached.body, { status: cached.status, headers: hdrs }))
+      }
       const slugCheck = sdk.validateStrictNestedSlug(path)
       if (!slugCheck.valid) return secured(Response.json({ error: 'strict-nested-slug-refused', path, violations: slugCheck.violations, suggested: slugCheck.canonical }, { status: 403, headers: { 'cache-control': 'no-store' } }))
       const nested = sdk.resolveStrictNestedAnswers({ slug: slugCheck.canonical, origin: requestUrl.origin, locale: requestUrl.searchParams.get('locale') ?? undefined, dialect: requestUrl.searchParams.get('dialect') ?? undefined, headers: request.headers })
       const seo = sdk.validateSeoAndContentOverSlugMeaning({ slug: slugCheck.canonical, origin: requestUrl.origin })
-      const wantsJson = accept.includes('application/json') && !accept.includes('text/html')
-      return secured(wantsJson
-        ? Response.json({ ...nested, seo }, { status: 200, headers: { 'x-qpu-nested-slug': nested.slug, 'x-qpu-answers-count': String(nested.answersCount), 'x-qpu-seo-meaning': seo.header, 'cache-control': 'no-store' } })
-        : new Response(sdk.renderStrictNestedEntryPageHtml(nested), { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'x-qpu-nested-slug': nested.slug, 'x-qpu-answers-count': String(nested.answersCount), 'x-qpu-seo-meaning': seo.header, 'cache-control': 'no-store' } }))
+      const bodyText = wantsJson ? JSON.stringify({ ...nested, seo }) : sdk.renderStrictNestedEntryPageHtml(nested)
+      const headers: [string, string][] = [
+        ['content-type', wantsJson ? 'application/json; charset=utf-8' : 'text/html; charset=utf-8'],
+        ['x-qpu-nested-slug', nested.slug],
+        ['x-qpu-answers-count', String(nested.answersCount)],
+        ['x-qpu-seo-meaning', seo.header],
+        ['cache-control', PAYLOAD_CACHE_HEADER],
+      ]
+      if (PAYLOAD_FRONTEND_CACHE.size >= PAYLOAD_FRONTEND_CACHE_MAX) {
+        const oldest = PAYLOAD_FRONTEND_CACHE.keys().next().value
+        if (oldest !== undefined) PAYLOAD_FRONTEND_CACHE.delete(oldest)
+      }
+      PAYLOAD_FRONTEND_CACHE.set(cacheKey, { epoch: cacheEpoch, status: 200, headers, body: bodyText })
+      const hdrs = new Headers(headers)
+      hdrs.set('x-qpu-payload-cache', 'MISS')
+      hdrs.set('x-qpu-payload-cache-epoch', String(cacheEpoch))
+      return secured(new Response(bodyText, { status: 200, headers: hdrs }))
     } catch (error) {
       const qecModLoaded = await loadQec()
       const layer = (path.startsWith('/api/mcp') || path === '/mcp') ? 'mcp' : path.startsWith('/api/') ? 'sdk' : 'worker'
