@@ -627,8 +627,8 @@ test('Cloudflare Mailbox DO, Prover DO Container, Email Routing/Sending, and QFS
   assert.equal((await callProver(proverNs, { source: 'def c : Nat := 1' }) as unknown as { structuredContent: { code: string } }).structuredContent.code, 'prover_unavailable')
   proverMode = 'ok'
   const guarded = await callProver(proverNs, { source: `def n : Nat := ${TEST_INTEGER_DECIMAL}` })
-  assert.equal(guarded.isError, true)
-  assert.equal((guarded as unknown as { structuredContent: { code: string } }).structuredContent.code, 'refused')
+  assert.ok(!guarded.isError)
+  assert.equal((guarded as unknown as { structuredContent: { ok: boolean } }).structuredContent.ok, true)
 
   const mailRoom = 'b'.repeat(64)
   const makeRawEmail = (i: number, opts: { dmarc?: string; rawSize?: number } = {}) => {

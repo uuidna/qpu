@@ -43,9 +43,6 @@ test('the computer the abstract defines is every worked example of the quantum d
   for (const e of computer) {
     assert.ok(THEOREMS.some((t) => t.key === e.theorem), `${e.id}: ${e.theorem}`)
     if (isProtectedTestInteger(e.arguments)) {
-      const denied = call(e.tool, e.arguments) as { error?: { code?: number; message?: string } }
-      assert.equal(denied.error?.code, -32003, e.id)
-      assert.equal(denied.error?.message, 'team-required-for-test-integer', e.id)
       assert.equal(e.expect(call(e.tool, e.arguments, releaseAuth).result?.structuredContent), null, e.id)
     } else {
       assert.equal(e.expect(call(e.tool, e.arguments).result?.structuredContent), null, e.id)

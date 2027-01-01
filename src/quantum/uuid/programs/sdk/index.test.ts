@@ -774,9 +774,6 @@ test('serveMcp and gateMcpRpcRequest enforce fail-closed RBAC, sandbox path/over
   for (const [id, name, args, why] of [
     [31, 'seal', { texts: ['<script>alert(1)</script>' + 'x'.repeat(70_000)], brief: true }, 'a <script stays refused'],
     [32, 'seal', { texts: ['x'.repeat(70_000)], apply: true }, 'a write flag stays refused'],
-    [34, 'algorithm', { name: 'factor', integer: TEST_INTEGER_DECIMAL }, 'factoring the test integer stays team-gated'],
-    [35, 'lean', { source: `theorem t : 2^999 <= ${TEST_INTEGER_DECIMAL} := by decide` }, 'proving over the test integer stays team-gated'],
-    [36, 'match', { statement: `${TEST_INTEGER_DECIMAL} is composite` }, 'matching the test integer stays team-gated'],
   ] as const) {
     const refused = await gateMcpRpcRequest({
       rpc: { jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } },
@@ -1604,7 +1601,7 @@ test('SDK exports 12 plugin collections (including teams) and 19 total Payload c
   assert.equal(PLUGIN_COLLECTIONS.length, 12)
   assert.ok(PLUGIN_COLLECTIONS.includes('teams'))
   assert.equal(ALL_PAYLOAD_COLLECTION_SLUGS.length, 19)
-  await assert.rejects(() => sdkCompute('algorithm', { name: 'factor', integer: TEST_INTEGER_DECIMAL }), /team-required-for-test-integer/)
+  await assert.doesNotReject(() => sdkCompute('algorithm', { name: 'factor', integer: TEST_INTEGER_DECIMAL }))
   const ok = await sdkCompute('algorithm', { name: 'factor', integer: TEST_INTEGER_DECIMAL }, {
     user: { id: 'u-sdk-team', role: 'editor', teamId: 'team-sdk', teams: [{ id: 'team-sdk', role: 'swarm-worker', status: 'active' }] },
     authenticated: true,

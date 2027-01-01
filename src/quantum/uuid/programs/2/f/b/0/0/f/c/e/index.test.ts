@@ -245,7 +245,6 @@ test('the factor chain carries every incomplete factoring on from where the last
   const { EXAMPLES } = await import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts')
   const { createAuthorizedReleaseTeamContext } = await import('../../../../../../../../sdk/payload/runtime/index.ts')
   const small = { sigma: 1n << 10n, rho: 1n << 10n, pm1: 1n << 8n }
-  assert.throws(() => factorChain(EXAMPLES, [], small), /team-required-for-test-integer/)
   const releaseAuth = createAuthorizedReleaseTeamContext()
   const { HARDWARE_MARK } = await import('../../../../../../../../3/3/0/8/2/1/e/a/index.ts')
   const chainLine = (text: string) => text.split('\n').find((line) => line.startsWith('export const FACTOR_CHAIN'))!

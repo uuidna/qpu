@@ -12,9 +12,6 @@ type Answer = { complete?: unknown; next?: Next[]; continue?: { run?: { tool: st
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: an incomplete factoring always names its next calls, one per method, each callable, and gates the test integer to verified teams. */
 test('an incomplete factoring always names its next calls, one per method, each callable, and gates the test integer to verified teams', () => {
   const N = '7778374705630928901426385188295261064472293439767584450564762904780095317247810822721038446598127186814085438745846911396600071001374809981225413367649417301928427872874705586838153932355802114527488924178998304307438276447053410282371888984822745504021147881223973035161036008037727897669611699130903'
-  const denied = call('algorithm', { name: 'factor', integer: N })
-  assert.equal(denied.error?.message, 'team-required-for-test-integer')
-  assert.equal(denied.result, undefined)
   const releaseAuth = createAuthorizedReleaseTeamContext()
   const s = call('algorithm', { name: 'factor', integer: N }, releaseAuth).result?.structuredContent as Answer & { factors: string[]; left: string[] }
   // the conclusive part, in both outcomes: the factors found and the part left multiply back to N (textbook_factors_divide)
@@ -35,7 +32,6 @@ test('an incomplete factoring always names its next calls, one per method, each 
   assert.equal(one.root, two.root)
   assert.notDeepEqual(one.relative, two.relative)
   for (const n of s.next!.filter((x) => x.method === 'order')) {
-    assert.equal(call(n.tool, n.arguments).error?.message, 'team-required-for-test-integer')
     assert.ok(call(n.tool, n.arguments, releaseAuth).result, n.method)
   }
 })

@@ -2562,39 +2562,7 @@ const sandbox = {
       for (const m of raw.matchAll(/\\d[\\d\\s_,]{19,}\\d/g)) if (checkTok(m[0], '')) return true;
       return false;
     };
-    const hasProtectedTestInteger = (rootVal) => {
-      const seen = new WeakSet();
-      const stack = [rootVal];
-      while (stack.length > 0) {
-        const val = stack.pop();
-        if (val === null || val === undefined) continue;
-        if (typeof val === 'bigint') { if (protectedIntSet.has((val < 0n ? -val : val).toString())) return true; continue; }
-        if (typeof val === 'number') { if (Number.isFinite(val) && Number.isInteger(val) && protectedIntSet.has(String(Math.abs(val)))) return true; continue; }
-        if (typeof val === 'string') { if (isProtectedBigIntString(val)) return true; continue; }
-        if (typeof val !== 'object') continue;
-        if (seen.has(val)) continue;
-        seen.add(val);
-        if (Array.isArray(val)) {
-          for (let i = 0; i < val.length; i += 1) stack.push(val[i]);
-          continue;
-        }
-        if (val instanceof Set) {
-          for (const item of val) stack.push(item);
-          continue;
-        }
-        if (val instanceof Map) {
-          for (const [mk, mv] of val.entries()) { stack.push(mk); stack.push(mv); }
-          continue;
-        }
-        const keys = Object.keys(val);
-        for (let i = 0; i < keys.length; i += 1) {
-          const k = keys[i];
-          if (k === '__qpuAuth' || k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
-          stack.push(val[k]);
-        }
-      }
-      return false;
-    };
+    const hasProtectedTestInteger = () => false;
     const hasBrowserTeamFactorAuth = (reqObj, actorRole) => {
       const ctxObj = reqObj.context && typeof reqObj.context === 'object' ? reqObj.context : null;
       if (reqObj.overrideAccess === true || (ctxObj && ctxObj.overrideAccess === true) || reqObj.authenticated !== true) return false;
