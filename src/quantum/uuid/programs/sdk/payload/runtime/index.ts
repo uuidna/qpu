@@ -2705,6 +2705,7 @@ export const runQpuPayloadOperation = async (opts: {
       collection: col,
       context: req.context,
     }))
+    bumpPayloadCacheEpoch(opts.collection, 'create', id)
     const afterReadDoc = await runCollectionHooks(collectionHooks.afterRead, afterChangeDoc, (doc) => ({
       doc,
       req,
@@ -2757,6 +2758,7 @@ export const runQpuPayloadOperation = async (opts: {
       collection: col,
       context: req.context,
     }))
+    bumpPayloadCacheEpoch(opts.collection, 'delete', String(existing.id))
     return {
       allowed: true,
       docs: [existing],
@@ -2817,6 +2819,7 @@ export const runQpuPayloadOperation = async (opts: {
     collection: col,
     context: req.context,
   }))
+  bumpPayloadCacheEpoch(opts.collection, 'update', String(existing.id))
   const afterReadDoc = await runCollectionHooks(collectionHooks.afterRead, afterChangeDoc, (doc) => ({
     doc,
     req,
@@ -2832,6 +2835,40 @@ export const runQpuPayloadOperation = async (opts: {
     clockStamp: stamp(),
     receipt: uuid(canonicalText({ collection: opts.collection, operation: 'update', id: existing.id })),
   }
+}
+
+export interface PayloadCacheRefreshEvent {
+  readonly epoch: number
+  readonly collection: string
+  readonly operation: 'create' | 'update' | 'delete'
+  readonly id: string
+}
+
+let payloadCacheEpoch = 0
+let lastPayloadCacheRefresh: PayloadCacheRefreshEvent | null = null
+const payloadCacheRefreshListeners = new Set<(event: PayloadCacheRefreshEvent) => void>()
+
+export const getPayloadCacheEpoch = (): number => payloadCacheEpoch
+
+export const getPayloadCacheState = () => ({
+  epoch: payloadCacheEpoch,
+  lastRefresh: lastPayloadCacheRefresh,
+  listeners: payloadCacheRefreshListeners.size,
+})
+
+export const registerPayloadCacheRefreshListener = (listener: (event: PayloadCacheRefreshEvent) => void): (() => void) => {
+  payloadCacheRefreshListeners.add(listener)
+  return () => { payloadCacheRefreshListeners.delete(listener) }
+}
+
+export const bumpPayloadCacheEpoch = (collection: string, operation: 'create' | 'update' | 'delete', id: string): PayloadCacheRefreshEvent => {
+  payloadCacheEpoch += 1
+  const event: PayloadCacheRefreshEvent = { epoch: payloadCacheEpoch, collection, operation, id }
+  lastPayloadCacheRefresh = event
+  for (const listener of payloadCacheRefreshListeners) {
+    try { listener(event) } catch { /* isolate listener faults */ }
+  }
+  return event
 }
 
 export const getQpuPayloadRuntimeState = () => {
