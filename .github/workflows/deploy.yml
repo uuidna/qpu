@@ -17,7 +17,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     environment: production
     # A deploy runs to its end: a newer one waits for it rather than cancelling it. Cancelling one while wrangler pushes the
     # container's image left the Worker answering Cloudflare 1105 on every route (2026-12-05); a run waiting behind it
