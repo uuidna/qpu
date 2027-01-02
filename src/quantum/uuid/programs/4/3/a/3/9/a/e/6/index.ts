@@ -1112,4 +1112,4 @@ const ECDSA_P256 = {
 const KEMS = { ...ML_KEM, 'X-Wing': X_WING }
 const SIGNS = { ...ML_DSA, ...SLH_DSA, Ed25519: { ...ED25519, lengths: { ...ED25519.lengths, seed: 32 } }, 'ECDSA-P256': ECDSA_P256 }
 /** CNSA 2.0's algorithms, exactly: what National Security Systems may use; every other set here is served beside them, never in their place. */
-export const CNSA_CORE = ['ML-KEM-1024', 'ML-DSA-87', 'HSS/LMS', 'SHA-384', 'SHA-512', 'AES-256-GCM'] as const
+export const CNSA_CORE = ['ML-KEM-1024', 'ML-DSA-87', 'HSS/LMS', 'XMSS', 'SHA-384', 'SHA-512', 'AES-256-GCM'] as const

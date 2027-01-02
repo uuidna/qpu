@@ -27,7 +27,7 @@ test("the crypto toolbox serves CNSA 2.0's ML-KEM-1024 and ML-DSA-87 by default,
   assert.deepEqual([kem.algorithm, kem.publicKey.length / 2, dsa.algorithm, dsa.publicKey.length / 2], ['ML-KEM-1024', 1568, 'ML-DSA-87', 2592])
   assert.ok(['qpu', 'node:crypto'].includes(kem.via) && ['qpu', 'node:crypto'].includes(dsa.via), `${kem.via} ${dsa.via}`)
   assert.equal(kemRound(true).algorithm, 'ML-KEM-1024'); assert.equal(dsaRound(true, 'qpu').algorithm, 'ML-DSA-87')
-  assert.deepEqual([...CNSA_CORE], ['ML-KEM-1024', 'ML-DSA-87', 'HSS/LMS', 'SHA-384', 'SHA-512', 'AES-256-GCM'])
+  assert.deepEqual([...CNSA_CORE], ['ML-KEM-1024', 'ML-DSA-87', 'HSS/LMS', 'XMSS', 'SHA-384', 'SHA-512', 'AES-256-GCM'])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: every set the toolbox names round-trips through qpu's own code, the KEMs agreeing and the signatures verifying and refusing a changed message; the small SLH-DSA sets in the slh lane. */
