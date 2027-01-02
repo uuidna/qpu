@@ -24,7 +24,12 @@ type Register = { digits: number; hexbit: number; gateway: number; hex: number; 
  *  256 / 2 = 128). The address alone is measured against it as it stands, and so is the SHA-256 every block carries beside its address. */
 export const costToFake = (free: number, digestBits = 256, floor = 128) => {
   const measure = (bits: number) => ({ bits, preimage: { classical: bits, grover: bits / 2 }, collision: { classical: bits / 2, quantum: `${bits}/3` }, floor, meetsFloor: bits / 2 >= floor })
-  return { unit: 'the exponent of 2' as const, address: measure(free), digest: measure(digestBits), theorems: ['textbook_grover_search', 'textbook_tamper_detected'] as const }
+  return {
+    unit: 'the exponent of 2' as const,
+    address: { ...measure(free), role: 'identifier' as const, integrityClaim: false as const, integrityLayer: 'SHA-384' as const },
+    digest: measure(digestBits),
+    theorems: ['textbook_grover_search', 'textbook_tamper_detected'] as const,
+  }
 }
 
 export { measureOf }

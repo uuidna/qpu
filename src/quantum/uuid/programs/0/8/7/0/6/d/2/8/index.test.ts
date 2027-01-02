@@ -76,6 +76,7 @@ test('the welcome states the capacity in the licence\'s own words, and the one t
 test('the cost to fake is the capacity inverted, and the address alone is stated below the floor the digest beside it meets', () => {
   const s = quantumCapacity().security
   assert.deepEqual([s.address.bits, s.address.preimage, s.address.collision, s.address.floor, s.address.meetsFloor], [122, { classical: 122, grover: 61 }, { classical: 61, quantum: '122/3' }, 128, false])
+  assert.deepEqual([s.address.role, s.address.integrityClaim, s.address.integrityLayer], ['identifier', false, 'SHA-384'])
   assert.deepEqual([s.digest.bits, s.digest.preimage.grover, s.digest.collision.classical, s.digest.meetsFloor], [256, 128, 128, true])
   // more capacity, more cost: every free bit doubles the tries, and two halve to one under Grover's search
   assert.deepEqual([costToFake(124).address.preimage.grover - costToFake(122).address.preimage.grover, costToFake(256).address.meetsFloor, costToFake(254).address.meetsFloor], [1, true, false])

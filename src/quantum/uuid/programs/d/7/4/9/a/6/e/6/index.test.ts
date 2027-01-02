@@ -477,7 +477,7 @@ test("seal's CNSA 2.0 profile digests by SHA-384 and SHA-512 and names the suite
     assert.equal(s.sha512, createHash('sha512').update(text).digest('hex'), `SHA-512 of ${text.length} bytes`)
     assert.deepEqual(s.sizes, { sha384: 48, sha512: 64 })
     assert.equal(s.address, uuid(text))
-    assert.deepEqual(s.suite, ['ML-KEM-1024', 'ML-DSA-87', 'HSS/LMS', 'SHA-384', 'SHA-512', 'AES-256-GCM'])
+    assert.deepEqual(s.suite, ['ML-KEM-1024', 'ML-DSA-87', 'HSS/LMS', 'XMSS', 'SHA-384', 'SHA-512', 'AES-256-GCM'])
     assert.equal(s.sha256, undefined, 'the CNSA 2.0 profile states no SHA-256 digest')
   }
   const f = invoke('seal', { text: 'nist', fips180: true })
